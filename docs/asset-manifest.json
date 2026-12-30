@@ -1,0 +1,3398 @@
+{
+  "schema_version": 1,
+  "art_direction_brief": "docs/design-brief.md",
+  "generated_by": "tools/manifest.py",
+  "assets": [
+    {
+      "id": "scenery-bullring-bull",
+      "role": "bull in the Bullring",
+      "path": "public/assets/scenery/bullring/bull.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "169x112",
+        "alpha": true,
+        "colours": 27,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 9894
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l2_bull.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-bullring-church",
+      "role": "church in the Bullring",
+      "path": "public/assets/scenery/bullring/church.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "195x226",
+        "alpha": true,
+        "colours": 29,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 19367
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l2_church.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-bullring-floor",
+      "role": "floor in the Bullring",
+      "path": "public/assets/scenery/bullring/floor.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "960x128",
+        "alpha": false,
+        "colours": 13,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 6527
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/street.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-bullring-glassrail",
+      "role": "glassrail in the Bullring",
+      "path": "public/assets/scenery/bullring/glassrail.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "96x46",
+        "alpha": true,
+        "colours": 8,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 298
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/street.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-bullring-lamp",
+      "role": "lamp in the Bullring",
+      "path": "public/assets/scenery/bullring/lamp.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "64x186",
+        "alpha": true,
+        "colours": 5,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 459
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/street.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-bullring-nelson",
+      "role": "nelson in the Bullring",
+      "path": "public/assets/scenery/bullring/nelson.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "104x176",
+        "alpha": true,
+        "colours": 27,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 10320
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l2_nelson.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-bullring-planter",
+      "role": "planter in the Bullring",
+      "path": "public/assets/scenery/bullring/planter.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "48x58",
+        "alpha": true,
+        "colours": 8,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 595
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/street.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-bullring-plinth",
+      "role": "plinth in the Bullring",
+      "path": "public/assets/scenery/bullring/plinth.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "120x30",
+        "alpha": false,
+        "colours": 5,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 300
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/street.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-bullring-rotunda",
+      "role": "rotunda in the Bullring",
+      "path": "public/assets/scenery/bullring/rotunda.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "121x212",
+        "alpha": true,
+        "colours": 27,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 9133
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l2_rotunda.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-bullring-selfridges",
+      "role": "selfridges in the Bullring",
+      "path": "public/assets/scenery/bullring/selfridges.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "403x166",
+        "alpha": true,
+        "colours": 27,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 38671
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l2_selfridges.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-bullring-sky",
+      "role": "sky in the Bullring",
+      "path": "public/assets/scenery/bullring/sky.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "900x236",
+        "alpha": false,
+        "colours": 36,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 46112
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l2_far.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-bullring-skyplane",
+      "role": "skyplane in the Bullring",
+      "path": "public/assets/scenery/bullring/skyplane.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "650x158",
+        "alpha": true,
+        "colours": 33,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 29657
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l2_skyplane.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-bullring-stall",
+      "role": "stall in the Bullring",
+      "path": "public/assets/scenery/bullring/stall.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "132x96",
+        "alpha": true,
+        "colours": 18,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 1107
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/street.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-bullring-westmall",
+      "role": "westmall in the Bullring",
+      "path": "public/assets/scenery/bullring/westmall.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "422x186",
+        "alpha": true,
+        "colours": 33,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 21071
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l2_westmall.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-digbeth-canal",
+      "role": "canal in Digbeth",
+      "path": "public/assets/scenery/digbeth/canal.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "491x112",
+        "alpha": true,
+        "colours": 29,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 17884
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l3_canal.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-digbeth-custard",
+      "role": "custard in Digbeth",
+      "path": "public/assets/scenery/digbeth/custard.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "481x236",
+        "alpha": true,
+        "colours": 37,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 47451
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l3_custard.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-digbeth-floor",
+      "role": "floor in Digbeth",
+      "path": "public/assets/scenery/digbeth/floor.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "960x128",
+        "alpha": false,
+        "colours": 12,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 10704
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/street.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-digbeth-hoarding",
+      "role": "hoarding in Digbeth",
+      "path": "public/assets/scenery/digbeth/hoarding.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "128x84",
+        "alpha": false,
+        "colours": 13,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 1306
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/street.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-digbeth-lamp",
+      "role": "lamp in Digbeth",
+      "path": "public/assets/scenery/digbeth/lamp.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "76x196",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 530
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/street.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-digbeth-mural1",
+      "role": "mural1 in Digbeth",
+      "path": "public/assets/scenery/digbeth/mural1.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "453x196",
+        "alpha": true,
+        "colours": 35,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 52153
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l3_mural.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-digbeth-mural2",
+      "role": "mural2 in Digbeth",
+      "path": "public/assets/scenery/digbeth/mural2.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "315x214",
+        "alpha": true,
+        "colours": 35,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 40028
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l3_mural2.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-digbeth-pipes",
+      "role": "pipes in Digbeth",
+      "path": "public/assets/scenery/digbeth/pipes.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "40x150",
+        "alpha": true,
+        "colours": 7,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 323
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/street.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-digbeth-sky",
+      "role": "sky in Digbeth",
+      "path": "public/assets/scenery/digbeth/sky.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "900x236",
+        "alpha": false,
+        "colours": 33,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 36034
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l3_far.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-digbeth-train",
+      "role": "train in Digbeth",
+      "path": "public/assets/scenery/digbeth/train.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "512x40",
+        "alpha": true,
+        "colours": 12,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 681
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/street.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-digbeth-viaduct",
+      "role": "viaduct in Digbeth",
+      "path": "public/assets/scenery/digbeth/viaduct.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "594x182",
+        "alpha": true,
+        "colours": 27,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 17874
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l3_viaduct.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-digbeth-wall",
+      "role": "wall in Digbeth",
+      "path": "public/assets/scenery/digbeth/wall.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "192x150",
+        "alpha": false,
+        "colours": 11,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 1782
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/street.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-bandstand",
+      "role": "bandstand in Handsworth Park",
+      "path": "public/assets/scenery/park/bandstand.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "218x212",
+        "alpha": true,
+        "colours": 33,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 14635
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l1_bandstand.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-boathouse",
+      "role": "boathouse in Handsworth Park",
+      "path": "public/assets/scenery/park/boathouse.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "320x112",
+        "alpha": true,
+        "colours": 31,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 14214
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l1_boathouse.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-floor",
+      "role": "floor in Handsworth Park",
+      "path": "public/assets/scenery/park/floor.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "960x128",
+        "alpha": false,
+        "colours": 15,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 19881
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/street.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-fountain",
+      "role": "fountain in Handsworth Park",
+      "path": "public/assets/scenery/park/fountain.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "145x172",
+        "alpha": true,
+        "colours": 27,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 10452
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l1_fountain.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-gate",
+      "role": "gate in Handsworth Park",
+      "path": "public/assets/scenery/park/gate.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "456x184",
+        "alpha": true,
+        "colours": 31,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 20647
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l1_gate.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-hedge",
+      "role": "hedge in Handsworth Park",
+      "path": "public/assets/scenery/park/hedge.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "160x34",
+        "alpha": true,
+        "colours": 8,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 1249
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/street.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-island",
+      "role": "island in Handsworth Park",
+      "path": "public/assets/scenery/park/island.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "236x62",
+        "alpha": true,
+        "colours": 25,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 9084
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l1_island.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-lamp",
+      "role": "lamp in Handsworth Park",
+      "path": "public/assets/scenery/park/lamp.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "34x172",
+        "alpha": true,
+        "colours": 8,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 532
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/street.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-lawn",
+      "role": "lawn in Handsworth Park",
+      "path": "public/assets/scenery/park/lawn.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "960x44",
+        "alpha": false,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 5222
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/street.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-leaves",
+      "role": "leaves in Handsworth Park",
+      "path": "public/assets/scenery/park/leaves.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "260x92",
+        "alpha": true,
+        "colours": 3,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 2266
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/street.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-railing",
+      "role": "railing in Handsworth Park",
+      "path": "public/assets/scenery/park/railing.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "96x50",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 505
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/street.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-sky",
+      "role": "sky in Handsworth Park",
+      "path": "public/assets/scenery/park/sky.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "900x236",
+        "alpha": false,
+        "colours": 34,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 31676
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l1_far.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-tree1",
+      "role": "tree1 in Handsworth Park",
+      "path": "public/assets/scenery/park/tree1.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "186x224",
+        "alpha": true,
+        "colours": 23,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 16787
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l1_trees.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-tree1_far",
+      "role": "tree1 far in Handsworth Park",
+      "path": "public/assets/scenery/park/tree1_far.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "48x58",
+        "alpha": true,
+        "colours": 23,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 2180
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l1_trees.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-tree1_mid",
+      "role": "tree1 mid in Handsworth Park",
+      "path": "public/assets/scenery/park/tree1_mid.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "98x118",
+        "alpha": true,
+        "colours": 23,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 6062
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l1_trees.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-tree2",
+      "role": "tree2 in Handsworth Park",
+      "path": "public/assets/scenery/park/tree2.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "146x224",
+        "alpha": true,
+        "colours": 23,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 14668
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l1_trees.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-tree2_far",
+      "role": "tree2 far in Handsworth Park",
+      "path": "public/assets/scenery/park/tree2_far.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "38x58",
+        "alpha": true,
+        "colours": 23,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 1964
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l1_trees.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-tree2_mid",
+      "role": "tree2 mid in Handsworth Park",
+      "path": "public/assets/scenery/park/tree2_mid.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "77x118",
+        "alpha": true,
+        "colours": 23,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 5486
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l1_trees.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-tree3",
+      "role": "tree3 in Handsworth Park",
+      "path": "public/assets/scenery/park/tree3.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "123x224",
+        "alpha": true,
+        "colours": 23,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 11872
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l1_trees.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-tree3_far",
+      "role": "tree3 far in Handsworth Park",
+      "path": "public/assets/scenery/park/tree3_far.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "32x58",
+        "alpha": true,
+        "colours": 23,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 1650
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l1_trees.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-tree3_mid",
+      "role": "tree3 mid in Handsworth Park",
+      "path": "public/assets/scenery/park/tree3_mid.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "65x118",
+        "alpha": true,
+        "colours": 23,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 4270
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l1_trees.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-park-water",
+      "role": "water in Handsworth Park",
+      "path": "public/assets/scenery/park/water.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "960x34",
+        "alpha": false,
+        "colours": 7,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 3045
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/street.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-anvil-1",
+      "role": "Anvil, boss of stage 1: every animation, single look",
+      "path": "public/assets/sprites/anvil-1.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x736",
+        "alpha": true,
+        "colours": 37,
+        "anchor": "per frame, between the feet",
+        "frames": 85,
+        "filtering": "nearest",
+        "bytes": 126232
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-brawler-1",
+      "role": "Brawler: every animation, colours for Handsworth Park",
+      "path": "public/assets/sprites/brawler-1.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x256",
+        "alpha": true,
+        "colours": 33,
+        "anchor": "per frame, between the feet",
+        "frames": 47,
+        "filtering": "nearest",
+        "bytes": 43533
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-brawler-2",
+      "role": "Brawler: every animation, colours for the Bullring",
+      "path": "public/assets/sprites/brawler-2.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x256",
+        "alpha": true,
+        "colours": 33,
+        "anchor": "per frame, between the feet",
+        "frames": 47,
+        "filtering": "nearest",
+        "bytes": 43119
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-brawler-3",
+      "role": "Brawler: every animation, colours for Digbeth",
+      "path": "public/assets/sprites/brawler-3.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x256",
+        "alpha": true,
+        "colours": 33,
+        "anchor": "per frame, between the feet",
+        "frames": 47,
+        "filtering": "nearest",
+        "bytes": 43179
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-fx",
+      "role": "impacts, dust, blood and markers",
+      "path": "public/assets/sprites/fx.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x415",
+        "alpha": true,
+        "colours": 67,
+        "anchor": "per frame, at the feet or centre",
+        "frames": 146,
+        "filtering": "nearest",
+        "bytes": 41934
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/ui/fx.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/ui/fx.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-gunman-1",
+      "role": "Gunman: every animation, colours for Handsworth Park",
+      "path": "public/assets/sprites/gunman-1.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x274",
+        "alpha": true,
+        "colours": 42,
+        "anchor": "per frame, between the feet",
+        "frames": 47,
+        "filtering": "nearest",
+        "bytes": 47834
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-gunman-2",
+      "role": "Gunman: every animation, colours for the Bullring",
+      "path": "public/assets/sprites/gunman-2.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x274",
+        "alpha": true,
+        "colours": 42,
+        "anchor": "per frame, between the feet",
+        "frames": 47,
+        "filtering": "nearest",
+        "bytes": 48163
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-gunman-3",
+      "role": "Gunman: every animation, colours for Digbeth",
+      "path": "public/assets/sprites/gunman-3.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x274",
+        "alpha": true,
+        "colours": 42,
+        "anchor": "per frame, between the feet",
+        "frames": 47,
+        "filtering": "nearest",
+        "bytes": 47952
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-hero-0",
+      "role": "Ellis, the hero: every animation, suit pristine",
+      "path": "public/assets/sprites/hero-0.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x965",
+        "alpha": true,
+        "colours": 45,
+        "anchor": "per frame, between the feet",
+        "frames": 226,
+        "filtering": "nearest",
+        "bytes": 184807
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-hero-1",
+      "role": "Ellis, the hero: every animation, suit marked",
+      "path": "public/assets/sprites/hero-1.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x965",
+        "alpha": true,
+        "colours": 49,
+        "anchor": "per frame, between the feet",
+        "frames": 226,
+        "filtering": "nearest",
+        "bytes": 194078
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-hero-2",
+      "role": "Ellis, the hero: every animation, suit bloodied",
+      "path": "public/assets/sprites/hero-2.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x965",
+        "alpha": true,
+        "colours": 49,
+        "anchor": "per frame, between the feet",
+        "frames": 226,
+        "filtering": "nearest",
+        "bytes": 218167
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-hero-3",
+      "role": "Ellis, the hero: every animation, suit ruined",
+      "path": "public/assets/sprites/hero-3.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x965",
+        "alpha": true,
+        "colours": 49,
+        "anchor": "per frame, between the feet",
+        "frames": 226,
+        "filtering": "nearest",
+        "bytes": 244710
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-magpie-1",
+      "role": "Magpie, boss of stage 2: every animation, single look",
+      "path": "public/assets/sprites/magpie-1.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x554",
+        "alpha": true,
+        "colours": 41,
+        "anchor": "per frame, between the feet",
+        "frames": 95,
+        "filtering": "nearest",
+        "bytes": 106950
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-props",
+      "role": "eleven breakable props in three states, and six pickups",
+      "path": "public/assets/sprites/props.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "512x234",
+        "alpha": true,
+        "colours": 94,
+        "anchor": "per frame, at the feet or centre",
+        "frames": 39,
+        "filtering": "nearest",
+        "bytes": 25456
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/props.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/props.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-sable-1",
+      "role": "Sable, boss of stage 3: every animation, single look",
+      "path": "public/assets/sprites/sable-1.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x491",
+        "alpha": true,
+        "colours": 42,
+        "anchor": "per frame, between the feet",
+        "frames": 94,
+        "filtering": "nearest",
+        "bytes": 92869
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-striker-1",
+      "role": "Striker: every animation, colours for Handsworth Park",
+      "path": "public/assets/sprites/striker-1.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x308",
+        "alpha": true,
+        "colours": 33,
+        "anchor": "per frame, between the feet",
+        "frames": 68,
+        "filtering": "nearest",
+        "bytes": 58388
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-striker-2",
+      "role": "Striker: every animation, colours for the Bullring",
+      "path": "public/assets/sprites/striker-2.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x308",
+        "alpha": true,
+        "colours": 33,
+        "anchor": "per frame, between the feet",
+        "frames": 68,
+        "filtering": "nearest",
+        "bytes": 57686
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-striker-3",
+      "role": "Striker: every animation, colours for Digbeth",
+      "path": "public/assets/sprites/striker-3.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x308",
+        "alpha": true,
+        "colours": 29,
+        "anchor": "per frame, between the feet",
+        "frames": 68,
+        "filtering": "nearest",
+        "bytes": 54517
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-thug-1",
+      "role": "Enforcer: every animation, colours for Handsworth Park",
+      "path": "public/assets/sprites/thug-1.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x423",
+        "alpha": true,
+        "colours": 44,
+        "anchor": "per frame, between the feet",
+        "frames": 57,
+        "filtering": "nearest",
+        "bytes": 66717
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-thug-2",
+      "role": "Enforcer: every animation, colours for the Bullring",
+      "path": "public/assets/sprites/thug-2.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x423",
+        "alpha": true,
+        "colours": 44,
+        "anchor": "per frame, between the feet",
+        "frames": 57,
+        "filtering": "nearest",
+        "bytes": 66767
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-thug-3",
+      "role": "Enforcer: every animation, colours for Digbeth",
+      "path": "public/assets/sprites/thug-3.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x423",
+        "alpha": true,
+        "colours": 44,
+        "anchor": "per frame, between the feet",
+        "frames": 57,
+        "filtering": "nearest",
+        "bytes": 68362
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-big_anvil",
+      "role": "portrait of Anvil, boss of stage 1 (for cards and menus)",
+      "path": "public/assets/ui/big_anvil.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "148x148",
+        "alpha": false,
+        "colours": 37,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 5903
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_anvil.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-big_hero0",
+      "role": "portrait of Ellis, suit pristine (for cards and menus)",
+      "path": "public/assets/ui/big_hero0.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "148x148",
+        "alpha": false,
+        "colours": 37,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 9774
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_hero0.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-big_hero1",
+      "role": "portrait of Ellis, suit marked (for cards and menus)",
+      "path": "public/assets/ui/big_hero1.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "148x148",
+        "alpha": false,
+        "colours": 39,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 10895
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_hero1.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-big_hero2",
+      "role": "portrait of Ellis, suit bloodied (for cards and menus)",
+      "path": "public/assets/ui/big_hero2.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "148x148",
+        "alpha": false,
+        "colours": 38,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 10340
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_hero2.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-big_hero3",
+      "role": "portrait of Ellis, suit ruined (for cards and menus)",
+      "path": "public/assets/ui/big_hero3.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "148x148",
+        "alpha": false,
+        "colours": 40,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 10592
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_hero3.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-big_magpie",
+      "role": "portrait of Magpie, boss of stage 2 (for cards and menus)",
+      "path": "public/assets/ui/big_magpie.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "148x148",
+        "alpha": false,
+        "colours": 40,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 7625
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_magpie.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-big_sable",
+      "role": "portrait of Sable, boss of stage 3 (for cards and menus)",
+      "path": "public/assets/ui/big_sable.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "148x148",
+        "alpha": false,
+        "colours": 33,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 5735
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_sable.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-f18",
+      "role": "on-screen lettering, 18 px",
+      "path": "public/assets/ui/f18.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "512x31",
+        "alpha": true,
+        "colours": 4,
+        "anchor": "per letter",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 2869
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "licensed",
+        "url_or_tool": "Jersey 10 from the Fontsource package, rasterised by tools/ui/fonts.py",
+        "creator": "The Jersey 10 project authors",
+        "created_at": "2026-12-30",
+        "license": "SIL Open Font Licence 1.1 (public/licences.txt)",
+        "attribution": "Credited in the game's ending and in public/licences.txt",
+        "prompt_or_source_record": "tools/ui/fonts.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-f27",
+      "role": "on-screen lettering, 27 px",
+      "path": "public/assets/ui/f27.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "512x65",
+        "alpha": true,
+        "colours": 4,
+        "anchor": "per letter",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 4374
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "licensed",
+        "url_or_tool": "Jersey 15 from the Fontsource package, rasterised by tools/ui/fonts.py",
+        "creator": "The Jersey 15 project authors",
+        "created_at": "2026-12-30",
+        "license": "SIL Open Font Licence 1.1 (public/licences.txt)",
+        "attribution": "Credited in the game's ending and in public/licences.txt",
+        "prompt_or_source_record": "tools/ui/fonts.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-f41",
+      "role": "on-screen lettering, 41 px",
+      "path": "public/assets/ui/f41.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "512x133",
+        "alpha": true,
+        "colours": 4,
+        "anchor": "per letter",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 6939
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "licensed",
+        "url_or_tool": "Jersey 25 from the Fontsource package, rasterised by tools/ui/fonts.py",
+        "creator": "The Jersey 25 project authors",
+        "created_at": "2026-12-30",
+        "license": "SIL Open Font Licence 1.1 (public/licences.txt)",
+        "attribution": "Credited in the game's ending and in public/licences.txt",
+        "prompt_or_source_record": "tools/ui/fonts.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-f8",
+      "role": "on-screen lettering, 8 px",
+      "path": "public/assets/ui/f8.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "512x21",
+        "alpha": true,
+        "colours": 3,
+        "anchor": "per letter",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 1320
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "licensed",
+        "url_or_tool": "Silkscreen from the Fontsource package, rasterised by tools/ui/fonts.py",
+        "creator": "The Silkscreen project authors",
+        "created_at": "2026-12-30",
+        "license": "SIL Open Font Licence 1.1 (public/licences.txt)",
+        "attribution": "Credited in the game's ending and in public/licences.txt",
+        "prompt_or_source_record": "tools/ui/fonts.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-logo",
+      "role": "title lettering",
+      "path": "public/assets/ui/logo.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "290x117",
+        "alpha": true,
+        "colours": 11,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 3803
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/ui/title.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "SIL Open Font Licence 1.1 (public/licences.txt)",
+        "attribution": "Built on Jersey 25",
+        "prompt_or_source_record": "tools/ui/title.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-p_anvil",
+      "role": "portrait of Anvil, boss of stage 1 (on screen all the time)",
+      "path": "public/assets/ui/p_anvil.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "56x56",
+        "alpha": false,
+        "colours": 20,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 1713
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_anvil.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-p_hero0",
+      "role": "portrait of Ellis, suit pristine (on screen all the time)",
+      "path": "public/assets/ui/p_hero0.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "56x56",
+        "alpha": false,
+        "colours": 26,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 1497
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_hero0.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-p_hero1",
+      "role": "portrait of Ellis, suit marked (on screen all the time)",
+      "path": "public/assets/ui/p_hero1.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "56x56",
+        "alpha": false,
+        "colours": 26,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 1587
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_hero1.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-p_hero2",
+      "role": "portrait of Ellis, suit bloodied (on screen all the time)",
+      "path": "public/assets/ui/p_hero2.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "56x56",
+        "alpha": false,
+        "colours": 28,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 2069
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_hero2.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-p_hero3",
+      "role": "portrait of Ellis, suit ruined (on screen all the time)",
+      "path": "public/assets/ui/p_hero3.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "56x56",
+        "alpha": false,
+        "colours": 29,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 1983
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_hero3.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-p_magpie",
+      "role": "portrait of Magpie, boss of stage 2 (on screen all the time)",
+      "path": "public/assets/ui/p_magpie.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "56x56",
+        "alpha": false,
+        "colours": 29,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 1803
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_magpie.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-p_sable",
+      "role": "portrait of Sable, boss of stage 3 (on screen all the time)",
+      "path": "public/assets/ui/p_sable.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "56x56",
+        "alpha": false,
+        "colours": 18,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 1443
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_sable.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-thumb_bullring",
+      "role": "picture of the Bullring for the stage list",
+      "path": "public/assets/ui/thumb_bullring.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "200x112",
+        "alpha": false,
+        "colours": 64,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 7472
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "capture of the running game",
+        "url_or_tool": "tools/qa/thumbs.mjs",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/qa/thumbs.mjs"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-thumb_digbeth",
+      "role": "picture of Digbeth for the stage list",
+      "path": "public/assets/ui/thumb_digbeth.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "200x112",
+        "alpha": false,
+        "colours": 64,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 9389
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "capture of the running game",
+        "url_or_tool": "tools/qa/thumbs.mjs",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/qa/thumbs.mjs"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-thumb_park",
+      "role": "picture of Handsworth Park for the stage list",
+      "path": "public/assets/ui/thumb_park.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "200x112",
+        "alpha": false,
+        "colours": 63,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 6834
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "capture of the running game",
+        "url_or_tool": "tools/qa/thumbs.mjs",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/qa/thumbs.mjs"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-title",
+      "role": "title picture",
+      "path": "public/assets/ui/title.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "640x360",
+        "alpha": false,
+        "colours": 72,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 59745
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/title.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/title_art.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "audio-bullring-boss",
+      "role": "boss layer for the Bullring",
+      "path": "public/assets/audio/bullring-boss.mp3",
+      "status": "approved",
+      "technical": {
+        "seconds": 47.3,
+        "sounds": 1,
+        "bytes": 663083
+      },
+      "source": {
+        "kind": "synthesised in code",
+        "url_or_tool": "tools/audio/music.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/audio/music.py"
+      },
+      "verification": {
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Checked by measurement and by an automated listening review. Not yet heard by a person."
+      }
+    },
+    {
+      "id": "audio-bullring",
+      "role": "music for the Bullring",
+      "path": "public/assets/audio/bullring.mp3",
+      "status": "approved",
+      "technical": {
+        "seconds": 47.3,
+        "sounds": 1,
+        "bytes": 663083
+      },
+      "source": {
+        "kind": "synthesised in code",
+        "url_or_tool": "tools/audio/music.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/audio/music.py"
+      },
+      "verification": {
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Checked by measurement and by an automated listening review. Not yet heard by a person."
+      }
+    },
+    {
+      "id": "audio-digbeth-boss",
+      "role": "boss layer for Digbeth",
+      "path": "public/assets/audio/digbeth-boss.mp3",
+      "status": "approved",
+      "technical": {
+        "seconds": 55.71,
+        "sounds": 1,
+        "bytes": 780843
+      },
+      "source": {
+        "kind": "synthesised in code",
+        "url_or_tool": "tools/audio/music.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/audio/music.py"
+      },
+      "verification": {
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Checked by measurement and by an automated listening review. Not yet heard by a person."
+      }
+    },
+    {
+      "id": "audio-digbeth",
+      "role": "music for Digbeth",
+      "path": "public/assets/audio/digbeth.mp3",
+      "status": "approved",
+      "technical": {
+        "seconds": 55.71,
+        "sounds": 1,
+        "bytes": 780843
+      },
+      "source": {
+        "kind": "synthesised in code",
+        "url_or_tool": "tools/audio/music.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/audio/music.py"
+      },
+      "verification": {
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Checked by measurement and by an automated listening review. Not yet heard by a person."
+      }
+    },
+    {
+      "id": "audio-park-boss",
+      "role": "boss layer for Handsworth Park",
+      "path": "public/assets/audio/park-boss.mp3",
+      "status": "approved",
+      "technical": {
+        "seconds": 54.18,
+        "sounds": 1,
+        "bytes": 759632
+      },
+      "source": {
+        "kind": "synthesised in code",
+        "url_or_tool": "tools/audio/music.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/audio/music.py"
+      },
+      "verification": {
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Checked by measurement and by an automated listening review. Not yet heard by a person."
+      }
+    },
+    {
+      "id": "audio-park",
+      "role": "music for Handsworth Park",
+      "path": "public/assets/audio/park.mp3",
+      "status": "approved",
+      "technical": {
+        "seconds": 54.18,
+        "sounds": 1,
+        "bytes": 759632
+      },
+      "source": {
+        "kind": "synthesised in code",
+        "url_or_tool": "tools/audio/music.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/audio/music.py"
+      },
+      "verification": {
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Checked by measurement and by an automated listening review. Not yet heard by a person."
+      }
+    },
+    {
+      "id": "audio-sfx",
+      "role": "every sound effect, end to end",
+      "path": "public/assets/audio/sfx.flac",
+      "status": "approved",
+      "technical": {
+        "seconds": 35.2,
+        "sounds": 64,
+        "bytes": 946684
+      },
+      "source": {
+        "kind": "synthesised in code",
+        "url_or_tool": "tools/audio/sfx.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/audio/sfx.py"
+      },
+      "verification": {
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Checked by measurement and by an automated listening review. Not yet heard by a person."
+      }
+    },
+    {
+      "id": "audio-title",
+      "role": "music for the title screen",
+      "path": "public/assets/audio/title.mp3",
+      "status": "approved",
+      "technical": {
+        "seconds": 44.49,
+        "sounds": 1,
+        "bytes": 623586
+      },
+      "source": {
+        "kind": "synthesised in code",
+        "url_or_tool": "tools/audio/music.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/audio/music.py"
+      },
+      "verification": {
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Checked by measurement and by an automated listening review. Not yet heard by a person."
+      }
+    }
+  ]
+}

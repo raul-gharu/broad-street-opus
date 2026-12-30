@@ -1,0 +1,185 @@
+{
+ "note": "Paintings the scenery, portraits and title are reduced from. Generator and date were read from each original PNG's Content Credentials before the lossless conversion to WebP, which drops them.",
+ "images": {
+  "l1_bandstand": {
+   "size": "1536x1024",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2026-12-30",
+   "sha256": "04603f3ebe97dff7f738a329aeb9112979736785f8e06002c6f393a8c73c058a"
+  },
+  "l1_boathouse": {
+   "size": "2048x768",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2026-12-30",
+   "sha256": "9a26abf24004016fabffcb4a82a48eef12be32af900d644489024ed71e9ed24c"
+  },
+  "l1_far": {
+   "size": "1344x756",
+   "generator": "Google Generative AI (the file names no model)",
+   "created": "2026-12-30",
+   "sha256": "930f248c34ea09134450f2bf471b00ae5dd070e80e4478f0776a814ec85432aa"
+  },
+  "l1_fountain": {
+   "size": "1214x1295",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2026-12-30",
+   "sha256": "42f81f82e68d732be20c14fa0b791ea1f97e947ef674450443ad88cd07591ee3"
+  },
+  "l1_gate": {
+   "size": "1774x887",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2026-12-30",
+   "sha256": "612ced3722b0378027a77b1b75eb30b93c6f5b1e5d1ee6ed945a220d592cbc57"
+  },
+  "l1_island": {
+   "size": "2172x724",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2026-12-30",
+   "sha256": "43f0a4bfcc8cb0ec55f92e94ebeecc38d1ca170959d1265ac8bdfeb41939b11b"
+  },
+  "l1_trees": {
+   "size": "1774x887",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2026-12-30",
+   "sha256": "5a48141b15d6fc3e52e892c4f57fc9960b34d972e620c2cb5afa3e8b39304177"
+  },
+  "l2_bull": {
+   "size": "1536x1024",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2026-12-30",
+   "sha256": "b956336e5ec5152bb0c172a858ccdbf906114f6fb1040b272438a64b442cb6f1"
+  },
+  "l2_church": {
+   "size": "1536x1024",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2026-12-30",
+   "sha256": "92b15d6ab6e25124825532177079c0f7fef5b870a45a68087893a283d086e1a0"
+  },
+  "l2_far": {
+   "size": "1344x756",
+   "generator": "Google Generative AI (the file names no model)",
+   "created": "2026-12-30",
+   "sha256": "34bd3cdf10f0a8b9e72b8d9d1155f677fdaff7f00ffcea3f179726da613fc61d"
+  },
+  "l2_nelson": {
+   "size": "1024x1536",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2026-12-30",
+   "sha256": "123186420e89967436e79afbc96eae232f1b757905ae896bb1e12a681e09c0ed"
+  },
+  "l2_rotunda": {
+   "size": "1024x1536",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2026-12-30",
+   "sha256": "c0cf31bd3a2449cb1a2ad001cb4f9aa2844cbde02216142825d474f07c478f54"
+  },
+  "l2_selfridges": {
+   "size": "1774x887",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2026-12-30",
+   "sha256": "d15b9ce251c5ce942f96a4b3fa54f7108b0b32e11f711f715f96e41d539a6c83"
+  },
+  "l2_skyplane": {
+   "size": "2172x724",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2026-12-30",
+   "sha256": "a79342bb59b47e56d4823ebaddd5be86dc154ec21004302271668844eabfd6f9"
+  },
+  "l2_westmall": {
+   "size": "1774x887",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2026-12-30",
+   "sha256": "ec94a46e4b097ace2a91103fc446d88f0b1789bc7938367dea9fab3017eb6c8f"
+  },
+  "l3_canal": {
+   "size": "2172x724",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2026-12-30",
+   "sha256": "9e234bea20b67a1056115a45dd3a5c74fdb701ee45b4c5ae0e5c4d17205e7c74"
+  },
+  "l3_custard": {
+   "size": "1774x887",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2026-12-30",
+   "sha256": "18470f7bb236ed84201c7cb41360ab5aba853573020b3f8be09cc2999343af85"
+  },
+  "l3_far": {
+   "size": "1344x756",
+   "generator": "Google Generative AI (the file names no model)",
+   "created": "2026-12-30",
+   "sha256": "03fd7ec3ea28c6debd142f0166adb8649f33ccaddeef9c24c76f0e5574862de8"
+  },
+  "l3_mural": {
+   "size": "1774x887",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2026-12-30",
+   "sha256": "bba691cc4935770ff449c5903cd4eb7dc541314e5c61c0f7b16f111360aedfa1"
+  },
+  "l3_mural2": {
+   "size": "1536x1024",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2026-12-30",
+   "sha256": "326daf3961ecbcbd66ad0a877a3f688ef73c7842246321fefe74457409df705e"
+  },
+  "l3_viaduct": {
+   "size": "2172x724",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2026-12-30",
+   "sha256": "bf7b630e9bc2268d0ec23290c03552c06498ba5c8c8c8d578d3c94d24cb90396"
+  },
+  "p_anvil": {
+   "size": "1024x1024",
+   "generator": "Google Generative AI (the file names no model)",
+   "created": "2026-12-30",
+   "sha256": "0ae55f45347f6a4a69df1f3d40c8a9dae2923973c0b7169087eb6dd2171c9e8f"
+  },
+  "p_hero": {
+   "size": "1024x1024",
+   "generator": "Google Generative AI (the file names no model)",
+   "created": "2026-12-30",
+   "sha256": "f5d86828f5e954347b9d6d5498004e44cb251f862ccc038ca128abfbb10a345d"
+  },
+  "p_hero0": {
+   "size": "1024x1024",
+   "generator": "Google Generative AI (the file names no model)",
+   "created": "2026-12-30",
+   "sha256": "ae844d690acd13a24defbc38424e71fe761472ffbb027adfb62ed4b99455b118"
+  },
+  "p_hero1": {
+   "size": "1024x1024",
+   "generator": "Google Generative AI (the file names no model)",
+   "created": "2026-12-30",
+   "sha256": "715929bb6cbaff905c7e68837a397cbbb88c61bec4012a2233ce0c61e7eded2d"
+  },
+  "p_hero2": {
+   "size": "1024x1024",
+   "generator": "Google Generative AI (the file names no model)",
+   "created": "2026-12-30",
+   "sha256": "31633ba8fa07051c38e59351060fefe601be9db18f40db93bc659454f3c3b96e"
+  },
+  "p_hero3": {
+   "size": "1024x1024",
+   "generator": "Google Generative AI (the file names no model)",
+   "created": "2026-12-30",
+   "sha256": "4201f5cb95378113c92a58a2a96a988593b217f56261c46d003e81ad27c6117d"
+  },
+  "p_magpie": {
+   "size": "1024x1024",
+   "generator": "Google Generative AI (the file names no model)",
+   "created": "2026-12-30",
+   "sha256": "4e07eb017649589673110e08b93ac7d62eba2f6a19f1493710e80a00a8019acc"
+  },
+  "p_sable": {
+   "size": "1024x1024",
+   "generator": "Google Generative AI (the file names no model)",
+   "created": "2026-12-30",
+   "sha256": "0aa23970c28d3ae0995956f4c7fabcb6c17654e88c5828d14c5fa4152092645f"
+  },
+  "title_art": {
+   "size": "1344x756",
+   "generator": "Google Generative AI (the file names no model)",
+   "created": "2026-12-30",
+   "sha256": "53a1abb74c89b435a71ca1897472ab43bea528b5ab8899c0fb3a41b3ea32c96a"
+  }
+ }
+}
