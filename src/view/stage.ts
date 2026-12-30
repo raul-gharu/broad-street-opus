@@ -12,10 +12,11 @@ import { say } from '../ui/labels';
 import { save } from '../ui/save';
 import { Actors } from './actors';
 import { Backdrop, dropScenery, makeLights, queueScenery } from './backdrop';
-import { Fx } from './fx';
+import { Fx, type WordOptions } from './fx';
 import { LOOKS, addGrade, type GradeController } from './grade';
 import { Hud } from './hud';
 import { PX, W, Z, clamp, lerp, useGrid } from './screen';
+import { NUMBER } from './settle';
 import { queueSheet, readySheet } from './sheet';
 import { Shake } from './shake';
 
@@ -157,12 +158,11 @@ export class Stage extends Phaser.Scene {
     this.flash = Math.max(0, this.flash - s * 5.5);
     g.flash[3] = this.flash;
   }
-  /** A word over somebody's head, kept inside the screen and clear of the combo counter. */
-  private word(text: string, x: number, y: number, o: Parameters<Fx['word']>[3]): void {
+  /** A word at a place on the street, moved aside if the HUD or another word is already there. */
+  private word(text: string, x: number, y: number, o: WordOptions): void {
     const { world: w } = this;
-    const half = text.length * (o?.font === 'f27' ? 6.5 : 4.5) + 8;
-    const right = w.combo >= 2 && y < 194 ? 486 : W;
-    this.fx.word(text, clamp(x, w.cam + half, w.cam + right - half), y, o);
+    // big words come with fighting, so the combo counter is about to need its corner even if it is empty now
+    this.fx.word(text, x - w.cam, y, this.hud.busy(w.combo > 0 || o.font === 'f27'), o);
   }
   private burn(r: number, g: number, b: number, a: number): void {
     if (!this.grade) return;
@@ -185,7 +185,7 @@ export class Stage extends Phaser.Scene {
         if (e.crit) {
           fx.play('hitc', e.x, sy, { depth, rate: 2.6, angle: turn });
           fx.flare(e.x, sy, 110, 0xff8a20, 0.75, 14);
-          fx.word(`${e.dmg}`, e.x, sy - 20, { font: 'f27', tint: 0xffd24a, life: 40, vy: -0.9 });
+          this.word(`${e.dmg}`, e.x, sy - 20, { font: 'f27', tint: 0xffd24a, life: 40, vy: -0.9, pull: NUMBER });
           this.burn(1, 0.42, 0.16, 0.2);
         } else if (e.onHero) fx.play('hurt', e.x, sy, { depth, rate: 2.6, angle: turn, scale: heavy ? 1.25 : 1 });
         else fx.play(heavy ? 'hith' : 'hitl', e.x, sy, { depth, rate: heavy ? 2.4 : 2, angle: turn });
@@ -418,7 +418,7 @@ export class Stage extends Phaser.Scene {
       stage: w.stage.id, phase: w.phase, zone: w.zone, wave: w.wave, cam: Math.round(w.cam), tick: w.tick, focus: Math.round(w.focus), focusOn: w.focusOn, combo: w.combo, best: w.bestCombo, rank: w.rank, tier: w.tier, gore: Math.round(w.gore), score: w.score,
       armed: w.armed, ammo: w.ammo, continues: w.continues, hero: { x: Math.round(h.x), y: Math.round(h.y), z: Math.round(h.z), hp: h.hp, state: h.state, anim: h.anim, face: h.face },
       foes: w.foes.map((f) => ({ id: f.id, kind: f.kind, x: Math.round(f.x), y: Math.round(f.y), z: Math.round(f.z), hp: f.hp, state: f.state, anim: f.anim, move: f.moveId, t: f.t, pattern: f.ai.pattern, tick: f.ai.tick })),
-      props: w.props.map((p) => p.state).join(''), pickups: w.pickups.map((p) => ({ kind: p.kind, x: Math.round(p.x), y: Math.round(p.y) })), stats: { ...this.stats }, objects: this.children.length,
+      props: w.props.map((p) => p.state).join(''), pickups: w.pickups.map((p) => ({ kind: p.kind, x: Math.round(p.x), y: Math.round(p.y) })), stats: { ...this.stats }, objects: this.children.length, words: this.fx.boxes(), labels: this.hud.boxes(),
     };
   }
 }

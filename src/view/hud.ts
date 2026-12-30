@@ -6,6 +6,7 @@ import type { BossKind, Fighter } from '../sim/types';
 import type { World } from '../sim/world';
 import { KIND_NAME, TIER_NAME, say } from '../ui/labels';
 import { H, W, clamp, useGrid } from './screen';
+import { COUNTER, GO, TOP, ink, type Box } from './settle';
 import { place, readySheet } from './sheet';
 
 type Text = Phaser.GameObjects.BitmapText;
@@ -18,7 +19,7 @@ const RANK_TINT = [0xb8b4c8, 0x8fd8ff, 0x7df0b0, 0xffc640, 0xff5a6a];
 const BAR_X = 76;
 const BAR_W = 168;
 
-interface Banner { box: Phaser.GameObjects.Container; t: number; life: number }
+interface Banner { box: Phaser.GameObjects.Container; t: number; life: number; room: Box }
 
 export class Hud extends Phaser.Scene {
   private w!: World;
@@ -33,6 +34,7 @@ export class Hud extends Phaser.Scene {
   private comboN!: Text;
   private comboL!: Text;
   private rankT!: Text;
+  private art!: Text;
   private tag!: Text;
   private foeName!: Text;
   private bossPic!: Phaser.GameObjects.Image;
@@ -88,10 +90,12 @@ export class Hud extends Phaser.Scene {
     this.focusText = text(BAR_X + BAR_W / 2, 44, 'f8').setOrigin(0.5, 0);
     this.ammoIcon = this.add.image(BAR_X + 12, 66, 'props', 'gun').setVisible(false);
     this.ammo = text(BAR_X + 30, 55, 'f18').setTint(CREAM);
-    this.comboN = text(630, 74, 'f41').setOrigin(1, 0);
-    this.comboL = text(630, 107, 'f18', 'hits').setOrigin(1, 0).setTint(CREAM);
-    this.rankT = text(630, 128, 'f27').setOrigin(1, 0);
-    this.tag = text(630, 155, 'f18').setOrigin(1, 0).setTint(CREAM);
+    // the counter keeps to its own corner (COUNTER): 12 hits / Bostin' / Taekwondo / Spinning back kick
+    this.comboN = text(597, 66, 'f41').setOrigin(1, 0);
+    this.comboL = text(630, 84, 'f18', 'hits').setOrigin(1, 0).setTint(CREAM);
+    this.rankT = text(630, 122, 'f27').setOrigin(1, 0.5);
+    this.art = text(630, 133, 'f18').setOrigin(1, 0).setTint(0xc8b8d8);
+    this.tag = text(630, 149, 'f18').setOrigin(1, 0).setTint(CREAM);
     this.foeName = text(632, 1, 'f18').setOrigin(1, 0).setTint(CREAM);
     this.bossPic = this.add.image(574, 10, 'p_anvil').setOrigin(0).setFlipX(true).setVisible(false);
     this.bossName = text(564, 1, 'f18').setOrigin(1, 0).setTint(CREAM);
@@ -149,7 +153,9 @@ export class Hud extends Phaser.Scene {
     parts.push(this.add.rectangle(0, 2, w, h, INK, 0.66), this.add.rectangle(0, 1 - h / 2, w, 2, tint, 0.9), this.add.rectangle(0, 3 + h / 2, w, 2, tint, 0.9), b);
     if (top) parts.push(this.add.bitmapText(0, -38, 'f18', top).setOrigin(0.5, 0.5).setTint(GOLD));
     if (low) parts.push(this.add.bitmapText(0, 42, 'f18', low).setOrigin(0.5, 0.5).setTint(CREAM));
-    this.banners.push({ box: this.add.container(W / 2, main ? 132 : 104, parts).setDepth(10), t: main || !this.banners.length ? 0 : -180, life });
+    const cy = main ? 132 : 104;
+    const up = main ? 52 : 18;
+    this.banners.push({ box: this.add.container(W / 2, cy, parts).setDepth(10), t: main || !this.banners.length ? 0 : -180, life, room: { x: (W - w) / 2, y: cy - up, w, h: up * 2 + 4 } });
   }
   /** Letterbox, a big portrait and a name. */
   bossCard(kind: BossKind, name: string, tag: string, life: number): void {
@@ -161,7 +167,16 @@ export class Hud extends Phaser.Scene {
       this.add.rectangle(74, 2, 262, 74, INK, 0.72), this.add.rectangle(74, -36, 262, 2, CRIMSON), this.add.rectangle(74, 40, 262, 2, CRIMSON), frame, pic,
       this.add.bitmapText(-24, -32, 'f41', name).setTint(CREAM), this.add.bitmapText(-22, 12, 'f18', tag).setTint(GOLD),
     ]);
-    this.banners.push({ box: box.setDepth(21), t: 0, life });
+    this.banners.push({ box: box.setDepth(21), t: 0, life, room: { x: 80, y: 72, w: 420, h: 160 } });
+  }
+  /** Screen space that floating words have to keep off. `counter` holds the combo's corner even while it is empty. */
+  busy(counter: boolean): Box[] {
+    return [...TOP, ...(counter ? [COUNTER] : []), ...(this.goOn ? [GO] : []), ...this.banners.map((n) => n.room)];
+  }
+  /** Where the counter's lettering is right now, for the playtest. */
+  boxes(): (Box & { s: string })[] {
+    if (!this.sys.isActive()) return [];
+    return [this.comboN, this.comboL, this.rankT, this.art, this.tag].filter((t) => t.visible && t.text).map(ink);
   }
   endCine(): void {
     this.cineTo = 0;
@@ -237,15 +252,16 @@ export class Hud extends Phaser.Scene {
     this.bump = Math.max(0, this.bump - s * 7);
     this.rankBump = Math.max(0, this.rankBump - s * 3);
     const on = w.combo >= 2 && show > 0.5;
-    for (const o of [this.comboN, this.comboL, this.rankT, this.tag]) o.setVisible(on);
+    for (const o of [this.comboN, this.comboL, this.rankT, this.art, this.tag]) o.setVisible(on);
     if (on) {
       const tint = RANK_TINT[w.rank]!;
       this.comboN.setText(String(w.combo)).setTint(tint).setScale(1 + this.bump * 0.22);
       const left = w.comboT / COMBO_WINDOW;
-      g.fillStyle(INK, 0.8).fillRect(562, 125, 70, 4);
-      g.fillStyle(tint, 1).fillRect(562 + Math.round(70 * (1 - left)), 126, Math.round(70 * left), 2);
-      this.rankT.setText(STYLE[w.rank]!).setTint(tint).setScale(1 + this.rankBump * 0.3);
-      this.tag.setText(w.tag ? `${w.tagArt}: ${w.tag}` : '');
+      g.fillStyle(INK, 0.8).fillRect(560, 104, 70, 4);
+      g.fillStyle(tint, 1).fillRect(560 + Math.round(70 * (1 - left)), 105, Math.round(70 * left), 2);
+      this.rankT.setText(STYLE[w.rank]!).setTint(tint).setScale(1 + this.rankBump * 0.18);
+      this.art.setText(w.tag ? w.tagArt : '');
+      this.tag.setText(w.tag);
     }
 
     // ---- whoever he hit last

@@ -4,11 +4,13 @@ import { CHIPS, EFFECT_FRAMES } from '../data/effects';
 import { readySheet, type SheetData } from './sheet';
 import { light } from './backdrop';
 import { Z, clamp } from './screen';
+import { CAPTION, FIELD, ink, settle, type Box, type Pull } from './settle';
 
 export interface PlayOptions { flip?: boolean; depth?: number; scale?: number; tint?: number; add?: boolean; alpha?: number; angle?: number; rate?: number }
 interface Anim { im: Phaser.GameObjects.Image; name: string; n: number; t: number; rate: number }
 interface Bit { im: Phaser.GameObjects.Image; x: number; y: number; z: number; vx: number; vy: number; vz: number; t: number; life: number; spin: string[]; g: number; fade: boolean }
-interface Word { tx: Phaser.GameObjects.BitmapText; t: number; life: number; vy: number; y: number }
+interface Word { tx: Phaser.GameObjects.BitmapText; t: number; life: number; vy: number; y: number; room: Box }
+export interface WordOptions { font?: string; tint?: number; life?: number; vy?: number; pull?: Pull }
 interface Fade { im: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle; t: number; life: number; a: number; grow?: number; sx?: number; sy?: number }
 
 const MAX_STAINS = 110;
@@ -117,11 +119,25 @@ export class Fx {
     this.fades.push({ im, t: 0, life, a: 0.95, grow: -1 });
   }
 
-  word(text: string, x: number, y: number, o: { font?: string; tint?: number; life?: number; vy?: number } = {}): void {
+  /** A word that floats up from x, y on the screen (not the street). It moves aside for anything in `taken` and for words already up. */
+  word(text: string, x: number, y: number, taken: readonly Box[], o: WordOptions = {}): void {
     if (this.words.length > 14) this.words.shift()?.tx.destroy();
-    const tx = this.scene.add.bitmapText(Math.round(x), Math.round(y), o.font ?? 'f18', text).setOrigin(0.5, 1).setDepth(Z.air + 5);
+    const life = o.life ?? 46;
+    const vy = o.vy ?? -0.55;
+    const tx = this.scene.add.bitmapText(0, 0, o.font ?? 'f18', text).setOrigin(0.5, 1).setDepth(Z.air + 5).setScrollFactor(0);
     if (o.tint !== undefined) tx.setTint(o.tint);
-    this.words.push({ tx, t: 0, life: o.life ?? 46, vy: o.vy ?? -0.55, y });
+    // it slows as it rises (see update), covering 0.52 of the distance its first speed would suggest
+    const rise = Math.ceil(-vy * life * 0.52) + 1;
+    const w = tx.width + 4;
+    const h = tx.height + rise;
+    const room = settle({ x: x - w / 2, y: y - h, w, h }, [...taken, ...this.words.map((q) => q.room)], FIELD, o.pull ?? CAPTION);
+    const at = room.y + h;
+    tx.setPosition(Math.round(room.x + w / 2), Math.round(at));
+    this.words.push({ tx, t: 0, life, vy, y: at, room });
+  }
+  /** Where the floating words are right now, for the playtest. */
+  boxes(): (Box & { s: string })[] {
+    return this.words.map(({ tx }) => ink(tx));
   }
 
   /** `k` is elapsed time in ticks. Effects keep moving through hit-stop, which is what makes a freeze read as impact. */

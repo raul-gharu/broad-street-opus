@@ -35,6 +35,24 @@ if (from === 0 && !zone) {
   await pad.ok();
 } else await page.evaluate(([i, z]) => window.__broad.begin(i, z), [from, zone]);
 
+/** Lettering that lands on other lettering, measured on the ink itself. One pixel of shared edge is only the outline. */
+const clashes = new Map();
+const meet = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1;
+let words = 0;
+let lastWords = 0;
+const legible = async (s) => {
+  if (s.words.length > lastWords) words += s.words.length - lastWords;
+  lastWords = s.words.length;
+  const all = [...s.words, ...s.labels];
+  for (const [i, a] of all.entries())
+    for (const b of all.slice(i + 1)) {
+      const k = `${a.s} on ${b.s}`;
+      if (!meet(a, b) || clashes.has(k)) continue;
+      clashes.set(k, [a, b]);
+      await shot(`${tag}-clash-${clashes.size}`);
+    }
+};
+
 const seen = new Set();
 const heard = new Set();
 const once = async (name) => {
@@ -95,6 +113,7 @@ while (Date.now() < limit) {
     ticks0 = s.tick;
     say(`${stage}: started, sound ${s.audio.context}, effects ${s.audio.sprite ? 'loaded' : 'MISSING'}`);
   }
+  await legible(s);
   if (Date.now() > next) {
     next = Date.now() + every;
     await shot(`${tag}-${stage}-${String(n++).padStart(2, '0')}`);
@@ -153,6 +172,7 @@ while (Date.now() < limit) {
   if (Math.abs(dx) < 62 && Math.abs(dy) < 14) await pad.tap(h.state === 'clinch' ? (beat % 3 ? 'light' : 'heavy') : beat % 4 === 3 ? 'heavy' : 'light', 34);
   else await page.waitForTimeout(24);
 }
+say(`floating words: ${words}, landing on other lettering: ${clashes.size}${clashes.size ? ` (${[...clashes.keys()].join('; ')})` : ''}`);
 say('errors:', JSON.stringify(errors));
 writeFileSync(`${OUT}/${tag}-notes.txt`, notes.join('\n'));
 await browser.close();
