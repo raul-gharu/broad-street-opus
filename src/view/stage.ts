@@ -1,0 +1,434 @@
+/** Runs the simulation at a fixed 60 steps a second and turns everything it reports into pictures and sound. */
+import Phaser from 'phaser';
+import { cue } from '../audio/cues';
+import { audio } from '../audio/engine';
+import type { DifficultyId } from '../data/foes';
+import { PICKUPS, PROPS, STAGES, type StageDef } from '../data/stages';
+import { TICK } from '../sim/rules';
+import type { Ev } from '../sim/types';
+import { World } from '../sim/world';
+import { input } from '../ui/input';
+import { say } from '../ui/labels';
+import { save } from '../ui/save';
+import { Actors } from './actors';
+import { Backdrop, dropScenery, makeLights, queueScenery } from './backdrop';
+import { Fx } from './fx';
+import { LOOKS, addGrade, type GradeController } from './grade';
+import { Hud } from './hud';
+import { PX, W, Z, clamp, lerp, useGrid } from './screen';
+import { queueSheet, readySheet } from './sheet';
+import { Shake } from './shake';
+
+export interface StageArgs { index: number; difficulty: DifficultyId; zone?: number; seed?: number; onDown: () => void; onClear: (w: World) => void; onReady: () => void; onMeters: (w: World) => void; onCine: (on: boolean) => void }
+
+const FOES = ['brawler', 'striker', 'thug', 'gunman'];
+
+export class Stage extends Phaser.Scene {
+  world!: World;
+  private def!: StageDef;
+  private args!: StageArgs;
+  private back!: Backdrop;
+  private fx!: Fx;
+  private actors!: Actors;
+  private grade: GradeController | null = null;
+  private shake = new Shake();
+  private hud!: Hud;
+  private acc = 0;
+  private last = 0;
+  private flash = 0;
+  private lesson = 0;
+  /** ticks the current hint has been up */
+  private lessonT = 0;
+  private done = false;
+  /** set while a menu is open */
+  frozen = false;
+  /** real frames drawn and simulated ticks, for the playtest */
+  stats = { frames: 0, ticks: 0, worst: 0 };
+
+  constructor() {
+    super('Stage');
+  }
+  init(args: StageArgs): void {
+    this.args = args;
+    this.def = STAGES[args.index]!;
+  }
+  preload(): void {
+    const n = String(this.def.number);
+    for (const f of FOES) queueSheet(this.load, f, [n]);
+    queueSheet(this.load, this.def.boss, ['1']);
+    this.load.image(`p_${this.def.boss}`, `assets/ui/p_${this.def.boss}.png`);
+    this.load.image(`big_${this.def.boss}`, `assets/ui/big_${this.def.boss}.png`);
+    queueScenery(this.load, this.def.id);
+  }
+
+  create(): void {
+    const n = String(this.def.number);
+    for (const f of FOES) readySheet(this, f, [n]);
+    readySheet(this, this.def.boss, ['1']);
+    makeLights(this);
+    const cam = this.cameras.main;
+    useGrid(cam);
+    cam.setBackgroundColor('#0b0a14');
+    this.world = new World({ stage: this.def, difficulty: this.args.difficulty, seed: this.args.seed ?? (Date.now() & 0xffff), zone: this.args.zone });
+    this.back = new Backdrop(this, this.def.id, this.def.length);
+    this.fx = new Fx(this);
+    this.actors = new Actors(this, this.world, this.fx, this.back.wet);
+    this.grade = addGrade(this, LOOKS[this.def.id]);
+    this.acc = 0;
+    this.last = 0;
+    this.flash = 0;
+    this.done = false;
+    this.frozen = false;
+    this.shake.trauma = 0;
+    this.lesson = this.def.number === 1 && !save.data.learned && !this.args.zone ? 1 : 0;
+    this.back.onTrain = () => audio.play('train', { gain: 0.35, vary: 0 });
+    this.scene.launch('Hud', { world: this.world });
+    this.hud = this.scene.get('Hud') as Hud;
+    this.applySettings();
+    this.draw(1, 0, 0);
+    cam.fadeIn(450, 7, 6, 12);
+    audio.music(this.def.id, false);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.tidy());
+    this.time.delayedCall(250, () => this.hud.card(`Stage ${this.def.number}`, this.def.name, this.def.time, 2500));
+    this.args.onReady();
+  }
+  private tidy(): void {
+    this.scene.stop('Hud');
+    this.actors.destroy();
+    // the next stage brings its own scenery; let go of this one's
+    dropSoon(this, this.def.id);
+  }
+  applySettings(): void {
+    const s = save.settings;
+    this.shake.scale = s.reduceShake ? 0.18 : 1;
+    this.hud.calm = s.reduceFlash;
+  }
+
+  // ---------------------------------------------------------------- the loop
+  override update(now: number): void {
+    if (!this.last) this.last = now;
+    let dt = Math.min(100, now - this.last);
+    this.last = now;
+    // a 60 Hz screen never reports exactly 16.667 ms; rounding stops the odd doubled or missed step
+    if (Math.abs(dt - TICK) < 1.6) dt = TICK;
+    this.stats.frames++;
+    this.stats.worst = Math.max(this.stats.worst, dt);
+    if (this.frozen) {
+      this.draw(this.acc / TICK, 0, now);
+      return;
+    }
+    this.acc += dt * this.world.timeScale;
+    while (this.acc >= TICK) {
+      this.acc -= TICK;
+      this.world.step(input.read());
+      this.stats.ticks++;
+      const list = this.world.events;
+      this.world.events = [];
+      for (const e of list) {
+        cue(e, this.world);
+        this.show(e);
+      }
+      if (this.frozen) break;
+    }
+    this.teach();
+    this.args.onMeters(this.world);
+    this.draw(this.acc / TICK, dt, now);
+  }
+
+  private draw(a: number, dt: number, now: number): void {
+    const { world: w, shake } = this;
+    const calm = save.settings.reduceFlash;
+    const k = (dt / TICK) * (w.slow > 0 ? 0.4 : 1);
+    shake.update(dt);
+    const x = lerp(w.camPrev, w.cam, a);
+    this.cameras.main.setScroll(Math.round(x * PX) / PX + shake.x, shake.y);
+    this.back.update(dt, x);
+    this.actors.draw(a, k, now, calm);
+    this.fx.update(k);
+    const g = this.grade;
+    if (!g) return;
+    const s = dt / 1000;
+    const h = w.hero;
+    const near = (from: number, to: number, rate: number): number => from + (to - from) * Math.min(1, s * rate);
+    g.time = calm ? 0 : now / 1000;
+    g.focus = near(g.focus, w.focusOn ? 1 : 0, 6);
+    g.low = near(g.low, clamp((0.32 - h.hp / h.max) / 0.32, 0, 1) * (w.phase === 'won' || w.phase === 'clear' ? 0 : 1), 5);
+    g.grey = near(g.grey, h.state === 'dead' || w.phase === 'down' ? 0.9 : 0, 3);
+    this.flash = Math.max(0, this.flash - s * 5.5);
+    g.flash[3] = this.flash;
+  }
+  /** A word over somebody's head, kept inside the screen and clear of the combo counter. */
+  private word(text: string, x: number, y: number, o: Parameters<Fx['word']>[3]): void {
+    const { world: w } = this;
+    const half = text.length * (o?.font === 'f27' ? 6.5 : 4.5) + 8;
+    const right = w.combo >= 2 && y < 194 ? 486 : W;
+    this.fx.word(text, clamp(x, w.cam + half, w.cam + right - half), y, o);
+  }
+  private burn(r: number, g: number, b: number, a: number): void {
+    if (!this.grade) return;
+    // with Reduce Flashing the whole-screen flash is dropped; the marks on the fighters still tell the story
+    this.flash = save.settings.reduceFlash ? 0 : a;
+    this.grade.flash = [r, g, b, this.flash];
+  }
+
+  // ---------------------------------------------------------------- events into pictures
+  private show(e: Ev): void {
+    const { fx, world: w, hud } = this;
+    const wet = this.back.wet;
+    const dust = wet ? 'spray' : 'dust';
+    switch (e.e) {
+      case 'hit': {
+        const sy = e.y - e.z;
+        const depth = Z.street + e.y + 4;
+        const heavy = e.weight !== 'light';
+        const turn = 90 * Math.floor(Math.random() * 4);
+        if (e.crit) {
+          fx.play('hitc', e.x, sy, { depth, rate: 2.6, angle: turn });
+          fx.flare(e.x, sy, 110, 0xff8a20, 0.75, 14);
+          fx.word(`${e.dmg}`, e.x, sy - 20, { font: 'f27', tint: 0xffd24a, life: 40, vy: -0.9 });
+          this.burn(1, 0.42, 0.16, 0.2);
+        } else if (e.onHero) fx.play('hurt', e.x, sy, { depth, rate: 2.6, angle: turn, scale: heavy ? 1.25 : 1 });
+        else fx.play(heavy ? 'hith' : 'hitl', e.x, sy, { depth, rate: heavy ? 2.4 : 2, angle: turn });
+        if (heavy) {
+          fx.sparks(e.x, e.y, e.z, e.crit ? 10 : 5, e.dir, e.onHero ? 0xff7060 : 0xffd070);
+          fx.flare(e.x, sy, 46, e.onHero ? 0xff4030 : 0xffc060, 0.4, 7);
+        }
+        if (heavy || e.ko || Math.random() < 0.35) fx.blood(e.x, e.y, e.z, e.dir, e.ko || e.crit);
+        if (e.ko) fx.play('ping', e.x, sy, { depth: depth - 0.5, rate: 2.4, scale: e.boss ? 1.8 : 1.1 });
+        if (e.ko && e.boss) this.burn(1, 1, 1, 0.75);
+        if (e.onHero) hud.heroHurt();
+        else {
+          hud.comboUp();
+          const f = w.fighters.find((q) => q.id === e.id);
+          if (f) hud.struck(f);
+        }
+        break;
+      }
+      case 'block':
+        fx.play('block', e.x, e.y - e.z, { depth: Z.street + e.y + 4, rate: 2.6 });
+        fx.sparks(e.x, e.y, e.z, 8, -e.dir, 0x9fe8ff);
+        this.word('Countered', e.x, e.y - 100, { tint: 0x9fe8ff });
+        break;
+      case 'tell': {
+        const a = this.actors.get(e.id);
+        if (a && e.heavy) a.tell = 16;
+        fx.play('glint', e.x + (a?.body.flipX ? -6 : 6), e.y - e.z - 8, { depth: Z.air, rate: 2.6, tint: e.heavy ? 0xff7a5a : 0xffffff, scale: e.heavy ? 1.3 : 0.9 });
+        break;
+      }
+      case 'jump':
+        fx.play(e.heavy ? dust : 'puff', e.x, e.y, { depth: Z.street + e.y - 1, scale: e.heavy ? 1.3 : 1 });
+        break;
+      case 'land':
+        fx.play(wet ? 'spray' : 'puff', e.x - 8, e.y, { depth: Z.street + e.y - 1, flip: true });
+        fx.play(wet ? 'spray' : 'puff', e.x + 8, e.y, { depth: Z.street + e.y - 1 });
+        break;
+      case 'dash':
+        fx.play(dust, e.x - Math.sign(w.dashX || 1) * 12, e.y, { depth: Z.street + e.y - 1, flip: w.dashX < 0 });
+        break;
+      case 'bodyfall':
+        fx.play(dust, e.x - 14, e.y, { depth: Z.street + e.y + 1, flip: true });
+        fx.play(dust, e.x + 14, e.y, { depth: Z.street + e.y + 1 });
+        if (e.heavy) this.shake.add(0.1);
+        break;
+      case 'step':
+        fx.play(dust, e.x, e.y, { depth: Z.street + e.y - 1 });
+        this.shake.add(0.05);
+        break;
+      case 'perfect':
+        fx.play('ping', e.x, e.y - 50, { depth: Z.air, rate: 3, scale: 1.6, tint: 0xbfeaff });
+        this.word('Perfect dodge', e.x, e.y - 104, { font: 'f27', tint: 0xbfeaff, life: 54 });
+        this.burn(0.5, 0.8, 1, 0.13);
+        break;
+      case 'clinch':
+        fx.play('puff', e.x, e.y - 60, { depth: Z.street + e.y + 1 });
+        break;
+      case 'shot': {
+        const id = this.shooter(e.x, e.y, e.hero);
+        const m = id?.muzzle ?? { x: e.x, y: e.y - e.z };
+        fx.play('muzzle', m.x, m.y, { depth: Z.street + e.y + 3, flip: e.dir < 0, rate: 1.6 });
+        fx.flare(m.x, m.y, 90, 0xffb040, 0.85, 6);
+        fx.tracer(m.x, e.tx, e.y, e.y - m.y, e.hero);
+        fx.casing(m.x - e.dir * 16, e.y, e.y - m.y, e.dir);
+        fx.play('puff', m.x + e.dir * 6, m.y, { depth: Z.street + e.y + 2, alpha: 0.6 });
+        this.shake.add(e.hero ? 0.14 : 0.08);
+        break;
+      }
+      case 'prop': {
+        const stuff = PROPS[e.kind].stuff;
+        fx.debris(e.x, e.y, stuff, e.dir, e.broke ? 11 : 3);
+        if (stuff === 'metal') fx.sparks(e.x, e.y, 26, e.broke ? 9 : 4, e.dir);
+        fx.play('hitl', e.x - e.dir * 6, e.y - 28, { depth: Z.street + e.y + 3 });
+        if (e.broke) fx.play('smoke', e.x, e.y - 12, { depth: Z.street + e.y + 2, rate: 4 });
+        break;
+      }
+      case 'pickup': {
+        const d = PICKUPS[e.kind];
+        const good = e.kind === 'gun' || e.kind === 'ammo' ? 0x9fd4ff : d.heal ? 0x7df0b0 : 0xffd24a;
+        fx.play('glint', e.x, e.y - 20, { depth: Z.air, scale: 1.4, tint: good });
+        this.word(d.heal ? `${d.label} +${d.heal}` : d.score ? `${d.label} +${d.score}` : d.label, e.x, e.y - 104, { tint: good, life: 70 });
+        if (e.kind === 'gun') hud.say(`${say('shoot')} to fire. Up close it becomes a finisher. When it is empty, throw it.`, 6);
+        break;
+      }
+      case 'focus':
+        if (!e.on) break;
+        fx.play('surge', e.x, e.y, { depth: Z.mark, rate: 2.6 });
+        fx.play('surge', e.x, e.y - 40, { depth: Z.air, rate: 2.2, alpha: 0.8, add: true });
+        fx.flare(e.x, e.y - 46, 200, 0xffa030, 0.9, 22);
+        fx.sparks(e.x, e.y, 40, 12, 1);
+        fx.sparks(e.x, e.y, 40, 12, -1);
+        this.burn(1, 0.75, 0.3, 0.3);
+        hud.hush();
+        break;
+      case 'focusready':
+        fx.play('ping', w.hero.x, w.hero.y - 48, { depth: Z.air, rate: 2.6, tint: 0xffd060 });
+        break;
+      case 'tier':
+        if (e.tier > 0) fx.play('gorb', w.hero.x, w.hero.y - 58, { depth: Z.street + w.hero.y + 1, rate: 3.4 });
+        break;
+      case 'rank':
+        hud.rankUp();
+        break;
+      case 'wave':
+        hud.goOn = false;
+        if (e.wave === 0) {
+          const z = this.def.zones[e.zone]!;
+          hud.card('', z.name, '', 1500);
+        }
+        break;
+      case 'go':
+        hud.goOn = true;
+        break;
+      case 'bossintro':
+        hud.goOn = false;
+        hud.bossCard(e.kind, this.def.bossName, this.def.bossTag, 2700);
+        this.args.onCine(true);
+        audio.music(this.def.id, true);
+        break;
+      case 'bossstart':
+        hud.endCine();
+        this.args.onCine(false);
+        if (w.boss) hud.setBoss(w.boss);
+        break;
+      case 'bossphase':
+        fx.play('wave', e.x, e.y, { depth: Z.mark, scale: 1.4, tint: 0xff8070 });
+        fx.flare(e.x, e.y - 60, 220, 0xff3020, 0.7, 24);
+        this.burn(1, 0.2, 0.15, 0.24);
+        break;
+      case 'slam':
+        fx.play('wave', e.x, e.y, { depth: Z.mark, scale: e.r / 96 + 0.25, rate: 2.6 });
+        for (let i = 0; i < 8; i++) {
+          const t = (i / 8) * Math.PI * 2;
+          fx.play(dust, e.x + Math.cos(t) * e.r * 0.7, e.y + Math.sin(t) * e.r * 0.28, { depth: Z.street + e.y + Math.sin(t) * 20, flip: Math.cos(t) < 0, scale: 1.2 });
+        }
+        fx.debris(e.x, e.y, 'mixed', 0, 8);
+        break;
+      case 'charge':
+        fx.play(dust, e.x - e.dir * 24, e.y, { depth: Z.street + e.y - 1, scale: 1.4, flip: e.dir < 0 });
+        break;
+      case 'crash':
+        fx.play('hith', e.x, e.y - 60, { depth: Z.street + e.y + 4 });
+        fx.play('smoke', e.x, e.y - 30, { depth: Z.street + e.y + 3, scale: 1.5, rate: 4 });
+        fx.debris(e.x, e.y, 'mixed', 0, 8);
+        if (w.boss?.state === 'dazed' || w.phase === 'boss') this.word('Open', e.x, e.y - 126, { font: 'f27', tint: 0xffffff, life: 60 });
+        break;
+      case 'mark':
+        fx.mark(e.x, e.y, e.r, e.ticks);
+        break;
+      case 'lane':
+        fx.band(e.x0, e.x1, e.y, 26, 0xff2a20, 0.5, e.ticks + 10);
+        break;
+      case 'counter':
+        if (e.on) fx.play('glint', e.x, e.y - 62, { depth: Z.air, scale: 2, rate: 4, tint: 0x9fe8ff });
+        break;
+      case 'ghost': {
+        const a = this.actors.get(e.id);
+        if (a) fx.ghost(a.body, this.def.boss === 'magpie' ? 0x50a0ff : 0xb060ff, 0.5, 16);
+        break;
+      }
+      case 'shake':
+        this.shake.add(e.amount);
+        break;
+      case 'herodown':
+        this.args.onDown();
+        break;
+      case 'clear':
+        if (!this.done) {
+          this.done = true;
+          hud.hideBoss();
+          this.args.onClear(w);
+        }
+        break;
+      default:
+        break;
+    }
+    if (e.e === 'ko' && e.boss) audio.music(null);
+  }
+  /** Whoever fired this shot, so the flash comes out of their gun and not out of thin air. */
+  private shooter(x: number, y: number, hero: boolean): { muzzle: { x: number; y: number } | null } | undefined {
+    if (hero) return this.actors.get(this.world.hero.id);
+    const f = this.world.fighters.filter((q) => (q.kind === 'gunman' || q.kind === 'sable') && Math.abs(q.y - y) < 1).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
+    return f && this.actors.get(f.id);
+  }
+
+  // ---------------------------------------------------------------- first-time lessons, one at a time
+  private teach(): void {
+    if (!this.lesson) return;
+    const { world: w, hud } = this;
+    const step = (at: number, when: boolean, text: string): boolean => {
+      if (this.lesson !== at || !when) return false;
+      hud.say(text, 60);
+      this.lesson = at + 0.5;
+      this.lessonT = w.tick;
+      return true;
+    };
+    const next = (at: number, when: boolean): void => {
+      // done, or ignored for long enough that it is only in the way
+      if (this.lesson === at + 0.5 && (when || w.tick - this.lessonT > 60 * 11)) {
+        hud.hush();
+        this.lesson = at + 1;
+      }
+    };
+    step(1, w.tick > 170, `Move with ${say('move')}`);
+    next(1, w.hero.x > 210);
+    step(2, w.foes.some((f) => w.onScreen(f.x, -60)), `${say('light')} to strike. Keep going and it chains`);
+    next(2, w.combo >= 3);
+    step(3, true, `${say('heavy')} kicks. End a chain with one`);
+    next(3, w.recent.some((m) => ['spinkick', 'elbow', 'lowkick', 'roundhouse', 'flyknee', 'airkick'].includes(m)));
+    step(4, w.phase === 'fight' && w.wave > 0, `${say('dash')} dodges. Do it just as a blow lands`);
+    next(4, w.hero.state === 'dash');
+    step(5, w.zone === 1 && w.phase === 'fight', 'Walk into someone to grab them');
+    next(5, w.hero.state === 'clinch');
+    step(6, true, `${say('light')} for knees, ${say('heavy')} to throw`);
+    next(6, w.hero.state === 'throw' || w.knees > 0 || w.zone > 1);
+    step(7, w.focus >= 100, `Focus is full. ${say('focus')} to let go`);
+    next(7, w.focusOn);
+    if (this.lesson >= 8 || w.zone >= 3) {
+      if (this.lesson < 8) hud.hush();
+      this.lesson = 0;
+      save.data.learned = true;
+      save.store();
+    }
+  }
+
+  /** What the playtest can see. */
+  probe(): Record<string, unknown> {
+    const w = this.world;
+    const h = w.hero;
+    return {
+      stage: w.stage.id, phase: w.phase, zone: w.zone, wave: w.wave, cam: Math.round(w.cam), tick: w.tick, focus: Math.round(w.focus), focusOn: w.focusOn, combo: w.combo, best: w.bestCombo, rank: w.rank, tier: w.tier, gore: Math.round(w.gore), score: w.score,
+      armed: w.armed, ammo: w.ammo, continues: w.continues, hero: { x: Math.round(h.x), y: Math.round(h.y), z: Math.round(h.z), hp: h.hp, state: h.state, anim: h.anim, face: h.face },
+      foes: w.foes.map((f) => ({ id: f.id, kind: f.kind, x: Math.round(f.x), y: Math.round(f.y), z: Math.round(f.z), hp: f.hp, state: f.state, anim: f.anim, move: f.moveId, t: f.t, pattern: f.ai.pattern, tick: f.ai.tick })),
+      props: w.props.map((p) => p.state).join(''), pickups: w.pickups.map((p) => ({ kind: p.kind, x: Math.round(p.x), y: Math.round(p.y) })), stats: { ...this.stats }, objects: this.children.length,
+    };
+  }
+}
+/** Free the scenery once its scene has really gone. */
+function dropSoon(scene: Phaser.Scene, id: StageDef['id']): void {
+  const { game } = scene;
+  setTimeout(() => {
+    const live = game.scene.getScene('Stage') as Stage;
+    if (live.scene.isActive() && live.world?.stage.id === id) return;
+    dropScenery(live, id);
+  }, 60);
+}
+export const VIEW = W;

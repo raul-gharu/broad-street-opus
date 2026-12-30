@@ -1,0 +1,32 @@
+/** Where the picture and the touch controls go for a given window. Pure, so every phone shape can be tested without one. */
+export interface Layout {
+  /** no controls; controls either side of the picture; or the picture above and the controls beneath it */
+  mode: 'plain' | 'sides' | 'below';
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** width of the strip on each side that the controls may use */
+  gutter: number;
+}
+
+export function arrange(vw: number, vh: number, controls: boolean): Layout {
+  const fit = (w: number, h: number): [number, number] => {
+    // whole pixels across, exact 16:9 down, so the picture fills its frame with no sliver left over
+    const wide = Math.floor(Math.min(w, (h * 16) / 9));
+    return [wide, (wide * 9) / 16];
+  };
+  if (!controls) {
+    const [w, h] = fit(vw, vh);
+    // on a tall screen the picture sits high, leaving room for menus beneath it
+    const y = vh > vw * 1.1 ? Math.max(0, Math.round((vh - h) * 0.12)) : Math.round((vh - h) / 2);
+    return { mode: 'plain', x: Math.round((vw - w) / 2), y, w, h, gutter: 0 };
+  }
+  if (vh > vw * 0.86) {
+    const [w, h] = fit(vw, vh * 0.56);
+    return { mode: 'below', x: Math.round((vw - w) / 2), y: Math.round(Math.max(0, (vh - h) * 0.1)), w, h, gutter: 0 };
+  }
+  const gutter = Math.round(Math.max(122, Math.min(190, vw * 0.155)));
+  const [w, h] = fit(vw - gutter * 2, vh);
+  return { mode: 'sides', x: Math.round((vw - w) / 2), y: Math.round((vh - h) / 2), w, h, gutter: Math.round((vw - w) / 2) };
+}
