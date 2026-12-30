@@ -52,4 +52,6 @@ for part in "${parts[@]}"; do
     *) echo "Unknown part: $part (sprites, scenery, ui or audio)" >&2; exit 1 ;;
   esac
 done
+echo "== manifest"
+"$PY" tools/manifest.py
 echo "Done. npm run check makes sure the game can still find everything it needs."

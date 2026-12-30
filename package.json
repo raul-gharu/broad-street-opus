@@ -13,7 +13,8 @@
     "check": "tsc --noEmit && vitest run",
     "art": "bash tools/build-art.sh",
     "balance": "vite-node tools/qa/balance.ts",
-    "soak": "vite-node tools/qa/soak.ts"
+    "soak": "vite-node tools/qa/soak.ts",
+    "manifest": "python3 tools/manifest.py"
   },
   "dependencies": {
     "phaser": "^4.3.0"

@@ -227,13 +227,13 @@ export class Menus {
   }
   how(): void {
     const keys: [string, string][] = touchOn() ? [
-      ['Stick', 'Move'], ['Light', 'Jab, cross, hook, uppercut'], ['Heavy', 'Heavy kick'], ['Jump', 'Jump, then kick'], ['Dash', 'Dodge through a blow'], ['Shoot', 'Fire, when armed'], ['Focus', 'When the gauge is full'],
+      ['Stick', 'Move'], ['Light', 'Jab, cross, hook, uppercut'], ['Heavy', 'High kick, or low with up or down'], ['Jump', 'Jump, then kick'], ['Dash', 'Dodge, then strike on the run'], ['Shoot', 'Fire, when armed'], ['Focus', 'When the gauge is full'],
     ] : [
-      ['WASD / Arrows', 'Move'], ['J / Z', 'Light attack: jab, cross, hook, uppercut'], ['K / X', 'Heavy kick'], ['Space', 'Jump, then kick'], ['Shift', 'Dash: dodge through a blow'], ['L / C', 'Shoot, when armed'], ['E / Q', 'Focus, when the gauge is full'], ['P / Esc', 'Pause'],
+      ['WASD / Arrows', 'Move'], ['J / Z', 'Light attack: jab, cross, hook, uppercut'], ['K / X', 'Heavy kick: high, or low with up or down'], ['Space', 'Jump, then kick'], ['Shift', 'Dash: dodge, then strike on the run'], ['L / C', 'Shoot, when armed'], ['E / Q', 'Focus, when the gauge is full'], ['P / Esc', 'Pause'],
     ];
     const tips: [string, string][] = [
       ['Mix it up', 'Follow any light attack with a heavy one. Variety raises your rank.'],
-      ['Grab', 'Walk into someone to hold them. Light for knees, heavy to throw.'],
+      ['Grab', 'Walk into someone to hold them. Light for knees, heavy and a direction to throw.'],
       ['Read the glint', 'A flash over the head means a big swing. Dash as it lands for a certain critical.'],
       ['Leave the line', 'A red line on the ground is a gunman\u2019s aim. Step up or down the street.'],
     ];

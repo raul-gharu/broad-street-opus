@@ -154,6 +154,7 @@ export class Hud extends Phaser.Scene {
   /** Letterbox, a big portrait and a name. */
   bossCard(kind: BossKind, name: string, tag: string, life: number): void {
     this.cineTo = 1;
+    for (const n of this.banners) n.life = Math.min(n.life, n.t + 160);
     const pic = this.add.image(-118, 0, `big_${kind}`).setOrigin(0.5);
     const frame = this.add.rectangle(-118, 0, 154, 154, CRIMSON);
     const box = this.add.container(W / 2 - 40, 152, [
