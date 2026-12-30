@@ -1,0 +1,35 @@
+{
+  "name": "broad-street-opus",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Broad Street: a three-stage Birmingham beat 'em up. Phaser 4, TypeScript, Vite.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "tsc --noEmit && vitest run",
+    "art": "bash tools/build-art.sh",
+    "balance": "vite-node tools/qa/balance.ts",
+    "soak": "vite-node tools/qa/soak.ts"
+  },
+  "dependencies": {
+    "phaser": "^4.3.0"
+  },
+  "devDependencies": {
+    "@fontsource/jersey-10": "^6.0.1",
+    "@fontsource/jersey-15": "^6.0.1",
+    "@fontsource/jersey-25": "^6.0.1",
+    "@fontsource/silkscreen": "^6.0.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-node": "^6.0.0",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}
