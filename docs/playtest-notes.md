@@ -12,6 +12,17 @@ How the game was tested before release, what that found, and what it could not t
 | **Screen shapes** (`tools/qa/layout.mjs`) | Starts a fight on eight phone and tablet shapes, turns the phone and back, and measures that nothing overlaps |
 | **Menus** (`tools/qa/menus.mjs`) | Opens every menu by keyboard and by touch at three sizes |
 
+## The published site, start to finish
+
+Both runs went from the title screen to the ending at the public address, with no errors and no missing files. The player was a simple script, so a careful person should need fewer continues.
+
+| How | Handsworth Park | The Bullring | Digbeth |
+|---|---|---|---|
+| Keyboard, 1280 x 720 | 113 s, 1 continue | 160 s, 1 continue | 143 s, 1 continue |
+| Touch only, 844 x 390 | 130 s, 2 continues | 237 s, 3 continues | 228 s, 5 continues |
+
+The keyboard run is what exposed the overlapping words described below. After the fix, all three stages were replayed by keyboard on a local build. The touch run is on the fixed, published version: 117 floating words, none on top of other lettering.
+
 ## What the robots say about difficulty
 
 On Normal, 12 runs of each stage. Both bots always finish; the difference is how battered they get.
