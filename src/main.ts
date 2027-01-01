@@ -5,6 +5,8 @@ import { audio } from './audio/engine';
 import { STAGES } from './data/stages';
 import { grade } from './sim/rules';
 import type { World } from './sim/world';
+import { canFull, installed, isFull, onFull, toggleFull } from './ui/full';
+import { guard } from './ui/guard';
 import { input } from './ui/input';
 import { setDevice } from './ui/labels';
 import { onLayout, relayout, setPlaying, touchOn } from './ui/layout';
@@ -12,14 +14,24 @@ import { Menus } from './ui/menus';
 import { save } from './ui/save';
 import { Touch } from './ui/touch';
 import { Boot } from './view/boot';
+import { Governor, stepDown } from './view/governor';
 import { Hud } from './view/hud';
-import { H, PX, W } from './view/screen';
+import { DETAIL, FIXED, H, PX, W, setDetail } from './view/screen';
 import { Stage, type StageArgs } from './view/stage';
 import { Title } from './view/title';
 
 type Mode = 'boot' | 'title' | 'playing' | 'paused' | 'down' | 'results' | 'ending';
 
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
+const pix = (d: string): string => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
+const SPEAKER = 'M1 6h3V5h1V4h1V3h1V2h1v12H7v-1H6v-1H5v-1H4v-1H1z';
+const ICONS: Record<string, string> = {
+  pause: pix('M3 2h4v12H3zM9 2h4v12H9z'),
+  sound: pix(`${SPEAKER}M10 6h1v4h-1zM12 4h1v1h1v6h-1v1h-1v-2h1V6h-1z`),
+  muted: pix(`${SPEAKER}M10 5h1v1h1v1h1V6h1V5h1v1h-1v1h-1v2h1v1h1v1h-1v-1h-1V9h-1v1h-1v1h-1v-1h1V9h1V7h-1V6h-1z`),
+  grow: pix('M1 1h5v2H3v3H1zM10 1h5v5h-2V3h-3zM1 10h2v3h3v2H1zM13 10h2v5h-5v-2h3z'),
+  shrink: pix('M4 1h2v5H1V4h3zM10 1h2v3h3v2h-5zM1 10h5v5H4v-3H1zM10 10h5v2h-3v3h-2z'),
+};
 const failed: string[] = [];
 
 const game = new Phaser.Game({
@@ -42,6 +54,10 @@ class Game {
   mode: Mode = 'boot';
   private index = 0;
   private total = 0;
+  private bar!: HTMLElement;
+  /** when full screen was last switched: browsers report that as losing focus */
+  private fullAt = -1e9;
+  readonly governor = new Governor();
   private touch = new Touch($('ui'), () => this.pause());
   private menus = new Menus($('ui'), (k) => this.setting(k));
 
@@ -58,7 +74,19 @@ class Game {
       if (document.hidden && this.mode === 'playing') this.pause();
       audio.suspend(document.hidden);
     });
-    window.addEventListener('blur', () => this.mode === 'playing' && this.pause());
+    window.addEventListener('blur', () => this.mode === 'playing' && performance.now() - this.fullAt > 1200 && this.pause());
+    guard(relayout);
+    onFull(() => {
+      this.fullAt = performance.now();
+      this.corner();
+      // the new size arrives a moment after the event on some phones
+      for (const t of [0, 250, 700]) setTimeout(relayout, t);
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || this.mode === 'boot') return;
+      if (e.code === 'KeyF') this.full();
+      if (e.code === 'KeyM') this.mute();
+    });
     this.hudbar();
     this.setting('music');
     if (touchOn()) setDevice('touch');
@@ -76,23 +104,55 @@ class Game {
   private hudbar(): void {
     const el = document.createElement('div');
     el.className = 'hudbar';
-    el.innerHTML = `<button type="button" class="hb-pause" aria-label="Pause"><svg viewBox="0 0 10 10"><path d="M1 0h3v10H1zM6 0h3v10H6z"/></svg></button>
-      <button type="button" class="hb-touch" aria-label="Turn touch controls on or off"><svg viewBox="0 0 12 12"><path d="M4 0h4v4h4v4H8v4H4V8H0V4h4z"/></svg></button>`;
+    el.innerHTML = ['pause', 'sound', 'full'].map((n) => `<button type="button" class="hb-${n}"></button>`).join('');
     $('ui').append(el);
-    el.querySelector('.hb-pause')!.addEventListener('click', (e) => {
-      (e.currentTarget as HTMLElement).blur();
-      this.pause();
-    });
-    el.querySelector('.hb-touch')!.addEventListener('click', (e) => {
-      (e.currentTarget as HTMLElement).blur();
-      save.set('touch', touchOn() ? 'off' : 'on');
-      this.setting('touch');
+    this.bar = el;
+    const on = (n: string, f: () => void): void =>
+      el.querySelector(`.hb-${n}`)!.addEventListener('click', (e) => {
+        // give the keyboard back to the game
+        (e.currentTarget as HTMLElement).blur();
+        f();
+      });
+    on('pause', () => this.pause());
+    on('sound', () => this.mute());
+    on('full', () => this.full());
+    this.corner();
+  }
+  /** Draw the corner buttons as things stand now. */
+  private corner(): void {
+    const put = (n: string, label: string, key: string, icon: string): void => {
+      const b = this.bar.querySelector<HTMLElement>(`.hb-${n}`)!;
+      b.innerHTML = ICONS[icon]!;
+      b.setAttribute('aria-label', label);
+      b.title = `${label} (${key})`;
+    };
+    put('pause', 'Pause', 'P', 'pause');
+    put('sound', save.settings.mute ? 'Turn sound on' : 'Turn sound off', 'M', save.settings.mute ? 'muted' : 'sound');
+    put('full', isFull() ? 'Leave full screen' : 'Full screen', 'F', isFull() ? 'shrink' : 'grow');
+    // opened from the home screen, it already has the whole screen
+    this.bar.querySelector<HTMLElement>('.hb-full')!.hidden = installed() && !canFull();
+    this.menus.sync({ mute: save.settings.mute, full: isFull() });
+  }
+  private mute(): void {
+    audio.unlock();
+    save.set('mute', !save.settings.mute);
+    this.setting('mute');
+  }
+  private full(): void {
+    this.fullAt = performance.now();
+    void toggleFull().then((done) => {
+      if (done) return;
+      // this browser will not do it: say what will
+      if (this.mode === 'playing') this.pause();
+      this.menus.fullHelp();
     });
   }
 
   private setting(k: string): void {
     const s = save.settings;
     if (k === 'music' || k === 'sfx' || k === 'mute') audio.set({ music: s.music, sfx: s.sfx, mute: s.mute });
+    if (k === 'mute') this.corner();
+    if (k === 'full') this.full();
     if (k === 'touch') {
       setDevice(touchOn() ? 'touch' : 'keys');
       this.touch.reset();
@@ -201,12 +261,29 @@ class Game {
   }
   probe(): Record<string, unknown> {
     const on = this.mode !== 'boot' && this.mode !== 'title';
-    return { mode: this.mode, failed, px: PX, audio: audio.state, fps: Math.round(game.loop.actualFps), ...(on && this.stage.world ? this.stage.probe() : {}) };
+    return { mode: this.mode, failed, px: PX, detail: DETAIL, audio: audio.state, fps: Math.round(this.governor.fps), ...(on && this.stage.world ? this.stage.probe() : {}) };
   }
 }
 
 const app = new Game();
 relayout();
+
+// how fast pictures are really drawn, whatever scene is up; menus and hidden tabs do not count
+let seen = 0;
+let was = DETAIL;
+game.events.on(Phaser.Core.Events.POST_RENDER, () => {
+  const now = performance.now();
+  const gap = now - seen;
+  seen = now;
+  if (app.mode !== 'playing' && app.mode !== 'title') return app.governor.reset();
+  const v = app.governor.frame(gap);
+  if (!v || FIXED) return;
+  if (v.want === 'back') setDetail(game, was);
+  else if (DETAIL > 0) {
+    was = DETAIL;
+    setDetail(game, stepDown(DETAIL, v.fps));
+  }
+});
 audio.preload();
 const bar = document.querySelector<HTMLElement>('#boot i')!;
 game.events.once(Phaser.Core.Events.READY, () => {
@@ -232,10 +309,11 @@ game.events.once(Phaser.Core.Events.READY, () => {
 
 // read-only window for the playtest scripts
 declare global {
-  interface Window { __broad?: { probe: () => Record<string, unknown>; begin?: (i: number, zone?: number) => void; bare?: (on: boolean) => void } }
+  interface Window { __broad?: { probe: () => Record<string, unknown>; begin?: (i: number, zone?: number) => void; bare?: (on: boolean) => void; game?: Phaser.Game } }
 }
 window.__broad = { probe: () => app.probe() };
 if (new URLSearchParams(location.search).has('qa')) {
+  window.__broad.game = game;
   window.__broad.begin = (i, zone = 0) => app.begin(i, true, zone);
   window.__broad.bare = (on) => void game.scene.getScene('Hud').scene.setVisible(!on);
 }

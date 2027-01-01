@@ -2,6 +2,7 @@
 import { audio } from '../audio/engine';
 import { DIFFICULTY, type DifficultyId } from '../data/foes';
 import { STAGES } from '../data/stages';
+import { installed, isFull, isPhoneOfApples } from './full';
 import { save, type StageId } from './save';
 import { touchOn } from './layout';
 
@@ -167,6 +168,7 @@ export class Menus {
   private draw(keep?: string): void {
     const s = this.stack[this.stack.length - 1];
     this.el.hidden = !s;
+    document.documentElement.dataset.modal = String(!!s && s.cls !== 'title');
     if (!s) {
       this.el.innerHTML = '';
       return;
@@ -192,11 +194,29 @@ export class Menus {
     else if (k === 'touch') save.set('touch', v as 'auto' | 'on' | 'off');
     else if (k === 'mute' || k === 'reduceShake' || k === 'reduceFlash') save.set(k, !s[k]);
     this.onSetting(k);
+    if (k === 'full') return; // the browser decides, and sync() shows what it decided
     if (b.getAttribute('role') === 'switch') b.setAttribute('aria-checked', String(s[k as 'mute']));
     else for (const o of b.parentElement!.querySelectorAll('[role=radio]')) o.setAttribute('aria-checked', String(o === b));
   }
 
+  /** Keep the switches right when something outside the menu changes them. */
+  sync(now: { mute: boolean; full: boolean }): void {
+    for (const k of ['mute', 'full'] as const) this.el.querySelector(`[data-a="set:${k}:x"]`)?.setAttribute('aria-checked', String(now[k]));
+  }
+
   // ---------------------------------------------------------------- the screens
+  /** For browsers that will not give a web page the whole screen. */
+  fullHelp(): void {
+    const steps = isPhoneOfApples()
+      ? ['In Safari, tap Share. If you cannot see it, look behind the three dots or three lines by the address bar.', 'Scroll down, choose Add to Home Screen, then Add.', 'Open Broad Street from your Home Screen.']
+      : ['If this opened inside another app, open it in your phone\u2019s own browser.', 'Or use your browser\u2019s menu to add it to your home screen, then open it from there.'];
+    this.push({
+      html: `<section class="panel small" role="dialog" aria-label="Full screen"><h2>Full screen</h2>
+        <p>${isPhoneOfApples() ? 'An iPhone does not let a web page fill the screen. The Home Screen version does.' : 'This browser will not let the game fill the screen.'}</p>
+        <ol class="steps">${steps.map((t) => `<li>${t}</li>`).join('')}</ol><div class="foot">${btn('back', 'Back', 'data-first')}</div></section>`,
+      act: () => {},
+    });
+  }
   title(go: { start: () => void; stage: (i: number) => void }): void {
     this.only({
       cls: 'title',
@@ -229,7 +249,7 @@ export class Menus {
     const keys: [string, string][] = touchOn() ? [
       ['Stick', 'Move'], ['Light', 'Jab, cross, hook, uppercut'], ['Heavy', 'High kick, or low with up or down'], ['Jump', 'Jump, then kick'], ['Dash', 'Dodge, then strike on the run'], ['Shoot', 'Fire, when armed'], ['Focus', 'When the gauge is full'],
     ] : [
-      ['WASD / Arrows', 'Move'], ['J / Z', 'Light attack: jab, cross, hook, uppercut'], ['K / X', 'Heavy kick: high, or low with up or down'], ['Space', 'Jump, then kick'], ['Shift', 'Dash: dodge, then strike on the run'], ['L / C', 'Shoot, when armed'], ['E / Q', 'Focus, when the gauge is full'], ['P / Esc', 'Pause'],
+      ['WASD / Arrows', 'Move'], ['J / Z', 'Light attack: jab, cross, hook, uppercut'], ['K / X', 'Heavy kick: high, or low with up or down'], ['Space', 'Jump, then kick'], ['Shift', 'Dash: dodge, then strike on the run'], ['L / C', 'Shoot, when armed'], ['E / Q', 'Focus, when the gauge is full'], ['P / Esc', 'Pause'], ['F, M', 'Full screen, sound'],
     ];
     const tips: [string, string][] = [
       ['Mix it up', 'Follow any light attack with a heavy one. Variety raises your rank.'],
@@ -247,9 +267,9 @@ export class Menus {
   }
   private optionRows(): string {
     const s = save.settings;
-    const sw = (k: 'mute' | 'reduceShake' | 'reduceFlash', label: string): string => `<div class="row"><span id="l-${k}">${label}</span><button type="button" class="switch" role="switch" aria-labelledby="l-${k}" aria-checked="${s[k]}" data-a="set:${k}:x"><i></i></button></div>`;
+    const sw = (k: 'mute' | 'full' | 'reduceShake' | 'reduceFlash', label: string, on = k !== 'full' && s[k]): string => `<div class="row"><span id="l-${k}">${label}</span><button type="button" class="switch" role="switch" aria-labelledby="l-${k}" aria-checked="${on}" data-a="set:${k}:x"><i></i></button></div>`;
     const vol = (k: 'music' | 'sfx', label: string): string => `<label class="row"><span>${label}</span><input type="range" min="0" max="100" step="5" value="${Math.round(s[k] * 100)}" data-vol="${k}"></label>`;
-    return `${sw('mute', 'Mute')}${vol('music', 'Music')}${vol('sfx', 'Effects')}${sw('reduceShake', 'Reduce shake')}${sw('reduceFlash', 'Reduce flashing')}
+    return `${installed() ? '' : sw('full', 'Full screen', isFull())}${sw('mute', 'Mute')}${vol('music', 'Music')}${vol('sfx', 'Effects')}${sw('reduceShake', 'Reduce shake')}${sw('reduceFlash', 'Reduce flashing')}
       <div class="row"><span>Touch controls</span>${segs('touch', s.touch, [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']])}</div>`;
   }
   options(): void {

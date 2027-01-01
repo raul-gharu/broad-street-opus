@@ -46,9 +46,19 @@ Across Easy, Normal and Hard, 810 full stages ended with none stuck.
 - **Bosses:** Magpie's dash and counter hit too hard for a first meeting, and were eased.
 - **Sound:** gunshots were thin, drums were buried, and one boss roar was funny when it should not have been.
 
+## Speed: a correction
+
+An earlier version of these notes said the game ran at "about 50 ticks a second", so a normal device should hold 60. That was wrong. It measured the game's clock, which keeps its own time, and not the pictures being drawn. Counted properly, on a test machine with no graphics card at 1280x720, it drew 6 to 9 pictures a second.
+
+An empty screen on the same machine draws only about 40, so most of that is the machine. The rest was the size of the picture. The game now measures itself: if it cannot draw about 44 pictures a second it draws a smaller picture and lets the browser enlarge it, which looks almost the same because the art is pixels to begin with. If that does not help, because a phone is saving its battery and caps every page at 30, it puts the detail back. On the same machine that gives 27 to 32.
+
+## Phones zooming in
+
+Players said phones zoomed in by mistake. `node tools/qa/zoom.mjs` uses real touch events to spread fingers, pinch with both thumbs and double-tap in 24 places. A plain web page zooms under the same test, so the test can see it happen. In this game none of the 24 did, before or after the fix, in Chromium. iPhones follow their own rules and ignore some of the usual ones, so the page now also refuses Safari's own pinch events, double taps and the long-press magnifier. **That part has not been tried on a real iPhone.**
+
 ## What has not been tested
 
 - **Nobody has heard it.** Levels and loops were measured and an automated listener reviewed it. That is encouraging, not proof.
 - **No physical phone.** Touch was tested with an emulated screen and real touch events.
-- **Speed on real graphics hardware.** The test machine has no graphics card and still ran at about 50 ticks a second, so a normal phone or laptop should hold 60. Should, not does.
+- **Speed on real graphics hardware.** See "Speed" below. Nothing here was measured on a real graphics card or phone.
 - **Real players.** Two bots cannot say whether it is fun.

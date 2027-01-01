@@ -11,7 +11,7 @@ uniform vec3 uGain;
 uniform vec3 uShadow;
 uniform vec3 uLight;
 uniform vec4 uMix;    // saturation, contrast, vignette, split strength
-uniform vec4 uPulse;  // focus, time, low health, grey
+uniform vec4 uPulse;  // focus, its beat (0..1), low health, grey
 uniform vec4 uFlash;  // rgb, amount
 varying vec2 outTexCoord;
 void main ()
@@ -23,7 +23,7 @@ void main ()
     // split tone: shadows lean one way, highlights the other
     c = mix(c, mix(uShadow, uLight, smoothstep(0.12, 0.85, l)) * (l + 0.18), uMix.w);
     float focus = uPulse.x;
-    float beat = 0.5 + 0.5 * sin(uPulse.y * 7.0);
+    float beat = uPulse.y;
     float sat = uMix.x + focus * 0.16 - uPulse.w * 0.85;
     c = mix(vec3(l), c, sat);
     c = (c - 0.42) * (uMix.y + focus * 0.07) + 0.42;
@@ -85,7 +85,7 @@ class GradeNode extends Phaser.Renderer.WebGL.RenderNodes.BaseFilterShader {
     p.setUniform('uShadow', c.look.shadow);
     p.setUniform('uLight', c.look.light);
     p.setUniform('uMix', [c.look.sat, c.look.contrast, c.look.vignette, c.look.split]);
-    p.setUniform('uPulse', [c.focus, c.time, c.low, c.grey]);
+    p.setUniform('uPulse', [c.focus, 0.5 + 0.5 * Math.sin(c.time * 7), c.low, c.grey]);
     p.setUniform('uFlash', c.flash);
   }
 }

@@ -15,9 +15,10 @@ const measure = (page) =>
       return { x: b.left, y: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height };
     };
     const shown = (e) => e.offsetParent !== null || getComputedStyle(e).position === 'fixed';
+    const touch = document.documentElement.dataset.controls !== 'plain';
     const pic = box(document.querySelector('canvas'));
     const frame = box(document.querySelector('#stage'));
-    const parts = [...document.querySelectorAll('.stick, .tb, .t-pause')].filter((e) => shown(e) && e.getBoundingClientRect().width > 0).map((e) => ({ name: e.className, ...box(e) }));
+    const parts = [...document.querySelectorAll('.stick, .tb, .t-pause, .hudbar button')].filter((e) => touch && shown(e) && e.getBoundingClientRect().width > 0).map((e) => ({ name: e.className, ...box(e) }));
     return { pic, frame, parts, vw: innerWidth, vh: innerHeight };
   });
 
@@ -54,7 +55,9 @@ for (const [width, height] of SHAPES) {
   await page.setViewportSize({ width, height });
   await page.waitForTimeout(700);
   judge('  and back', await measure(page));
-  await page.evaluate(() => document.querySelector('.hb-touch')?.click());
+  await page.locator('.t-pause').tap();
+  await page.locator('[data-a="set:touch:off"]').tap();
+  await page.locator('[data-a=resume]').tap();
   await page.waitForTimeout(200);
   judge('  controls switched off', await measure(page));
   if (errors.length) {

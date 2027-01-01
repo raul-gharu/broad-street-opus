@@ -7,7 +7,7 @@ import type { Fighter, Pickup, Prop, Shot } from '../sim/types';
 import type { World } from '../sim/world';
 import type { Fx } from './fx';
 import { light } from './backdrop';
-import { W, Z, clamp, lerp } from './screen';
+import { W, Z, clamp, lerp, lite } from './screen';
 import { frameIndex, place, readySheet, type SheetData } from './sheet';
 
 const GOLD = 0xffb52e;
@@ -82,7 +82,7 @@ class Actor {
     const h = clamp(1 - z / 130, 0.45, 1);
     const lying = f.state === 'down' || f.state === 'dead' ? 1.35 : 1;
     this.shadow.setPosition(x, y + 1).setScale(h * lying, h).setAlpha(0.42 * h * alpha);
-    if (this.mirror) {
+    if (this.mirror?.setVisible(!lite()).visible) {
       place(this.mirror, key, name, m, flip, true);
       this.mirror.setPosition(x, y + 1 + z).setAlpha(0.3 * alpha, 0.3 * alpha, 0.08 * alpha, 0.08 * alpha);
     }
@@ -187,7 +187,7 @@ export class Actors {
     const on = this.w.onScreen(p.x, 90);
     v.im.setVisible(on);
     v.shadow.setVisible(on);
-    v.mirror?.setVisible(on);
+    v.mirror?.setVisible(on && !lite());
     if (!on) return;
     const n = `${p.kind}${p.state}`;
     const f = this.sheet.frames[n]!;
@@ -195,7 +195,7 @@ export class Actors {
     place(v.im, 'props', n, f, false);
     v.im.setPosition(p.x + dx, p.y).setDepth(Z.street + p.y - (p.state === 2 ? 9 : 0));
     v.shadow.setPosition(p.x, p.y + 1).setScale(Math.max(0.9, (p.hw * 2.3) / 26), 1);
-    if (v.mirror) {
+    if (v.mirror?.visible) {
       place(v.mirror, 'props', n, f, false, true);
       v.mirror.setPosition(p.x + dx, p.y + 1).setAlpha(0.26, 0.26, 0.06, 0.06);
     }

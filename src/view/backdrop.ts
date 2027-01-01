@@ -2,10 +2,10 @@
 import Phaser from 'phaser';
 import { SCENERY, type Glow, type Piece } from '../data/scenery';
 import type { StageDef } from '../data/stages';
-import { H, W, Z, clamp } from './screen';
+import { H, W, Z, clamp, lite } from './screen';
 
 type Id = StageDef['id'];
-interface Placed { im: Phaser.GameObjects.Image | Phaser.GameObjects.TileSprite; x0: number; x1: number; sf: number; drift: number }
+interface Placed { im: Phaser.GameObjects.Image | Phaser.GameObjects.TileSprite; x0: number; x1: number; sf: number; /** a reflection, which a slow device does without */ extra?: boolean }
 interface Lit { im: Phaser.GameObjects.Image; g: Glow; seed: number; x0: number; x1: number }
 interface Bit { im: Phaser.GameObjects.Image; x: number; y: number; vx: number; vy: number; t: number; life: number; s: number }
 
@@ -53,6 +53,8 @@ export class Backdrop {
   readonly wet: boolean;
   /** seconds, for flicker and drift */
   private t = 0;
+  /** half the weather, on a device that needs it */
+  private few = false;
   onTrain: (() => void) | null = null;
 
   constructor(private scene: Phaser.Scene, readonly id: Id, private length: number) {
@@ -91,7 +93,7 @@ export class Backdrop {
     if (p.alpha !== undefined) im.setAlpha(p.alpha);
     if (p.tint !== undefined) im.setTint(p.tint);
     if (front) im.setTint(id === 'park' ? 0x2a3428 : 0x202030);
-    this.placed.push({ im, x0, x1, sf: p.sf, drift: p.drift ?? 0 });
+    this.placed.push({ im, x0, x1, sf: p.sf });
     if (p.wet) this.mirror(p, src, x0, x1);
   }
 
@@ -109,7 +111,7 @@ export class Backdrop {
     const a = p.wet!;
     im.setAlpha(a * 1.5, a * 1.5, 0, 0);
     im.setTint(id === 'bullring' ? 0xb8c8ff : 0xc8b8ff);
-    this.placed.push({ im, x0, x1, sf: p.sf, drift: 0 });
+    this.placed.push({ im, x0, x1, sf: p.sf, extra: true });
   }
 
   private floor(): void {
@@ -187,9 +189,14 @@ export class Backdrop {
   update(dt: number, scrollX: number): void {
     const s = dt / 1000;
     this.t += s;
+    const few = lite();
     for (const p of this.placed) {
       const x = scrollX * p.sf;
-      p.im.visible = p.x1 > x - 12 && p.x0 < x + W + 12;
+      p.im.visible = p.x1 > x - 12 && p.x0 < x + W + 12 && !(few && p.extra);
+    }
+    if (few !== this.few) {
+      this.few = few;
+      [...this.bits, ...this.splashes, ...this.mist].forEach((b, i) => (b.im.visible = !few || i % 2 === 0));
     }
     for (const w of this.water) w.tilePositionX -= s * 5;
     for (const l of this.lit) {

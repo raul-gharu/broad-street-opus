@@ -10,8 +10,10 @@ let playing = false;
 let after: () => void = () => {};
 
 export function relayout(): void {
-  const vw = window.visualViewport?.width ?? window.innerWidth;
-  const vh = window.visualViewport?.height ?? window.innerHeight;
+  // the visible part of the page, at life size whatever the zoom
+  const v = window.visualViewport;
+  const vw = v ? Math.round(v.width * v.scale) : window.innerWidth;
+  const vh = v ? Math.round(v.height * v.scale) : window.innerHeight;
   const l = arrange(vw, vh, playing && touchOn());
   const set = (k: string, v: number): void => root.style.setProperty(k, `${v}px`);
   set('--sx', l.x);
