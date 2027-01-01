@@ -1,5 +1,5 @@
 /** Walks every menu with real key presses and photographs each one. `node tools/qa/menus.mjs [width] [height] [touch]` */
-import { open } from './browser.mjs';
+import { open, past } from './browser.mjs';
 
 const [w = 1280, h = 720, touch = ''] = process.argv.slice(2);
 const tag = `${w}x${h}${touch ? 't' : ''}`;
@@ -12,7 +12,7 @@ const key = async (k, wait = 180) => {
 const audit = () =>
   page.evaluate(() => {
     const out = [];
-    for (const n of document.querySelectorAll('.menus button, .menus h2, .menus p, .menus dt, .menus dd, .menus span, .menus b, .menus small, .menus em, .menus input')) {
+    for (const n of document.querySelectorAll('.menus :is(button, h2, p, dt, dd, span, b, small, em, cite, input)')) {
       const r = n.getBoundingClientRect();
       if (!r.width) continue;
       const name = `${n.tagName.toLowerCase()} "${(n.textContent || n.dataset.vol || '').trim().slice(0, 28)}"`;
@@ -39,8 +39,8 @@ for (const name of ['stages', 'how', 'options']) {
   await key('Escape');
 }
 for (let i = 0; i < 3; i++) await key('ArrowUp');
-await key('Enter', 700);
-await page.waitForFunction(() => window.__broad.probe().mode === 'playing');
+await key('Enter', 100);
+await past(page, { tap: !!touch, see: () => shot(`${tag}-tale`) });
 await page.waitForTimeout(900);
 if (touch) await page.locator('.t-pause').tap();
 else await key('Escape', 300);
@@ -49,5 +49,15 @@ const { mode, tick } = await probe();
 await see('pause');
 console.log(mode === 'paused' && (await probe()).tick === tick ? 'pause      holds the game still' : `PAUSE FAILED: ${mode}`);
 await key('Escape', 300);
-console.log((await probe()).mode === 'playing' ? 'resume     works' : 'RESUME FAILED', 'errors', errors);
+console.log((await probe()).mode === 'playing' ? 'resume     works' : 'RESUME FAILED');
+// the panels at the end of a fight, with the longest thing any boss says
+for (const [name, stage] of [['down', 0], ['results', 4], ['results', 5], ['ending', 5]]) {
+  await page.evaluate(([n, s]) => {
+    document.querySelector('.menus')?.scrollTo(0, 0);
+    window.__broad.show(n, s);
+  }, [name, stage]);
+  await page.waitForTimeout(300);
+  await see(`${name}${name === 'results' ? stage + 1 : ''}`);
+}
+console.log('errors', errors);
 await browser.close();

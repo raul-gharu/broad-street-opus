@@ -1,7 +1,7 @@
 """Bake one fighter into a packed sheet, one PNG per variant (blood tier or level colourway) and a shared JSON.
 
     python bake.py hero            four suits: clean, tier 1, tier 2, tier 3
-    python bake.py brawler         three level colourways
+    python bake.py brawler         one look per level: colours, and where cast.WAYS says so, another cut of clothes or hair
     python bake.py anvil           one sheet
 
 Each attack also gets a motion arc, traced from where the fist, foot or weapon really travelled.
@@ -39,9 +39,13 @@ ARCS = {
     "gunman": dict(whip=[("wrR", "elR", 0.7)]),
     "anvil": dict(backhand=[("wrL", "elL", 0.7)], haymaker=[("wrR", "elR", 0.8)], leap=[("wrR", "elR", 0.4)]),
     "magpie": dict(twin=[("tipR", "gripR", 0.9), ("tipL", "gripL", 0.9)], cross=[("tipR", "gripR", 0.95), ("tipL", "gripL", 0.95)], riposte=[("tipR", "gripR", 0.9)], dash=[("tipR", "gripR", 0.4)]),
+    "fiend": dict(flail=[("wrR", "elR", 0.6), ("wrL", "elL", 0.6)], lunge=[("wrR", "elR", 0.3)]),
+    "gauntlet": dict(backfist=[("wrR", "elR", 0.9)], hammer=[("wrR", "elR", 0.9)], hurl=[("wrR", "elR", 0.8)], grasp=[("wrR", "elR", 0.5)]),
+    "tempest": dict(combo=[("anR", "knR", 0.8)], sweep=[("anR", "knR", 0.8)], axe=[("anR", "knR", 0.6)]),
+    "alderman": dict(strike=[("tipR", "gripR", 0.7)], thrust=[("tipR", "gripR", 0.3)], riposte=[("tipR", "gripR", 0.7)], slash=[("tipR", "gripR", 0.95)], flurry=[("tipR", "gripR", 0.95)], dash=[("tipR", "gripR", 0.3)]),
     "sable": dict(string=[("wrL", "elL", 0.4), ("elR", "shR", 0.7), ("anR", "knR", 0.8)], whip=[("wrR", "elR", 0.7)]),
 }
-BOX = {"anvil": (240, 200, 108, 166), "thug": (220, 206, 106, 142), "magpie": (208, 196, 100, 138), "sable": (184, 160, 86, 130), "gunman": (184, 160, 86, 130)}
+BOX = {"fiend": (196, 156, 92, 130), "gauntlet": (216, 196, 100, 142), "tempest": (200, 176, 94, 134), "alderman": (250, 226, 116, 146), "anvil": (240, 200, 108, 166), "thug": (220, 206, 106, 142), "magpie": (208, 196, 100, 138), "sable": (184, 160, 86, 130), "gunman": (184, 160, 86, 130)}
 FLASH = [(255, 255, 255), (255, 244, 214), (255, 214, 140)]
 
 
@@ -143,16 +147,20 @@ def main(who):
     A = getattr(moves, who)()
     w, h, ox, oy = BOX.get(who, (176, 144, 80, 126))
     f = Fighter(spec)
+    first = min(lv for lv in cast.WAYS if who in cast.WAYS[lv]) - 1 if any(who in w for w in cast.WAYS.values()) else 1
     if who == "hero":
-        variants = [(str(t), spec, t) for t in range(4)]
-    elif who in cast.WAYS[2]:
-        variants = [("1", spec, 0)]
-        for lv in (2, 3):
-            s2 = copy.deepcopy(spec)
-            s2.ramps.update(cast.WAYS[lv][who])
-            variants.append((str(lv), s2, 0))
+        variants = [(str(t), spec, t, False) for t in range(4)]
     else:
-        variants = [("1", spec, 0)]
+        variants = [(str(first), spec, 0, False)]
+        for lv, ways in cast.WAYS.items():
+            if who not in ways:
+                continue
+            s2 = copy.deepcopy(spec)
+            own = ways[who].get("spec", {})
+            s2.ramps.update({k: v for k, v in ways[who].items() if k != "spec"})
+            for k, v in own.items():
+                setattr(s2, k, v)
+            variants.append((str(lv), s2, 0, bool(own)))
     frames, imgs = {}, {v[0]: [] for v in variants}
     fx_imgs, fx_meta = [], []
     anims = {}
@@ -166,24 +174,26 @@ def main(who):
             if key in seen:
                 ids.append(seen[key])
                 continue
-            P, B = f.frame(pose, w, h, ox, oy, PPM)
-            box = None
+            base = f.frame(pose, w, h, ox, oy, PPM)
+            muzzle = to_px(f, f.joints["muzzle"], pose, ox, oy) if "muzzle" in f.joints and f.armed == "pistol" else None
             name = f"{a.name}{i}"
-            for vn, vs, tier in variants:
+            drawn = []
+            for vn, vs, tier, own in variants:
                 f.s = vs
+                P, B = f.frame(pose, w, h, ox, oy, PPM) if own else base
                 idx, part = f.flat(P, B, tier)
                 small, _ = finish(f, idx, part, B.depth, B.who >= 0)
-                rgba = outline(clean(colourise(f, small)), OUTLINE.get(who, (24, 16, 26)))
-                if box is None:
-                    box = trim(rgba[..., 3] > 0)
-                x0, y0, x1, y1 = box
-                assert x0 > 0 and y0 > 0 and x1 < w and y1 < h, f"{who} {name} touches the canvas edge {box}"
-                imgs[vn].append(rgba[y0:y1, x0:x1])
+                drawn.append(outline(clean(colourise(f, small)), OUTLINE.get(who, (24, 16, 26))))
             f.s = spec
+            # every look shares one layout, so each box has to hold the widest of them
+            b = np.array([trim(d[..., 3] > 0) for d in drawn])
+            x0, y0, x1, y1 = b[:, 0].min(), b[:, 1].min(), b[:, 2].max(), b[:, 3].max()
+            assert x0 > 0 and y0 > 0 and x1 < w and y1 < h, f"{who} {name} touches the canvas edge {(x0, y0, x1, y1)}"
+            for (vn, *_), rgba in zip(variants, drawn):
+                imgs[vn].append(rgba[y0:y1, x0:x1])
             meta = dict(w=int(x1 - x0), h=int(y1 - y0), px=int(ox - x0), py=int(oy - y0))
-            if "muzzle" in f.joints and f.armed == "pistol":
-                mx, my, _ = to_px(f, f.joints["muzzle"], pose, ox, oy)
-                meta["mx"], meta["my"] = round(mx - ox), round(my - oy)
+            if muzzle:
+                meta["mx"], meta["my"] = round(muzzle[0] - ox), round(muzzle[1] - oy)
             frames[name] = meta
             names.append(name)
             seen[key] = name
@@ -217,7 +227,7 @@ def main(who):
     print(who, len(names), "frames", f"{W}x{H}", round(time.time() - t0, 1), "s", flush=True)
 
 
-OUTLINE = {"magpie": (16, 16, 40), "sable": (22, 10, 34), "gunman": (18, 16, 24)}
+OUTLINE = {"alderman": (14, 10, 26), "gauntlet": (16, 18, 24), "magpie": (16, 16, 40), "sable": (22, 10, 34), "gunman": (18, 16, 24)}
 
 if __name__ == "__main__":
     for who in sys.argv[1:]:

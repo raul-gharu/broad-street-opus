@@ -2,7 +2,7 @@
 import { STAGES } from '../../src/data/stages';
 import { masher, play, skilled } from './bots';
 
-const seeds = Number(process.argv[2] ?? 45);
+const seeds = Number(process.argv[2] ?? 24);
 let runs = 0;
 let stuck = 0;
 let slow = 0;

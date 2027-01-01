@@ -419,3 +419,13 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+======================================================================
+OpenStreetMap
+======================================================================
+
+The order of the landmarks on each street follows map data from OpenStreetMap.
+
+(c) OpenStreetMap contributors. The data is available under the Open Database
+Licence 1.0: https://opendatacommons.org/licenses/odbl/1-0/
+Copyright and licence: https://www.openstreetmap.org/copyright

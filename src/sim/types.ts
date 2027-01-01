@@ -1,8 +1,8 @@
 import type { MoveDef } from '../data/moves';
 import type { Tier } from './rules';
 
-export type FoeKind = 'brawler' | 'striker' | 'thug' | 'gunman';
-export type BossKind = 'anvil' | 'magpie' | 'sable';
+export type FoeKind = 'brawler' | 'striker' | 'thug' | 'gunman' | 'fiend';
+export type BossKind = 'anvil' | 'magpie' | 'sable' | 'gauntlet' | 'tempest' | 'alderman';
 export type Kind = 'hero' | FoeKind | BossKind;
 export type State =
   | 'idle' | 'walk' | 'run' | 'attack' | 'air' | 'airattack' | 'land' | 'dash'
@@ -47,6 +47,8 @@ export interface Fighter {
   /** someone thrown is a weapon while this is above zero */
   thrown: number;
   bounced: boolean;
+  /** added to the names of his idle and walk once he changes weapon */
+  stance: '' | '2';
   /** AI scratchpad */
   ai: Ai;
   remove: boolean;
@@ -69,13 +71,17 @@ export interface Ai {
   last: string;
   posture: number;
   n: number;
+  /** ticks until a boss does the thing he is known for, whatever else is going on */
+  due: number;
   tx: number;
   ty: number;
   dir: 1 | -1;
   way: number;
 }
 
-export type PropKind = 'bench' | 'bin' | 'crate' | 'table' | 'bollard' | 'citybin' | 'market' | 'drum' | 'pallet' | 'brew' | 'alleybin';
+export type PropKind =
+  | 'bench' | 'bin' | 'crate' | 'table' | 'bollard' | 'citybin' | 'market' | 'drum' | 'pallet' | 'brew' | 'alleybin'
+  | 'trolley' | 'wheelie' | 'barrier' | 'fruit' | 'rail' | 'rope' | 'board' | 'keg';
 export interface Prop {
   id: number;
   kind: PropKind;
@@ -115,6 +121,28 @@ export interface Shot {
   t: number;
 }
 
+/**
+ * Trouble that is on its way: everything here is announced before it can hurt anyone.
+ *   shock   a crack running along one lane, cleared by a jump or a step aside
+ *   tile    a roof tile, or `bolt`, lightning, about to land on a marked spot
+ *   volley  rifles somewhere up high, firing down one marked lane
+ *   tram    the late tram, on the back lanes only
+ */
+export interface Hazard {
+  id: number;
+  kind: 'shock' | 'tile' | 'bolt' | 'volley' | 'tram';
+  x: number;
+  y: number;
+  px: number;
+  vx: number;
+  t: number;
+  /** tick it arrives */
+  at: number;
+  r: number;
+  dmg: number;
+  struck: Set<number>;
+}
+
 export type Ev =
   | { e: 'hit'; x: number; y: number; z: number; dir: number; weight: string; crit: boolean; ko: boolean; dmg: number; sfx: string; onHero: boolean; id: number; boss: boolean; move: string }
   | { e: 'block'; x: number; y: number; z: number; dir: number; id: number }
@@ -139,7 +167,7 @@ export type Ev =
   | { e: 'zoneclear'; zone: number }
   | { e: 'bossintro'; kind: BossKind; id: number }
   | { e: 'bossstart'; kind: BossKind }
-  | { e: 'bossphase'; kind: BossKind; x: number; y: number }
+  | { e: 'bossphase'; kind: BossKind; turn: number; x: number; y: number }
   | { e: 'slam'; x: number; y: number; r: number }
   | { e: 'charge'; id: number; x: number; y: number; dir: number }
   | { e: 'crash'; x: number; y: number }
@@ -148,6 +176,16 @@ export type Ev =
   | { e: 'counter'; id: number; x: number; y: number; on: boolean }
   | { e: 'ghost'; id: number }
   | { e: 'shake'; amount: number }
+  | { e: 'crack'; x: number; y: number; dir: number }
+  | { e: 'tile' | 'bolt'; x: number; y: number }
+  | { e: 'seize'; on: boolean; x: number; y: number }
+  | { e: 'guard'; id: number; x: number; y: number }
+  | { e: 'pull'; x: number; y: number }
+  | { e: 'power'; on: boolean }
+  | { e: 'draw'; x: number; y: number }
+  | { e: 'tram'; y: number; dir: number; stage: 'bell' | 'pass' }
+  | { e: 'scream'; id: number; x: number; y: number }
+  | { e: 'talk'; kind: BossKind }
   | { e: 'herodown'; x: number; y: number }
   | { e: 'revive' }
   | { e: 'clear' };

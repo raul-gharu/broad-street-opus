@@ -11,20 +11,23 @@ export interface Settings {
   reduceShake: boolean;
   reduceFlash: boolean;
   touch: 'auto' | 'on' | 'off';
+  /** the story: messages, meetings and shouting */
+  talk: boolean;
   difficulty: DifficultyId;
 }
-export interface SaveData { v: 1; settings: Settings; best: Partial<Record<StageId, Best>>; learned: boolean; finished: boolean }
+export interface SaveData { v: 1; settings: Settings; best: Partial<Record<StageId, Best>>; learned: boolean; /** he has been told about trams */ trammed: boolean; finished: boolean }
 
 const KEY = 'broad-street-opus';
-const STAGES: StageId[] = ['park', 'bullring', 'digbeth'];
+const STAGES: StageId[] = ['park', 'bullring', 'digbeth', 'erdington', 'ladypool', 'broad'];
 const GRADES = ['D', 'C', 'B', 'A', 'S'];
 
 const calm = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const defaults = (): SaveData => ({
   v: 1,
-  settings: { music: 0.7, sfx: 0.85, mute: false, reduceShake: calm(), reduceFlash: calm(), touch: 'auto', difficulty: 'normal' },
+  settings: { music: 0.7, sfx: 0.85, mute: false, reduceShake: calm(), reduceFlash: calm(), touch: 'auto', talk: true, difficulty: 'normal' },
   best: {},
   learned: false,
+  trammed: false,
   finished: false,
 });
 
@@ -52,6 +55,7 @@ export function parse(raw: string | null): SaveData {
     reduceShake: bool(s.reduceShake, d.reduceShake),
     reduceFlash: bool(s.reduceFlash, d.reduceFlash),
     touch: oneOf(s.touch, ['auto', 'on', 'off'], d.touch),
+    talk: bool(s.talk, d.talk),
     difficulty: oneOf(s.difficulty, ['easy', 'normal', 'hard'], d.difficulty),
   };
   const best = (o.best ?? {}) as Record<string, unknown>;
@@ -60,6 +64,7 @@ export function parse(raw: string | null): SaveData {
     if (b && typeof b.score === 'number' && GRADES.includes(b.grade as string)) out.best[id] = { score: num(b.score, 0, 1e9, 0), grade: b.grade as string, seconds: num(b.seconds, 0, 1e6, 0) };
   }
   out.learned = bool(o.learned, false);
+  out.trammed = bool(o.trammed, false);
   out.finished = bool(o.finished, false);
   return out;
 }
@@ -102,7 +107,7 @@ class Save {
   record(id: StageId, b: Best): boolean {
     const old = this.data.best[id];
     this.data.best[id] = better(old, b);
-    if (id === 'digbeth') this.data.finished = true;
+    if (id === STAGES[STAGES.length - 1]) this.data.finished = true;
     this.store();
     return !old || b.score > old.score;
   }

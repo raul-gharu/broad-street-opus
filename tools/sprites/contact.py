@@ -22,7 +22,8 @@ def main():
     f = Fighter(spec)
     w, h, ox, oy = 150, 124, 68, 112
     if who in ("anvil",): w, h, ox, oy = 190, 150, 86, 136
-    if who in ("thug", "magpie"): w, h, ox, oy = 180, 140, 84, 126
+    if who in ("thug", "magpie", "gauntlet", "tempest"): w, h, ox, oy = 180, 140, 84, 126
+    if who == "alderman": w, h, ox, oy = 200, 150, 92, 134
     zoom = 2
     cols = max(len(a.poses) for a in A)
     img = Image.new("RGB", (cols * w * zoom, len(A) * h * zoom), (96, 104, 114))

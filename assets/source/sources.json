@@ -1,6 +1,12 @@
 {
  "note": "Paintings the scenery, portraits and title are reduced from. Generator and date were read from each original PNG's Content Credentials before the lossless conversion to WebP, which drops them.",
  "images": {
+  "end_art": {
+   "size": "2752x1536",
+   "generator": "Google Generative AI (the file names no model)",
+   "created": "2027-01-01",
+   "sha256": "e0d0b221ad7d95f45703135bcdadd4c76eb6815bbd6a635a1bc13570aa32b6da"
+  },
   "l1_bandstand": {
    "size": "1536x1024",
    "generator": "gpt-image-2.6-flare",
@@ -127,11 +133,185 @@
    "created": "2026-12-30",
    "sha256": "bf7b630e9bc2268d0ec23290c03552c06498ba5c8c8c8d578d3c94d24cb90396"
   },
+  "l4_bridge": {
+   "size": "2172x724",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "1fb43b7b0b11b126b28745818de9786778eecc67ea70303030278092f79d9df7"
+  },
+  "l4_church": {
+   "size": "1536x1024",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "269085767112647f62cb9f931bc819b66d4aaa0a7379afa4eefe8005821b27ed"
+  },
+  "l4_corner": {
+   "size": "1199x1312",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "51e442c3ce0a9d6692119372e24cb142473f66ac258b24efc488dbeacebe7ad9"
+  },
+  "l4_far": {
+   "size": "1344x756",
+   "generator": "Google Generative AI (the file names no model)",
+   "created": "2027-01-01",
+   "sha256": "ad5643bc6deef3daa1e5d30c70cb9f2182b0834993885da0a9e296e31972e926"
+  },
+  "l4_junction": {
+   "size": "2172x724",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "410cd2df4bb67737e2458cf38db0e24fdadfcb1774df61a77dcf5027914c1e38"
+  },
+  "l4_library": {
+   "size": "1774x887",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "9ca933633d8c84df5f42b905b1c5307dfc30fc2fafc9979c9be889e1cdfc5332"
+  },
+  "l4_terrace": {
+   "size": "1774x887",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "2f7b4ac0b6d26300407a2600135ee616deaa229f78686d7a3811b608b1780ebf"
+  },
+  "l4_yard": {
+   "size": "1774x887",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "ee27c621a6ad1e92e31acdd50010991e5034088e2dff9f1263be1c006c6d0058"
+  },
+  "l5_balti": {
+   "size": "1402x1122",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "de87d70c418a816ab692492d1fde41d0aaa2f250d5cdcf0d9c3a2f0808172ced"
+  },
+  "l5_cinema": {
+   "size": "1536x1024",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "9f90e64a06112beb1c8a272bf46260725416828d655e30a06e575c92b7e59139"
+  },
+  "l5_far": {
+   "size": "1344x756",
+   "generator": "Google Generative AI (the file names no model)",
+   "created": "2027-01-01",
+   "sha256": "3b3be62048ffa17a8cd958c90bfbde87c96f4446e610c037039a51f82ce5aabf"
+  },
+  "l5_gables": {
+   "size": "1774x887",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "dc8a3e4e316fdf1cb030a0802ef354fa8246ed8c6087e3cc541da36066f02af7"
+  },
+  "l5_jewel": {
+   "size": "1536x1024",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "d429af88845d351fd7b4c2a12b56934567484953c7e0777d3245f019a6f99cf7"
+  },
+  "l5_school": {
+   "size": "1774x887",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "587cf18f472202e036205b8f0e9f7bfc665e1cc93a369f8cc7634550fc1ce47d"
+  },
+  "l5_sweets": {
+   "size": "1536x1024",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "9ba7ccb4454c365113adb191d8ae124ce7807e930d5f8fad7fba87e9a29315b8"
+  },
+  "l6_canal": {
+   "size": "1774x887",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "b1e5107c44ba2fb455e37679633f57833b92d0a176b3ecd005cb744407e4eb5d"
+  },
+  "l6_church": {
+   "size": "1086x1448",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "03a7ac61120f057c840253cc482eb8ab258e60f4922cf515ad77e887232077de"
+  },
+  "l6_clubs": {
+   "size": "1959x803",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "4342ba2b7ba39916b6bea4e6ea21105ec3a1d3e54db82a5e238abc267aaa7980"
+  },
+  "l6_far": {
+   "size": "1344x756",
+   "generator": "Google Generative AI (the file names no model)",
+   "created": "2027-01-01",
+   "sha256": "9e0539bcf10a22a62c52b25ab15c6ea6be63000790021bc76369d421b87ad1f2"
+  },
+  "l6_hall": {
+   "size": "1774x887",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "25846cce1d65e2b0e56fce40cc38414e8f0a1ae0c6ac3da31f88bff57f149448"
+  },
+  "l6_library": {
+   "size": "1951x806",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "2cfe17c4717c52ae2bca8688bf56cf43e741a47fa9d1121a51e3aa1da5a209f6"
+  },
+  "l6_pub": {
+   "size": "1774x887",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "9334a1b75c1d40da144bf8f3c53aaa06d82f5043c7e6719d82915e566619e659"
+  },
+  "l6_statue": {
+   "size": "1024x1536",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "519a937b6252b22d42c6775df003126908b7edd376ac71ce26dabfeea326be6b"
+  },
+  "l6_tower": {
+   "size": "1024x1536",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "f2d189852a50d0c2d4f5e47b4077f8cd56842727be6d2f53b987fead411e553c"
+  },
+  "l6_tram": {
+   "size": "2172x724",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "104013a0d0cf9d971009d28ff51d923d7c17e16a5c441a68ca9294c296d7888d"
+  },
+  "p_alderman": {
+   "size": "1254x1254",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "7dfbc2a3ec5328f70929577dc8454011d589ec59a4952d34c82de7c49effad4e"
+  },
   "p_anvil": {
    "size": "1024x1024",
    "generator": "Google Generative AI (the file names no model)",
    "created": "2026-12-30",
    "sha256": "0ae55f45347f6a4a69df1f3d40c8a9dae2923973c0b7169087eb6dd2171c9e8f"
+  },
+  "p_gauntlet": {
+   "size": "1254x1254",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "d2bbd7bd1759b47ce64695e92eae965d9b332f254b2d7b3ffa9eed0e8d232a45"
+  },
+  "p_grace": {
+   "size": "1254x1254",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "98b8919558794c226899872953cd5cefb1c2a7821305599c90004cc4ea6800f6"
+  },
+  "p_haris": {
+   "size": "1254x1254",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "8549d84d2714c962d47151a14565106229556f2ada5f6b040ba389449388f67f"
   },
   "p_hero": {
    "size": "1024x1024",
@@ -169,17 +349,29 @@
    "created": "2026-12-30",
    "sha256": "4e07eb017649589673110e08b93ac7d62eba2f6a19f1493710e80a00a8019acc"
   },
+  "p_noor": {
+   "size": "1254x1254",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "59c36ea91fbdbaa5ee8226f14ac8bb411a3343cee05e520629ca3ad3f16930c2"
+  },
   "p_sable": {
    "size": "1024x1024",
    "generator": "Google Generative AI (the file names no model)",
    "created": "2026-12-30",
    "sha256": "0aa23970c28d3ae0995956f4c7fabcb6c17654e88c5828d14c5fa4152092645f"
   },
+  "p_tempest": {
+   "size": "1254x1254",
+   "generator": "gpt-image-2.6-flare",
+   "created": "2027-01-01",
+   "sha256": "c4ab5f3e6b10407bc873f15e637c382a4cb1789472624bdc098a361a59b11606"
+  },
   "title_art": {
-   "size": "1344x756",
+   "size": "2752x1536",
    "generator": "Google Generative AI (the file names no model)",
-   "created": "2026-12-30",
-   "sha256": "53a1abb74c89b435a71ca1897472ab43bea528b5ab8899c0fb3a41b3ea32c96a"
+   "created": "2027-01-01",
+   "sha256": "a55673b4dc19c7d15eee6c2a9c447e7e97172aa3cd491036e7f4566907aab411"
   }
  }
 }

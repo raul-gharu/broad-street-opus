@@ -11,7 +11,7 @@ interface Anim { im: Phaser.GameObjects.Image; name: string; n: number; t: numbe
 interface Bit { im: Phaser.GameObjects.Image; x: number; y: number; z: number; vx: number; vy: number; vz: number; t: number; life: number; spin: string[]; g: number; fade: boolean }
 interface Word { tx: Phaser.GameObjects.BitmapText; t: number; life: number; vy: number; y: number; room: Box }
 export interface WordOptions { font?: string; tint?: number; life?: number; vy?: number; pull?: Pull }
-interface Fade { im: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle; t: number; life: number; a: number; grow?: number; sx?: number; sy?: number }
+interface Fade { im: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle | Phaser.GameObjects.Graphics; t: number; life: number; a: number; grow?: number; sx?: number; sy?: number }
 
 const MAX_STAINS = 110;
 
@@ -110,6 +110,40 @@ export class Fx {
   band(x0: number, x1: number, y: number, h: number, color: number, a: number, life: number): void {
     const im = this.scene.add.rectangle(Math.min(x0, x1), y, Math.abs(x1 - x0), h, color, 1).setOrigin(0, 0.5).setDepth(Z.mark).setBlendMode(Phaser.BlendModes.ADD).setAlpha(a);
     this.fades.push({ im, t: 0, life, a });
+  }
+  /** The road opening up: a dark split with the light going out of it. */
+  fissure(x: number, y: number, dir: number): void {
+    for (let i = 0; i < 3; i++) {
+      const dark = this.scene.add.rectangle(x - dir * (i * 9) + (Math.random() - 0.5) * 6, y + (Math.random() - 0.5) * 7, 10 + Math.random() * 12, 2, 0x07060c).setDepth(Z.stain + 0.5);
+      const hot = this.scene.add.rectangle(dark.x, dark.y, dark.width * 0.7, 1, 0xff9a3c).setDepth(Z.stain + 0.6).setBlendMode(Phaser.BlendModes.ADD);
+      this.fades.push({ im: dark, t: 0, life: 90, a: 1 }, { im: hot, t: 0, life: 26, a: 1 });
+    }
+    this.debris(x, y, 'mixed', dir, 2);
+  }
+  /** One stroke of lightning, from the top of the picture to the ground. */
+  lightning(x: number, y: number): void {
+    const draw = (w: number, color: number, a: number, life: number, kink: number[]): void => {
+      const g = this.scene.add.graphics().setDepth(Z.air + 1).setBlendMode(Phaser.BlendModes.ADD).lineStyle(w, color, 1);
+      for (let i = 1; i < kink.length; i++) g.lineBetween(x + kink[i - 1]!, ((i - 1) / (kink.length - 1)) * y, x + kink[i]!, (i / (kink.length - 1)) * y);
+      this.fades.push({ im: g, t: 0, life, a });
+    };
+    const n = 9;
+    const kink = Array.from({ length: n }, (_, i) => (i === n - 1 ? 0 : (Math.random() - 0.5) * 34 * (1 - i / n) + 12 * (1 - i / n)));
+    draw(7, 0x7a5cff, 0.55, 12, kink);
+    draw(3, 0xc8c0ff, 0.9, 10, kink);
+    draw(1, 0xffffff, 1, 14, kink);
+    // it forks once on the way down
+    const fork = kink.slice(0, 5).map((k, i) => k + (i > 2 ? (i - 2) * 16 : 0));
+    draw(1, 0xc8c0ff, 0.8, 8, fork);
+    this.fades.push({ im: this.scene.add.ellipse(x, y, 46, 15, 0x06050c).setDepth(Z.stain + 0.4) as unknown as Phaser.GameObjects.Rectangle, t: 0, life: 110, a: 0.75 });
+  }
+  /** Scraps of the street dragged towards one point. */
+  gust(x: number, y: number, tint: number): void {
+    for (let i = 0; i < 9; i++) {
+      const t = Math.random() * Math.PI * 2;
+      const r = 70 + Math.random() * 70;
+      this.bit(['mote2'], x + Math.cos(t) * r, y + Math.sin(t) * r * 0.34, 6 + Math.random() * 74, (-Math.cos(t) * r) / 20, 0, 20, { add: true, tint, g: 0, vy: (-Math.sin(t) * r * 0.34) / 20 });
+    }
   }
   /** Ground target for something about to land. */
   mark(x: number, y: number, r: number, life: number): void {

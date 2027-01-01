@@ -32,6 +32,12 @@ SKIN = dict(
     tan=ramp("#54292f", "#8a4f3e", "#bf7f58", "#e2a878", "#f5c79a"),
     brown=ramp("#33191f", "#5a3128", "#8a5038", "#b57550", "#d69a70"),
     deep=ramp("#211118", "#3c2020", "#613629", "#8a553c", "#b0765a"),
+    # Ladypool Road: brown skin in three depths, so a crowd still has faces of its own
+    wheat=ramp("#3e1f20", "#7c4c38", "#b47c56", "#d6a27a", "#eec39c"),
+    copper=ramp("#351b1e", "#6a3f30", "#9c6646", "#c08a62", "#dcae86"),
+    umber=ramp("#2c161a", "#58332a", "#865238", "#ac7450", "#cc9870"),
+    # nobody has slept, eaten or washed
+    sallow=ramp("#4a3a3c", "#857064", "#baa68c", "#dccdb0", "#efe4cc"),
 )
 DARKHAIR = ramp("#0b0810", "#15101c", "#231c2b", "#43394f", "#6c6079")
 GINGER = ramp("#3a130c", "#6a2412", "#9c3f1c", "#cf6a30", "#eb9852")
@@ -99,7 +105,42 @@ SABLE = Spec(
         gun=ramp("#24242e", "#4a4a58", "#8a8c9a", "#d0d4de", "#ffffff"), blood=BLOOD(), **BOOT),
 )
 
-# colourways: level -> {fighter: {material: ramp}}
+# ---------------------------------------------------------------- Erdington, Ladypool Road and Broad Street
+FIEND = Spec(
+    name="fiend", size=0.98, sh_w=0.158, chest_r=0.124, waist_r=0.090, chest_d=0.66, arm_r=0.72, leg_r=0.84, neck=0.085, head_r=1.16, hand_r=1.18, foot_r=1.04,
+    top="tank", legs="track", hair="wild", face=dict(wild=True),
+    ramps=dict(
+        top=ramp("#3e3a34", "#6a6456", "#a0967c", "#c8bd9c", "#e2d9bc"), legs=ramp("#16181c", "#272b32", "#3e444e", "#5a626e", "#7a8490"), skin=SKIN["sallow"],
+        hair=ramp("#1c120c", "#34221a", "#5a3e2c", "#8a6446", "#b08a64"), eye=ramp("#1a0c10", "#5a2028", "#b08a80", "#fdf6e4", "#ffffff"), belt=BOOT["shoe"], blood=BLOOD(), **BOOT),
+)
+GAUNTLET = Spec(
+    name="gauntlet", size=1.12, sh_w=0.190, chest_r=0.156, waist_r=0.116, arm_r=1.06, leg_r=1.02, neck=0.080, head_r=0.98, hand_r=1.20, foot_r=1.06, gauntlet=True,
+    top="longcoat", legs="trouser", hair="tied", face=dict(scowl=0.7, bands=True, vee=[0.018, 0.022, 0.038, 0.060]),
+    ramps=dict(
+        top=ramp("#14171c", "#23282f", "#3a4149", "#5b646d", "#87929a"), legs=ramp("#101216", "#1b1e24", "#2c3038", "#454b54", "#626a74"),
+        shirt=ramp("#1a1d24", "#2a2f38", "#424a54", "#5e6872", "#7c8892"), tie=ramp("#8c8e92", "#bcc0c2", "#eef0ee", "#ffffff", "#ffffff"),
+        skin=ramp("#5a4044", "#96746c", "#cfa890", "#ecd0b8", "#fdeadb"), hair=ramp("#34383e", "#5a6068", "#8c949a", "#bcc4c8", "#e4eaec"), brow=ramp("#34383e", "#4a5058", "#6c747a", "#9ca4a8", "#c0c8cc"), eye=GREY(), belt=BOOT["shoe"],
+        steel=ramp("#1e262c", "#44525a", "#7c909a", "#bcd0d8", "#f6ffff"), blood=BLOOD(), **BOOT),
+)
+TEMPEST = Spec(
+    name="tempest", size=1.02, sh_w=0.184, chest_r=0.150, waist_r=0.108, arm_r=1.02, leg_r=1.02, head_r=1.06, hand_r=1.16, foot_r=1.02,
+    top="bomber", legs="track", hair="curls", face=dict(scowl=0.6, beard=True),
+    ramps=dict(
+        top=ramp("#06281e", "#0c4a34", "#147a52", "#2cb07a", "#80e8b0"), trim=ramp("#5c3c08", "#94680e", "#d8a020", "#f8d050", "#fff0a0"), shirt=ramp("#08080e", "#10111a", "#1c1e2c", "#343850", "#50567a"),
+        legs=ramp("#0c0c14", "#171824", "#272938", "#404458", "#5c627c"), skin=SKIN["wheat"], hair=DARKHAIR, eye=GREY(), belt=BOOT["shoe"], glove=ramp("#6c6874", "#a8a4ac", "#e4e0dc", "#fffdf4", "#ffffff"), blood=BLOOD(), **TRAINER),
+)
+ALDERMAN = Spec(
+    name="alderman", size=1.06, sh_w=0.196, chest_r=0.164, waist_r=0.122, arm_r=1.06, leg_r=1.02, head_r=1.02, hand_r=1.12, foot_r=1.04, weapon="cane",
+    top="suit", legs="trouser", hair="slick", face=dict(scowl=0.5, bow=True, vee=[0.034, 0.040, 0.056, 0.078]),
+    ramps=dict(
+        top=ramp("#0a0914", "#181628", "#2a2842", "#504e78", "#8482b4"), legs=ramp("#090812", "#141222", "#222036", "#403e60", "#686690"), shirt=ramp("#8084a0", "#b8bcd0", "#f0f2f8", "#ffffff", "#ffffff"),
+        tie=ramp("#08070e", "#0e0d18", "#181726", "#302e46", "#484668"), skin=ramp("#5c3a44", "#9c6c64", "#d8a68c", "#f4cdb0", "#ffe8d4"), hair=ramp("#585c70", "#8c90a4", "#c8ccd8", "#f2f4f8", "#ffffff"),
+        brow=ramp("#585c70", "#70748a", "#9ca0b4", "#c8ccd8", "#ffffff"), eye=ramp("#101828", "#18283c", "#2a6c9c", "#fbf3e6", "#ffffff"), belt=ramp("#08070e", "#12111c", "#201e30", "#c89a30", "#f8dc70"), glove=ramp("#787c94", "#b0b4c8", "#eceef4", "#ffffff", "#ffffff"),
+        gold=ramp("#5c3a08", "#96660e", "#d89c20", "#fcd458", "#fff6b8"), cane=ramp("#050409", "#0c0a14", "#181624", "#3a3652", "#605c84"), steel=ramp("#3c4058", "#7880a0", "#b8c4dc", "#f0f6ff", "#ffffff"),
+        blade=ramp("#6c7890", "#a4b4d0", "#dceaff", "#ffffff", "#ffffff"), blood=BLOOD(), **BOOT),
+)
+
+# colourways: level -> {fighter: {material: ramp}}. `spec` swaps the cut of the clothes or the hair as well.
 WAYS = {
     2: dict(
         brawler=dict(top=ramp("#101428", "#1c2648", "#304478", "#4e6cac", "#7c9cd6"), trim=ramp("#0c1020", "#161e38", "#26345c", "#3a5080", "#5470a4"), legs=ramp("#15151c", "#24252f", "#3a3c48", "#585c6a", "#7c828e"), skin=SKIN["deep"], hair=DARKHAIR),
@@ -112,5 +153,27 @@ WAYS = {
         striker=dict(top=ramp("#4a3c06", "#80680a", "#c8a812", "#f0d838", "#fff48c"), legs=ramp("#121018", "#1e1a28", "#302a3e", "#4c4460", "#6e6484"), trim=ramp("#121018", "#1e1a28", "#302a3e", "#4c4460", "#6e6484"), skin=SKIN["deep"], hair=DARKHAIR),
         thug=dict(top=ramp("#26110e", "#471c14", "#74301e", "#a04e30", "#c87850"), legs=ramp("#121218", "#1e1f28", "#30323e", "#4a4e5c", "#6a707e"), hat=ramp("#08343a", "#0c5c62", "#129a9a", "#40d4cc", "#9cfaec"), skin=SKIN["pale"], hair=GINGER),
         gunman=dict(top=ramp("#1c1210", "#33211b", "#54382c", "#7c5844", "#a47c62"), hat=ramp("#121016", "#201d27", "#343040", "#524c60", "#746e84"), tie=ramp("#5a0c40", "#8e1460", "#d02488", "#f458b0", "#ff9cd4"), skin=SKIN["deep"]),
+    ),
+    4: dict(
+        brawler=dict(top=ramp("#141c22", "#22303a", "#384c58", "#587080", "#8098a6"), trim=ramp("#6a2c08", "#a8480c", "#ee7418", "#ffa24c", "#ffd094"), legs=ramp("#14161a", "#22262c", "#383e46", "#565e68", "#788290"), skin=SKIN["pale"], hair=ramp("#3a2818", "#6a4c2c", "#a07c4c", "#cca870", "#ecd09c")),
+        striker=dict(top=ramp("#2e0c18", "#561628", "#8c2840", "#bc4c60", "#e0848e"), legs=ramp("#14141a", "#24252e", "#3a3c48", "#585c6a", "#7c8290"), skin=SKIN["brown"], hair=DARKHAIR, spec=dict(hair="bob")),
+        thug=dict(top=ramp("#4c5a08", "#829a0c", "#c8e020", "#ecfa68", "#fcffb8"), shirt=ramp("#2a3038", "#444c58", "#687482", "#94a0ac", "#bcc8d0"), legs=ramp("#14181e", "#232a34", "#3a4450", "#586472", "#7c8a98"), hat=ramp("#14161a", "#22262c", "#363c44", "#545c66", "#767f8a"), skin=SKIN["pale"], hair=GINGER),
+        gunman=dict(top=ramp("#121a12", "#1f2c1e", "#34462e", "#526846", "#788e68"), hat=ramp("#2a2418", "#463e2c", "#6c6248", "#968a6c", "#bcb294"), tie=ramp("#22282c", "#3c444a", "#606a70", "#8c969c", "#b4bec2"), skin=SKIN["tan"]),
+    ),
+    # everybody out here tonight is from round here
+    5: dict(
+        brawler=dict(top=ramp("#08201c", "#103a32", "#1c5e4e", "#3a8c74", "#70b89c"), trim=ramp("#5c3c08", "#94680e", "#d8a020", "#f8d050", "#fff0a0"), shirt=ramp("#1a1418", "#2c2228", "#483840", "#6c5862", "#907a84"), legs=ramp("#121018", "#1e1a28", "#302a3e", "#4c4460", "#6e6484"), skin=SKIN["copper"], hair=DARKHAIR, spec=dict(top="bomber", hair="curls")),
+        striker=dict(top=ramp("#34083c", "#5c1068", "#9420a0", "#c84cd0", "#f090f0"), legs=ramp("#14101e", "#221a32", "#36294c", "#544070", "#785e98"), trim=ramp("#5c3c08", "#94680e", "#d8a020", "#f8d050", "#fff0a0"), skin=SKIN["wheat"], hair=DARKHAIR),
+        thug=dict(top=ramp("#0e0b10", "#1b161e", "#2e2632", "#4a3f50", "#6a5c72"), shirt=ramp("#54201c", "#883428", "#c8503c", "#ec7c5c", "#ffac88"), legs=ramp("#16121a", "#261f2c", "#3c3244", "#584a62", "#786884"), hat=ramp("#3c0c14", "#64141e", "#981f2a", "#c53a3c", "#e05e54"), skin=SKIN["umber"], hair=DARKHAIR, spec=dict(hair="crop")),
+        gunman=dict(top=ramp("#1c0c24", "#32163e", "#52285f", "#7c4890", "#a878bc"), hat=ramp("#0e0b12", "#1b1620", "#302838", "#4c4258", "#6e6280"), tie=ramp("#5c3c08", "#94680e", "#d8a020", "#f8d050", "#fff0a0"), skin=SKIN["copper"], hair=DARKHAIR, spec=dict(hair="slick", face=dict(scowl=0.6, beard=True, vee=[0.020, 0.024, 0.040, 0.060]))),
+        fiend=dict(top=ramp("#2a1a38", "#48305c", "#705088", "#9c7cb4", "#c4a8d8"), legs=ramp("#1a1218", "#2c2028", "#463440", "#66505e", "#887080"), skin=SKIN["copper"], hair=DARKHAIR),
+    ),
+    6: dict(
+        brawler=dict(top=ramp("#0a0810", "#14111c", "#221e2e", "#3c3650", "#5c5478"), trim=ramp("#5c0820", "#940c30", "#e01c48", "#ff5070", "#ff9cac"), legs=ramp("#0c0c14", "#171822", "#272936", "#404454", "#5c6276"), skin=SKIN["deep"], hair=DARKHAIR, spec=dict(hair="bald")),
+        striker=dict(top=ramp("#5c6480", "#949cb8", "#dce0f0", "#ffffff", "#ffffff"), legs=ramp("#12101c", "#1e1a2e", "#302a48", "#4c446c", "#6e6494"), trim=ramp("#064458", "#0a7490", "#18b8dc", "#60e4fc", "#c0faff"), skin=SKIN["pale"], hair=ramp("#5c0c40", "#941464", "#e0289c", "#fc70c4", "#ffb8e4")),
+        # the doormen
+        thug=dict(top=ramp("#07060c", "#100e18", "#1c1a28", "#343048", "#544e70"), shirt=ramp("#70748c", "#a4a8bc", "#e0e2ec", "#ffffff", "#ffffff"), tie=ramp("#07060c", "#100e18", "#1c1a28", "#343048", "#544e70"), legs=ramp("#07060c", "#0e0d16", "#191824", "#2e2c40", "#4a4864"), hat=ramp("#07060c", "#100e18", "#1c1a28", "#343048", "#544e70"), skin=SKIN["tan"], hair=DARKHAIR, spec=dict(top="suit", legs="trouser", hair="bald", face=dict(scowl=0.8, shades=True))),
+        gunman=dict(top=ramp("#100c18", "#1e182a", "#342a46", "#54466c", "#7c6c98"), hat=ramp("#0c0a12", "#171420", "#272234", "#403850", "#5e5474"), tie=ramp("#5c0820", "#940c30", "#e01c48", "#ff5070", "#ff9cac"), skin=SKIN["pale"], hair=DARKHAIR),
+        fiend=dict(top=ramp("#4c1034", "#801c54", "#c03880", "#e870a8", "#ffacd0"), legs=ramp("#12121c", "#20202e", "#343446", "#505066", "#70708a"), skin=ramp("#4c3a48", "#8a6e74", "#c2a49a", "#e4cabc", "#f6e6da"), hair=ramp("#2c2a30", "#4c4a54", "#7c7a88", "#acaab8", "#d8d6e0")),
     ),
 }

@@ -2,7 +2,7 @@
 import type { Kind } from '../sim/types';
 
 export const TIER_NAME = ['Pristine', 'Marked', 'Bloodied', 'Ruined'] as const;
-export const KIND_NAME: Record<Kind, string> = { hero: 'Ellis', brawler: 'Brawler', striker: 'Striker', thug: 'Enforcer', gunman: 'Gunman', anvil: 'Anvil', magpie: 'Magpie', sable: 'Sable' };
+export const KIND_NAME: Record<Kind, string> = { hero: 'Ellis', brawler: 'Brawler', striker: 'Striker', thug: 'Enforcer', gunman: 'Gunman', fiend: 'Crackhead', anvil: 'Anvil', magpie: 'Magpie', sable: 'Sable', gauntlet: 'Gauntlet', tempest: 'Tempest', alderman: 'The Alderman' };
 
 export type Device = 'keys' | 'touch' | 'pad';
 type Action = 'move' | 'light' | 'heavy' | 'jump' | 'dash' | 'shoot' | 'focus' | 'pause';

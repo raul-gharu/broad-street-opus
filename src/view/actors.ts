@@ -13,7 +13,7 @@ import { frameIndex, place, readySheet, type SheetData } from './sheet';
 const GOLD = 0xffb52e;
 const RING: [number, number][] = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 /** Light catching the top edge of everyone, in the colour of the place. It lifts dark coats off dark streets. */
-const RIM = { park: [0xffc878, 0.55], bullring: [0xa8caff, 0.6], digbeth: [0xffa25a, 0.8] } as const;
+const RIM = { park: [0xffc878, 0.55], bullring: [0xa8caff, 0.6], digbeth: [0xffa25a, 0.8], erdington: [0xffbe84, 0.62], ladypool: [0xff9ccc, 0.66], broad: [0xa9b6ff, 0.76] } as const;
 
 /** Which texture a fighter uses. Enemies wear a different colourway in each stage; the hero wears his night so far. */
 export function textureFor(f: Fighter, w: World): string {
@@ -77,7 +77,7 @@ class Actor {
     else if (f === w.hero && f.invuln > 0 && f.state !== 'dash' && f.state !== 'focus' && f.state !== 'gunfu') alpha = calm ? 0.75 : Math.floor(now / 55) % 2 ? 0.55 : 1;
     b.setAlpha(alpha);
     const [rc, ra] = RIM[w.stage.id];
-    this.rim.setTexture(key, name).setOrigin(b.originX, b.originY).setFlipX(flip).setPosition(b.x, b.y - 1).setDepth(b.depth - 0.1).setTint(rc).setAlpha(ra * alpha);
+    this.rim.setTexture(key, name).setOrigin(b.originX, b.originY).setFlipX(flip).setPosition(b.x, b.y - 1).setDepth(b.depth - 0.1).setTint(rc).setAlpha((w.lit ? ra : 1) * alpha);
 
     const h = clamp(1 - z / 130, 0.45, 1);
     const lying = f.state === 'down' || f.state === 'dead' ? 1.35 : 1;

@@ -3,13 +3,28 @@ import Phaser from 'phaser';
 import { SCENERY, type Glow, type Piece } from '../data/scenery';
 import type { StageDef } from '../data/stages';
 import { H, W, Z, clamp, lite } from './screen';
+import { Wheel } from './wheel';
 
 type Id = StageDef['id'];
-interface Placed { im: Phaser.GameObjects.Image | Phaser.GameObjects.TileSprite; x0: number; x1: number; sf: number; /** a reflection, which a slow device does without */ extra?: boolean }
+interface Placed { im: Phaser.GameObjects.Image | Phaser.GameObjects.TileSprite; x0: number; x1: number; sf: number; /** its colour while the power is on */ tint: number; /** a reflection, which a slow device does without */ extra?: boolean; neon?: boolean }
 interface Lit { im: Phaser.GameObjects.Image; g: Glow; seed: number; x0: number; x1: number }
+interface Sign { im: Phaser.GameObjects.Image; seed: number }
+interface Bank { im: Phaser.GameObjects.TileSprite; sf: number; v: number; x: number }
 interface Bit { im: Phaser.GameObjects.Image; x: number; y: number; vx: number; vy: number; t: number; life: number; s: number }
 
 const key = (id: Id, tex: string): string => `${id}:${tex}`;
+/** How each wet street gets wet. Speeds are px a second; `slant` is how far a drop travels sideways for each px down. */
+const RAIN: Partial<Record<Id, { drops: number; near: number; far: number; slant: number; a: number; tint: number; splash: number }>> = {
+  bullring: { drops: 84, near: 620, far: 430, slant: 0.274, a: 0.5, tint: 0xc8dcff, splash: 26 },
+  ladypool: { drops: 46, near: 520, far: 350, slant: 0.16, a: 0.38, tint: 0xffe0ee, splash: 18 },
+  broad: { drops: 118, near: 780, far: 560, slant: 0.34, a: 0.5, tint: 0xc8ccff, splash: 34 },
+};
+/** What a darkened building looks like hanging upside down in a puddle. */
+const MIRROR: Partial<Record<Id, number>> = { bullring: 0xb8c8ff, ladypool: 0xffc0dc, broad: 0xb0b0ff };
+const KERB: Partial<Record<Id, number>> = { park: 0x2a2028, erdington: 0x141c20 };
+/** What is left of each colour once the street is dark: mostly the blue. */
+const NIGHT = [0.25, 0.26, 0.44];
+const shade = (c: number, on: number): number => [16, 8, 0].reduce((v, bit, i) => v | (Math.round(((c >> bit) & 255) * (NIGHT[i]! + (1 - NIGHT[i]!) * on)) << bit), 0);
 const LIGHTS = [32, 64, 128, 256];
 /** Once a texture has a cut-out frame, Phaser uses that by default, so ask for the full picture by name. */
 const WHOLE = '__BASE';
@@ -50,12 +65,30 @@ export class Backdrop {
   private trainX = -900;
   private trainWait = 4;
   private water: Phaser.GameObjects.TileSprite[] = [];
+  private signs: Sign[] = [];
+  private banks: Bank[] = [];
+  private cars: { im: Phaser.GameObjects.Image; x: number; v: number; y: number }[] = [];
+  private scraps: Bit[] = [];
+  private wheel: Wheel | null = null;
+  private sheet: Phaser.GameObjects.Rectangle | null = null;
+  private sheetT = 9;
+  private nextFlash = 5;
+  /** how much of the street's electricity is on, and how much there should be */
+  private power = 1;
+  private drawn = 1;
+  mains = true;
+  /** 0 to 1: how hard the wind is blowing, on the street that has one */
+  gale = 0;
+  private wind = 0;
+  /** no lightning, no stutter */
+  calm = false;
   readonly wet: boolean;
   /** seconds, for flicker and drift */
   private t = 0;
   /** half the weather, on a device that needs it */
   private few = false;
   onTrain: (() => void) | null = null;
+  onThunder: ((near: number) => void) | null = null;
 
   constructor(private scene: Phaser.Scene, readonly id: Id, private length: number) {
     const s = SCENERY[id];
@@ -66,6 +99,11 @@ export class Backdrop {
     for (const p of s.fg) this.put(p, Z.front, true);
     this.weather();
     if (id === 'digbeth') this.makeTrain();
+    if (id === 'broad') {
+      this.wheel = new Wheel(scene, key(id, 'pod'));
+      // the whole sky, for a moment
+      this.sheet = scene.add.rectangle(0, 0, W, 240, 0xb8a8ff).setOrigin(0).setScrollFactor(0).setDepth(Z.sky + 0.6).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
+    }
     for (const h of s.haze) scene.add.rectangle(0, 0, W, 240, h.color, h.a).setOrigin(0).setScrollFactor(0).setDepth(Z.sky + 7.5).setBlendMode(Phaser.BlendModes.ADD);
   }
 
@@ -91,9 +129,10 @@ export class Backdrop {
     im.setScrollFactor(p.sf, tall).setDepth(depth);
     if (p.flip) im.setFlipX(true);
     if (p.alpha !== undefined) im.setAlpha(p.alpha);
-    if (p.tint !== undefined) im.setTint(p.tint);
-    if (front) im.setTint(id === 'park' ? 0x2a3428 : 0x202030);
-    this.placed.push({ im, x0, x1, sf: p.sf });
+    const tint = front ? (id === 'park' ? 0x2a3428 : 0x202030) : (p.tint ?? 0xffffff);
+    im.setTint(tint);
+    if (p.neon) this.signs.push({ im: im as Phaser.GameObjects.Image, seed: p.x * 0.31 });
+    this.placed.push({ im, x0, x1, sf: p.sf, tint, neon: p.neon });
     if (p.wet) this.mirror(p, src, x0, x1);
   }
 
@@ -110,8 +149,9 @@ export class Backdrop {
     im.setFlip(!!p.flip, true).setScrollFactor(p.sf, p.sf).setDepth(Z.wet + p.z * 0.01);
     const a = p.wet!;
     im.setAlpha(a * 1.5, a * 1.5, 0, 0);
-    im.setTint(id === 'bullring' ? 0xb8c8ff : 0xc8b8ff);
-    this.placed.push({ im, x0, x1, sf: p.sf, extra: true });
+    const tint = MIRROR[id] ?? 0xc8b8ff;
+    im.setTint(tint);
+    this.placed.push({ im, x0, x1, sf: p.sf, tint, extra: true });
   }
 
   private floor(): void {
@@ -119,7 +159,7 @@ export class Backdrop {
     const k = key(id, 'floor');
     scene.add.tileSprite(-20, 232, length + 40, 128, k).setOrigin(0).setDepth(Z.floor);
     // covers the sliver the camera shake can uncover under the kerb
-    scene.add.rectangle(-20, 360, length + 40, 14, id === 'park' ? 0x2a2028 : 0x0c0e1c).setOrigin(0).setDepth(Z.floor);
+    scene.add.rectangle(-20, 360, length + 40, 14, KERB[id] ?? 0x0c0e1c).setOrigin(0).setDepth(Z.floor);
     // a little shade where the street meets the buildings
     scene.add.rectangle(-20, 236, length + 40, 5, 0x05060f, 0.28).setOrigin(0).setDepth(Z.floor + 0.5);
   }
@@ -150,20 +190,44 @@ export class Backdrop {
         this.bits.push(b);
       }
     }
-    if (id === 'bullring') {
-      for (let i = 0; i < 84; i++) {
+    const wet = RAIN[id];
+    if (wet) {
+      for (let i = 0; i < wet.drops; i++) {
         const near = i % 3 === 0;
         const b = this.bit('rain', near ? Z.rain : Z.sky + 13);
-        b.vy = near ? 620 : 430;
-        b.vx = near ? -170 : -118;
-        b.im.setAlpha(near ? 0.5 : 0.3).setScale(1, near ? 1.25 : 0.9).setTint(0xc8dcff);
+        b.vy = near ? wet.near : wet.far;
+        b.im.setAlpha(near ? wet.a : wet.a * 0.6).setScale(1, near ? 1.25 : 0.9).setTint(wet.tint);
         this.bits.push(b);
       }
-      for (let i = 0; i < 26; i++) {
+      for (let i = 0; i < wet.splash; i++) {
         const b = this.bit('splash0', Z.shadow - 0.5);
         b.y = 244 + Math.random() * 108;
-        b.im.setAlpha(0.55);
+        b.im.setAlpha(0.55).setTint(wet.tint);
         this.splashes.push(b);
+      }
+    }
+    if (id === 'ladypool')
+      for (let i = 0; i < 16; i++) {
+        // leaves, receipts and carrier bags, which only leave the ground when the wind gets up
+        const b = this.bit(i % 3 ? `leaf${i % 3}0` : 'chip30', i % 2 ? Z.haze : Z.sky + 13.5);
+        b.y = 60 + Math.random() * 270;
+        b.im.setVisible(false);
+        this.scraps.push(b);
+      }
+    if (id === 'erdington') {
+      // three banks of fog: behind the rooftops, along the shopfronts, and the thinnest one in front of everybody
+      for (const [y, sf, a, v, depth] of [[226, 0.3, 0.62, 6, Z.sky + 3.6], [262, 0.86, 0.42, -10, Z.sky + 13.6], [392, 1.2, 0.2, 15, Z.haze]] as const)
+        this.banks.push({ im: scene.add.tileSprite(0, y, W, 132, key(id, 'fog')).setOrigin(0, 1).setScrollFactor(0).setDepth(depth).setAlpha(a), sf, v, x: Math.random() * 640 });
+      for (let i = 0; i < 9; i++) {
+        // the motorway never stops: white one way, red the other
+        const away = i % 2;
+        this.cars.push({ im: light(scene, 0, 0, 9, away ? 0xff4030 : 0xfff0c8, 0.9).setScrollFactor(0.42).setDepth(Z.sky + 2.6), x: i * 150, v: (away ? -1 : 1) * (52 + (i % 3) * 14), y: away ? 84 : 88 });
+      }
+      for (let i = 0; i < 18; i++) {
+        const b = this.bit('mote', i % 2 ? Z.haze : Z.sky + 13);
+        b.im.setTint(0xc8dcd8);
+        b.y = 70 + Math.random() * 270;
+        this.bits.push(b);
       }
     }
     if (id === 'digbeth') {
@@ -202,14 +266,91 @@ export class Backdrop {
     for (const l of this.lit) {
       const x = scrollX * l.g.sf;
       l.im.visible = l.x1 > x && l.x0 < x + W;
-      if (!l.im.visible || !l.g.flicker) continue;
+      if (!l.im.visible) continue;
+      // lamps and shop windows share the street's supply; the sky has its own
+      const on = this.power < 1 && l.g.sf > 0.1 ? this.surge(l.seed) : 1;
+      if (!l.g.flicker) {
+        l.im.setAlpha(l.g.a * on);
+        continue;
+      }
       const n = Math.sin(this.t * 11 + l.seed) * Math.sin(this.t * 23.7 + l.seed * 2);
       const drop = l.g.flicker > 0.2 && Math.sin(this.t * 2.3 + l.seed) > 0.72 && n > 0 ? 0.35 : 1;
-      l.im.setAlpha(l.g.a * drop * (1 + n * Math.min(0.12, l.g.flicker)));
+      l.im.setAlpha(l.g.a * on * drop * (1 + n * Math.min(0.12, l.g.flicker)));
     }
+    this.current(s);
+    this.wind += (this.gale - this.wind) * Math.min(1, s * 1.4);
     if (this.id === 'park') this.drift(s, scrollX);
-    else if (this.id === 'bullring') this.rain(s, scrollX);
-    else this.neon(s, scrollX);
+    else if (this.id === 'digbeth') this.neon(s, scrollX);
+    else if (this.id === 'erdington') this.fog(s, scrollX);
+    else this.rain(s, scrollX);
+    if (this.id === 'broad') this.storm(s);
+    this.wheel?.update(s, scrollX, this.power);
+  }
+
+  /** Signs and lamps, and what happens to them when somebody throws the switch. */
+  private current(s: number): void {
+    const want = this.mains ? 1 : 0;
+    if (this.power !== want) {
+      this.power += Math.sign(want - this.power) * Math.min(Math.abs(want - this.power), s * (want ? 1.1 : 2.4));
+    }
+    if (this.power !== this.drawn) {
+      // the buildings go with the signs, each one in its own time
+      this.drawn = this.power;
+      for (const p of this.placed) if (p.sf > 0.1 && !p.neon) p.im.setTint(shade(p.tint, (this.surge(p.x0 * 0.31) - 0.1) / 0.9));
+    }
+    for (const g of this.signs) {
+      if (!g.im.visible) continue;
+      const n = Math.sin(this.t * 31 + g.seed * 5) * Math.sin(this.t * 17.3 + g.seed);
+      // most of the time a sign is just on; now and then one of them has a bad second
+      const bad = !this.calm && Math.sin(this.t * 0.7 + g.seed * 3) > 0.93 && n > 0.1;
+      g.im.setAlpha(this.surge(g.seed) * (bad ? 0.35 : 1));
+    }
+  }
+  /** Brightness of one light. Going off or coming on, each one stutters in its own time. */
+  private surge(seed: number): number {
+    const p = this.power;
+    if (p >= 1) return 1;
+    if (p <= 0) return 0.1;
+    if (this.calm) return 0.1 + 0.9 * p;
+    return p > 0.5 + 0.45 * Math.sin(seed * 7.7) ? (Math.sin(this.t * 52 + seed * 9) > -0.3 ? 1 : 0.15) : 0.1;
+  }
+
+  private fog(s: number, scrollX: number): void {
+    for (const b of this.banks) {
+      b.x += b.v * s;
+      b.im.tilePositionX = Math.round(b.x + scrollX * b.sf);
+    }
+    for (const c of this.cars) {
+      c.x += c.v * s;
+      if (c.x > 1300) c.x = -60;
+      if (c.x < -60) c.x = 1300;
+      c.im.setPosition(c.x, c.y);
+    }
+    for (const b of this.bits) {
+      b.t += s;
+      b.x += s * (3 + b.s * 6);
+      b.y += Math.sin(b.t * 0.7 + b.s * 9) * 0.1;
+      b.im.setPosition(this.wrap(b, scrollX, 0.5 + b.s * 0.7), b.y).setAlpha(0.12 + 0.2 * Math.abs(Math.sin(b.t * 0.8 + b.s * 6)));
+    }
+  }
+
+  private storm(s: number): void {
+    const r = this.sheet!;
+    this.sheetT += s;
+    const t = this.sheetT;
+    // two quick flashes and an afterglow; one slow one if flashing is turned down
+    const a = this.calm ? Math.max(0, 0.14 - Math.abs(t - 0.4) * 0.35) : t < 0.05 ? 0.5 : t < 0.1 ? 0.08 : t < 0.17 ? 0.72 : t < 0.7 ? 0.5 * (1 - (t - 0.17) / 0.53) : 0;
+    r.setAlpha(a);
+    this.nextFlash -= s;
+    if (this.nextFlash > 0) return;
+    // with the lamps out, the storm is most of the light there is
+    this.nextFlash = this.mains ? 7 + Math.random() * 11 : 2.5 + Math.random() * 3;
+    this.strike(Math.random());
+  }
+  /** Light the sky up. `near` is how close it was, 0 to 1, which is how soon the thunder follows. */
+  strike(near: number): void {
+    this.sheetT = 0;
+    this.onThunder?.(near);
   }
 
   private wrap(b: Bit, scrollX: number, depth: number): number {
@@ -239,14 +380,17 @@ export class Backdrop {
   }
 
   private rain(s: number, scrollX: number): void {
+    const wet = RAIN[this.id]!;
+    const slant = wet.slant + this.wind * 0.62;
     for (const b of this.bits) {
       b.y += b.vy * s;
-      b.x += b.vx * s;
+      b.x -= b.vy * slant * s;
+      if (this.wind > 0.02) b.im.setAngle(this.wind * 22);
       if (b.y > H + 12) {
         b.y = -20;
         b.x = Math.random() * (W + 80);
       }
-      b.im.setPosition(this.wrap(b, scrollX, b.vy > 500 ? 1 : 0.6), b.y);
+      b.im.setPosition(this.wrap(b, scrollX, b.vy === wet.near ? 1 : 0.6), b.y);
     }
     for (const b of this.splashes) {
       b.t += s;
@@ -257,6 +401,15 @@ export class Backdrop {
         b.y = 244 + Math.random() * 108;
       }
       b.im.setFrame(`splash${Math.min(2, Math.floor(clamp(k, 0, 0.99) * 3))}`).setPosition(this.wrap(b, scrollX, 1), b.y);
+    }
+    for (const b of this.scraps) {
+      b.im.visible = this.wind > 0.08;
+      if (!b.im.visible) continue;
+      b.t += s;
+      b.x -= s * (150 + b.s * 190) * this.wind;
+      b.y += (Math.sin(b.t * 3.1 + b.s * 9) * 1.3 - 0.1) * this.wind;
+      if (b.y > 336 || b.y < 40) b.y = 80 + Math.random() * 220;
+      b.im.setPosition(this.wrap(b, scrollX, 1), b.y).setAngle(Math.floor(b.t * 9) * 45);
     }
   }
 

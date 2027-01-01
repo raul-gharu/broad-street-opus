@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+import extras
 from rig import (D, Pose, Prims, Rpitch, Rroll, Ryaw, Buffers, frame_y, ik2, raster, unit, LIGHT)
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -66,6 +67,7 @@ class Spec:
     weapon: str = ""
     face: dict = field(default_factory=dict)
     female: bool = False
+    gauntlet: bool = False      # steel from the right elbow down
 
 
 class Fighter:
@@ -203,6 +205,9 @@ class Fighter:
             Rf = Rf @ Rpitch(bend)
         h = s.hand_r * k
         c = wr + Rf @ np.array([0, 0.040 * h, 0])
+        if s.gauntlet and side == "R":
+            extras.gauntlet(self, P, el, wr, Rf, c, a, h, k, g, hint)
+            return
         gm = "glove" if "glove" in s.ramps else "skin"
         if open_ < 0.5:
             P.box(c, Rf, (0.044 * h, 0.047 * h, 0.040 * h), 0.026 * h, g + 2, 0.02 * k, "hand" + side, gm, 10 + (side == "R") * 5)
@@ -215,6 +220,8 @@ class Fighter:
     def _weapon(self, P, side, c, Rf, h, k, g):
         w = self.s.weapon
         held = getattr(self, "armed", w)
+        if extras.weapon(self, P, held, side, c, Rf, k, g):
+            return
         if held == "bat" and side == "R":
             a = c + Rf @ np.array([-0.07 * k, 0.0, 0])
             b = c + Rf @ np.array([0.62 * k, 0.10 * k, 0])
@@ -276,8 +283,8 @@ class Fighter:
             P.ell(at(-0.022, 0.140, 0), Rh, (0.112 * h, 0.104 * h, 0.098 * h), 45, 0.03 * k, "hair", "hair", 9)
             P.cone(at(-0.050, 0.13, 0), at(-0.040, 0.030, 0), 0.076 * h, 0.066 * h, 45, 0.03 * k, "hair", "hair", 9, scale=(0.95, 1, 1.35))
             P.cone(at(0.045, 0.215, 0.02), at(0.082, 0.135, 0.050), 0.034 * h, 0.020 * h, 45, 0.02 * k, "fringe", "hair", 9)
-        elif H == "bald":
-            pass
+        elif H != "bald":
+            extras.hair(self, P, H, at, Rh, h, k, q)
         if s.face.get("beard"):
             P.ell(at(0.044, 0.012, 0), Rh, (0.092 * h, 0.066 * h, 0.082 * h), 47, 0.02 * k, "beard", "hair", 17)
             for sd in (-1, 1):
@@ -327,6 +334,12 @@ class Fighter:
         k = s.size
         x, y, z = l[:, 0] / k, l[:, 1] / k, l[:, 2] / k
         front = n[:, 0] > 0.05
+        if role in ("plate", "knob", "blade"):
+            extras.plates(l, n, tt, k)
+            return
+        if s.top == "bomber" and "shirt" in mi and role in ("chest", "waist"):
+            extras.bomber(self, role, z, y if role == "chest" else y - (s.spine - 0.055), front, mm, tt, mi)
+            return
         if s.top in ("suit", "coat", "longcoat") and role in ("chest", "waist", "yoke", "belly"):
             v = y if role == "chest" else y - (s.spine - 0.055) if role in ("waist", "belly") else 0.16 + 0 * y
             u = z
@@ -337,6 +350,10 @@ class Fighter:
             mm[shirt] = mi["shirt"]
             sway = 0.010 + 0.05 * np.clip(-v, 0, 1) * math.sin(self.tie_a * D)
             tie = front & (np.abs(u - sway) < np.interp(v, [-0.2, 0.05, 0.10, 0.125], [0.023, 0.018, 0.015, 0.024])) & (v < 0.128)
+            if s.face.get("bow"):
+                tie = front & (np.abs(v - 0.112) < 0.008 + np.abs(u) * 0.34) & (np.abs(u) < 0.042)
+            elif s.face.get("bands"):  # the two white bands of a barrister
+                tie = front & (np.abs(np.abs(u) - 0.016 - np.clip(0.12 - v, 0, 1) * 0.10) < 0.011) & (v < 0.128) & (v > -0.01)
             if "tie" in mi:
                 mm[tie] = mi["tie"]
                 tt[tie] = np.maximum(tt[tie], 1)
@@ -344,6 +361,7 @@ class Fighter:
             tt[lap] = np.minimum(tt[lap] + 1, 3)
             edge = front & ~shirt & ~lap & (np.abs(u) < w + np.interp(v, [-0.12, 0.05, 0.12], [0.028, 0.055, 0.050])) & (v > -0.11)
             tt[edge] = np.minimum(tt[edge], 1)
+            extras.chain(self, role, u, v, front, mm, tt, mi)
             if "square" in mi:
                 sq = front & (np.abs(u + 0.088) < 0.020) & (np.abs(v - 0.045) < 0.010)
                 mm[sq] = mi["square"]
@@ -406,6 +424,8 @@ class Fighter:
                 sgn = -1 if role.endswith("L") else 1
                 stripe = (np.abs(n[:, 0] * 0.6 + 0.0) < 0.17) & (n[:, 2] * sgn > 0.0)
                 mm[stripe] = mi["trim"]
+            if s.top == "bomber" and "trim" in mi and role.startswith("fore"):
+                mm[y > s.fore * 0.74] = mi["trim"]
             if s.top in ("vest", "tank") and "ink" in mi and role.startswith("fore"):
                 ink = (np.sin(y * 95 + x * 60) + np.sin(z * 130 - y * 40)) > 0.75
                 mm[ink] = mi["ink"]
@@ -445,6 +465,9 @@ class Fighter:
         if role in ("beard", "mask"):
             return
         ey = 0.104
+        if f.get("wild"):
+            extras.wild_eyes(self, fr, X, Y, Z, mm, tt, mi)
+            return
         for sd in (-1, 1):
             zc = 0.037 * sd
             inner = (Z * sd)

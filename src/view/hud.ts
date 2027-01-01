@@ -1,6 +1,7 @@
 /** The arcade HUD, drawn over the graded picture so it always stays legible. */
 import Phaser from 'phaser';
 import { HERO } from '../data/hero';
+import { TURNS } from '../sim/bosses';
 import { FOCUS, STYLE, COMBO_WINDOW } from '../sim/rules';
 import type { BossKind, Fighter } from '../sim/types';
 import type { World } from '../sim/world';
@@ -97,7 +98,7 @@ export class Hud extends Phaser.Scene {
     this.art = text(630, 133, 'f18').setOrigin(1, 0).setTint(0xc8b8d8);
     this.tag = text(630, 149, 'f18').setOrigin(1, 0).setTint(CREAM);
     this.foeName = text(632, 1, 'f18').setOrigin(1, 0).setTint(CREAM);
-    this.bossPic = this.add.image(574, 10, 'p_anvil').setOrigin(0).setFlipX(true).setVisible(false);
+    this.bossPic = this.add.image(574, 10, 'p_hero0').setOrigin(0).setVisible(false);
     this.bossName = text(564, 1, 'f18').setOrigin(1, 0).setTint(CREAM);
     this.bossTag = text(564, 40, 'f8').setOrigin(1, 0).setTint(0xc8b8d8);
 
@@ -161,13 +162,24 @@ export class Hud extends Phaser.Scene {
   bossCard(kind: BossKind, name: string, tag: string, life: number): void {
     this.cineTo = 1;
     for (const n of this.banners) n.life = Math.min(n.life, n.t + 160);
-    const pic = this.add.image(-118, 0, `big_${kind}`).setOrigin(0.5);
+    const pic = this.add.image(-118, 0, `big_${kind}`).setOrigin(0.5).setFlipX(true);
     const frame = this.add.rectangle(-118, 0, 154, 154, CRIMSON);
-    const box = this.add.container(W / 2 - 40, 152, [
-      this.add.rectangle(74, 2, 262, 74, INK, 0.72), this.add.rectangle(74, -36, 262, 2, CRIMSON), this.add.rectangle(74, 40, 262, 2, CRIMSON), frame, pic,
-      this.add.bitmapText(-24, -32, 'f41', name).setTint(CREAM), this.add.bitmapText(-22, 12, 'f18', tag).setTint(GOLD),
+    const big = this.add.bitmapText(-24, -32, 'f41', name).setTint(CREAM);
+    // the panel runs from behind the picture to just past the name, however long that is
+    const wide = Math.max(262, big.width + 50);
+    const mid = wide / 2 - 57;
+    const box = this.add.container(W / 2 - 40 - (wide - 262) / 2, 152, [
+      this.add.rectangle(mid, 2, wide, 74, INK, 0.72), this.add.rectangle(mid, -36, wide, 2, CRIMSON), this.add.rectangle(mid, 40, wide, 2, CRIMSON), frame, pic,
+      big, this.add.bitmapText(-22, 12, 'f18', tag).setTint(GOLD),
     ]);
     this.banners.push({ box: box.setDepth(21), t: 0, life, room: { x: 80, y: 72, w: 420, h: 160 } });
+  }
+  get carded(): boolean {
+    return this.banners.length > 0;
+  }
+  /** Somebody is about to speak: whatever is written across the middle goes. */
+  uncard(): void {
+    for (const n of this.banners) n.life = Math.min(n.life, n.t + 160);
   }
   /** Screen space that floating words have to keep off. `counter` holds the combo's corner even while it is empty. */
   busy(counter: boolean): Box[] {
@@ -290,9 +302,12 @@ export class Hud extends Phaser.Scene {
       g.fillStyle(b.ai.phase ? CRIMSON : 0x7a3040, 1).fillRect(572, 8, 60, 60);
       this.bossName.setText(w.stage.bossName);
       this.bossTag.setText(w.stage.bossTag);
+      // small letters need something plain behind them
+      g.fillStyle(INK, 0.66).fillRect(564 - this.bossTag.width - 4, 40, this.bossTag.width + 8, this.bossTag.height + 1);
       const bw = 196;
       this.bar(564 - bw, 21, bw, 10, Math.min(v, this.bossLag), this.bossLag, b.ai.phase ? 0xff5a30 : CRIMSON);
-      g.fillStyle(INK, 0.8).fillRect(564 - bw / 2, 21, 1, 10);
+      // a notch for each time there is worse to come
+      for (const t of TURNS[b.kind as BossKind]) g.fillStyle(INK, 0.8).fillRect(564 - bw + Math.round(bw * t), 21, 1, 10);
       // the stagger bar: fill it and he is open
       this.bar(564 - bw, 35, bw, 2, b.state === 'dazed' ? 1 : b.ai.posture / 100, 0, b.state === 'dazed' ? 0xffffff : 0x7fc8ff);
     }

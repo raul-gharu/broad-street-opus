@@ -4,6 +4,7 @@
  */
 import { FOES, type FoeDef } from '../data/foes';
 import type { FoeKind, Fighter } from './types';
+import { TRAM, tramDue } from './hazards';
 import { sameLane } from './rules';
 import { EDGE, FLOOR0, FLOOR1, VIEW_W, type World } from './world';
 
@@ -17,24 +18,28 @@ export function stepFoes(w: World): void {
   for (const f of crowd) stepFoe(w, f, crowd);
 }
 
-/** Who gets to attack next. Closest and best rested goes first; gunmen have their own allowance. */
+/** Who gets to attack next. Closest and best rested goes first; gunmen have their own allowance, and the erratic ones wait for nobody else's turn. */
 function direct(w: World, crowd: Fighter[]): void {
   const h = w.hero;
   if (!targetable(h) || w.phase === 'bossintro' || w.phase === 'won') {
     for (const f of crowd) f.ai.token = false;
     return;
   }
-  let melee = w.diff.tokens + (w.stage.number === 3 ? 1 : 0) - (w.boss ? 1 : 0);
+  let melee = w.diff.tokens + (w.stage.number >= 3 ? 1 : 0) - (w.boss ? 1 : 0);
   let guns = Math.max(1, w.diff.tokens - (w.stage.number === 1 ? 1 : 0));
+  let wild = w.diff.tokens;
   for (const f of crowd) {
     if (!f.ai.token) continue;
     if (f.kind === 'gunman') guns--;
+    else if (f.kind === 'fiend') wild--;
     else melee--;
   }
   const waiting = crowd.filter((f) => !f.ai.token && f.ai.cool <= 0 && !busy(f)).sort((a, b) => Math.abs(a.x - h.x) - Math.abs(b.x - h.x) + (a.ai.n - b.ai.n) * 26);
   for (const f of waiting) {
     if (f.kind === 'gunman') {
       if (guns-- <= 0) continue;
+    } else if (f.kind === 'fiend') {
+      if (wild-- <= 0) continue;
     } else if (melee-- <= 0) continue;
     f.ai.token = true;
     f.ai.tick = 0;
@@ -52,7 +57,8 @@ function stepFoe(w: World, f: Fighter, crowd: Fighter[]): void {
     const inside = f.x > w.cam + 44 && f.x < w.cam + VIEW_W - 44;
     f.face = f.ai.side === -1 ? 1 : -1;
     f.vx = f.face * d.speed * 1.35;
-    w.play(f, 'walk', 1.25);
+    if (f.kind === 'fiend') w.play(f, 'run');
+    else w.play(f, 'walk', 1.25);
     if (inside) w.set(f, 'idle', 'idle');
     return;
   }
@@ -63,8 +69,8 @@ function stepFoe(w: World, f: Fighter, crowd: Fighter[]): void {
     else f.vx = 0;
     f.vy = 0;
     // track the hero's lane a little during the wind-up, never during the blow
-    const first = m.hits[0]!;
-    if (f.t < first.from - 12) f.vy = Math.max(-0.35, Math.min(0.35, (h.y - f.y) * 0.06));
+    const first = m.hits[0];
+    if (first && f.t < first.from - 12) f.vy = Math.max(-0.35, Math.min(0.35, (h.y - f.y) * 0.06));
     if (f.t >= m.total) rest(w, f, d);
     return;
   }
@@ -97,7 +103,7 @@ function rest(w: World, f: Fighter, d: FoeDef): void {
 function think(w: World, f: Fighter, d: FoeDef, crowd: Fighter[]): void {
   const h = w.hero;
   const a = f.ai;
-  a.think = w.rng.int(14, 28);
+  a.think = f.kind === 'fiend' ? w.rng.int(7, 16) : w.rng.int(14, 28);
   const dist = Math.abs(h.x - f.x);
   const side = f.x < h.x ? -1 : 1;
   const left = crowd.filter((o) => o.x < h.x).length;
@@ -105,14 +111,15 @@ function think(w: World, f: Fighter, d: FoeDef, crowd: Fighter[]): void {
   const mine = side === -1 ? left : right;
   const other = crowd.length - mine;
   const hurt = 1 - f.hp / f.max;
-  const noise = (): number => w.rng.next() * 0.18;
+  const wild = f.kind === 'fiend';
+  const noise = (): number => w.rng.next() * (wild ? 0.5 : 0.18);
   const gun = f.kind === 'gunman';
   const score: Record<typeof a.goal, number> = {
     approach: (a.token && !gun ? 0.95 : 0.12) + (dist > 200 ? 0.35 : 0) + noise(),
     // close the ring when one side is crowded
     flank: (mine - other >= 2 ? 0.62 : 0.05) + (gun ? -0.2 : 0) + noise(),
     circle: (a.token ? 0.1 : 0.42) + noise(),
-    hold: (a.token ? 0.05 : 0.38) + noise(),
+    hold: (a.token ? 0.05 : wild ? 0 : 0.38) + noise(),
     retreat: (dist < 62 && !a.token ? 0.5 : 0) + hurt * 0.2 + (gun && dist < 120 ? 0.7 : 0) + noise(),
   };
   if (!targetable(h)) score.retreat += 0.4;
@@ -157,8 +164,16 @@ function steer(w: World, f: Fighter, d: FoeDef, crowd: Fighter[]): void {
     tx = f.x;
     ty = f.y;
   }
+  const wild = f.kind === 'fiend';
+  if (wild) {
+    // never walks in a straight line
+    tx += Math.sin(w.tick * 0.13 + f.id * 1.7) * 44;
+    ty += Math.sin(w.tick * 0.19 + f.id * 2.9) * 30;
+  }
   tx = Math.max(w.cam + EDGE.foe, Math.min(w.cam + VIEW_W - EDGE.foe, tx));
   ty = Math.max(FLOOR0 + 4, Math.min(FLOOR1 - 2, ty));
+  // anyone with any sense gets off the rails when the bell goes
+  if (!wild && tramDue(w)) ty = Math.max(TRAM.front + 6, ty);
   // to change sides, go round the hero and not through him
   const crossing = Math.sign(f.x - h.x) !== Math.sign(tx - h.x);
   if (crossing && Math.abs(f.x - h.x) < 60 && Math.abs(f.y - h.y) < 26) {
@@ -190,7 +205,7 @@ function steer(w: World, f: Fighter, d: FoeDef, crowd: Fighter[]): void {
     w.play(f, 'idle');
   } else {
     if (f.state !== 'walk') w.set(f, 'walk');
-    const quick = f.kind === 'striker' && Math.abs(sx) > 1.7 && Math.sign(sx) === f.face;
+    const quick = (f.kind === 'striker' || wild) && Math.abs(sx) > (wild ? 1.1 : 1.7) && Math.sign(sx) === f.face;
     w.play(f, quick ? 'run' : 'walk', quick ? 0.8 : Math.max(0.55, sp / 1.2) * (Math.sign(sx) === -f.face ? 0.9 : 1));
   }
 }
@@ -206,6 +221,13 @@ function tryAttack(w: World, f: Fighter, d: FoeDef): boolean {
     f.ai.aimY = h.y;
     f.vx = f.vy = 0;
     w.events.push({ e: 'tell', id: f.id, x: f.x, y: f.y, z: f.h - 8, heavy: false }, { e: 'aim', id: f.id, x: f.x, y: f.y, z: 60, ticks: AIM_TRACK + AIM_LOCK });
+    return true;
+  }
+  // now and then one of them forgets what he was doing and howls at the sky, which is the time to hit him
+  if (f.kind === 'fiend' && dist > 50 && dist < 210 && w.rng.chance(0.012)) {
+    f.vx = f.vy = 0;
+    w.begin(f, 'fiend.scream', w.foeMove('fiend.scream'));
+    w.events.push({ e: 'scream', id: f.id, x: f.x, y: f.y });
     return true;
   }
   let best = '';

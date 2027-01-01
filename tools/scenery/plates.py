@@ -102,23 +102,31 @@ def sky(level, src, w, y0, h, colors=36, **g):
     return save(level, "sky", np.dstack([crop, np.full(crop.shape[:2], 255, np.uint8)]))
 
 
-def split(level, src, names, sizes, colors=22, **g):
+def split(level, src, names, sizes, colors=22, tall=None, apart=False, **g):
     """One source holding several separate objects, left to right."""
     a = load(src)
     a[..., :3] = grade(a[..., :3], **g)
-    cols = (a[..., 3] > 140).any(0)
-    lab, n = ndimage.label(cols)
-    runs = [np.where(lab == i)[0] for i in range(1, n + 1)]
-    runs = [r for r in runs if len(r) > 60]
-    assert len(runs) >= len(names), f"{src}: found {len(runs)} objects"
-    for nm, r in zip(names, runs):
-        p = a[:, r[0]:r[-1] + 1]
+    solid = a[..., 3] > 140
+    lab, n = ndimage.label(solid.any(0))
+    parts = [a[:, lab == i] for i in range(1, n + 1) if (lab == i).sum() > 60]
+    if apart:  # branches overhang a neighbour: cut round each shape instead of between columns
+        lab, n = ndimage.label(ndimage.binary_dilation(solid, iterations=3))
+        big = [i for i in range(1, n + 1) if (lab == i).sum() > 4000]
+        big.sort(key=lambda i: np.where(lab == i)[1].mean())
+        parts = []
+        for i in big:
+            q = a.copy()
+            q[lab != i, 3] = 0
+            xs = np.where((q[..., 3] > 140).any(0))[0]
+            parts.append(q[:, xs[0]:xs[-1] + 1])
+    assert len(parts) >= len(names), f"{src}: found {len(parts)} objects"
+    for nm, p in zip(names, parts):
         ys = np.where((p[..., 3] > 140).any(1))[0]
         p = p[ys[0]:ys[-1] + 1]
         for suffix, h, extra in sizes:
             q = p.copy()
             q[..., :3] = grade(q[..., :3], **extra)
-            save(level, nm + suffix, pixelise(q, h, colors))
+            save(level, nm + suffix, pixelise(q, (tall or {}).get(nm, h), colors))
 
 
 def park():
@@ -154,6 +162,47 @@ def digbeth():
     obj(L, "l3_custard", "custard", 236, 36, sat=0.94, gain=0.92)
 
 
+def erdington():
+    """Freezing fog: everything fades towards one pale grey-green, and only the sodium light stays warm."""
+    L = "erdington"
+    sky(L, "l4_far", 900, 196, 236, sat=0.92, gain=0.94)
+    obj(L, "l4_junction", "junction", 196, 26, sat=0.80, gain=1.0, fog="#8ba4a2", amount=0.34)
+    obj(L, "l4_corner", "corner", 236, 32, sat=0.80, gain=0.92, fog="#7c9492", amount=0.10)
+    obj(L, "l4_terrace", "terrace", 178, 34, sat=0.84, gain=0.92, fog="#7c9492", amount=0.10)
+    obj(L, "l4_bridge", "bridge", 196, 30, sat=0.88, gain=0.94, fog="#7c9492", amount=0.06)
+    obj(L, "l4_library", "library", 192, 34, sat=0.82, gain=0.92, fog="#7c9492", amount=0.12)
+    obj(L, "l4_church", "church", 232, 34, sat=0.78, gain=0.94, fog="#86a09e", amount=0.24)
+    split(L, "l4_yard", ["oak", "ash", "angel", "stones", "yew"], [("", 120, dict(sat=0.78, gain=0.86))], tall=dict(oak=212, ash=150, angel=150, stones=48, yew=76), apart=True)
+    split(L, "l4_yard", ["oak", "ash"], [("_far", 96, dict(sat=0.3, fog="#90a8a6", amount=0.58))], tall=dict(oak=104, ash=74), apart=True)
+
+
+def ladypool():
+    """Just after rain: plum shadows, and every shopfront throwing a different colour on the road."""
+    L = "ladypool"
+    sky(L, "l5_far", 900, 210, 236, sat=1.04)
+    obj(L, "l5_gables", "gables", 206, 40, sat=0.94, gain=0.93)
+    obj(L, "l5_cinema", "cinema", 216, 40, sat=0.92, gain=0.90)
+    obj(L, "l5_sweets", "sweets", 204, 38, sat=0.94, gain=0.91)
+    obj(L, "l5_jewel", "jewel", 208, 36, sat=0.94, gain=0.93)
+    obj(L, "l5_balti", "balti", 222, 38, sat=0.94, gain=0.94)
+    obj(L, "l5_school", "school", 236, 34, sat=0.86, gain=0.88, fog="#3a1c4c", amount=0.10)
+
+
+def broad():
+    """The storm: black and violet, lit from below by the clubs and from above by lightning."""
+    L = "broad"
+    sky(L, "l6_far", 900, 194, 236, sat=1.06)
+    obj(L, "l6_tower", "tower", 246, 30, sat=0.90, gain=0.86, fog="#1c1838", amount=0.20)
+    obj(L, "l6_clubs", "clubs", 196, 40, sat=0.98, gain=0.94)
+    obj(L, "l6_pub", "pub", 212, 36, sat=0.92, gain=0.88)
+    obj(L, "l6_church", "chapel", 238, 34, sat=0.98, gain=0.96)
+    obj(L, "l6_canal", "canal", 178, 36, sat=0.92, gain=0.88)
+    obj(L, "l6_hall", "hall", 232, 36, sat=0.92, gain=0.90)
+    obj(L, "l6_library", "library", 226, 36, sat=0.94, gain=0.95, fog="#1c1838", amount=0.06)
+    obj(L, "l6_statue", "statue", 150, 26, sat=0.96)
+    obj(L, "l6_tram", "tram", 206, 40, sat=0.96, gain=0.98)
+
+
 if __name__ == "__main__":
-    for n in sys.argv[1:] or ["park", "bullring", "digbeth"]:
+    for n in sys.argv[1:] or ["park", "bullring", "digbeth", "erdington", "ladypool", "broad"]:
         globals()[n]()

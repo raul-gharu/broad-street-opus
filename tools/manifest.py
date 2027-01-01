@@ -30,12 +30,18 @@ OWN = "Made for this project. No third-party licence applies."
 GENERATED = "Generated for this project. No third-party licence applies; the image services' own terms do."
 OFL = "SIL Open Font Licence 1.1 (public/licences.txt)"
 NAMES = {
-    "hero": "Ellis, the hero", "brawler": "Brawler", "striker": "Striker", "thug": "Enforcer", "gunman": "Gunman",
+    "hero": "Ellis, the hero", "brawler": "Brawler", "striker": "Striker", "thug": "Enforcer", "gunman": "Gunman", "fiend": "the erratic one",
     "anvil": "Anvil, boss of stage 1", "magpie": "Magpie, boss of stage 2", "sable": "Sable, boss of stage 3",
+    "gauntlet": "Gauntlet, boss of stage 4", "tempest": "Tempest, boss of stage 5", "alderman": "The Alderman, boss of stage 6",
+    "grace": "Grace, his sister", "noor": "Auntie Noor", "haris": "Haris, the groom", "unknown": "whoever keeps texting him",
 }
+BOSSES = ("anvil", "magpie", "sable", "gauntlet", "tempest", "alderman")
 SUIT = ["pristine", "marked", "bloodied", "ruined"]
-PLACE = {"1": "Handsworth Park", "2": "the Bullring", "3": "Digbeth", "park": "Handsworth Park", "bullring": "the Bullring", "digbeth": "Digbeth", "title": "the title screen"}
-SOLID = ("floor", "wall", "plinth", "hoarding", "lawn", "water")  # tiles that fill their whole box
+PLACE = {"park": "Handsworth Park", "bullring": "the Bullring", "digbeth": "Digbeth", "erdington": "Erdington", "ladypool": "Ladypool Road", "broad": "Broad Street"}
+PLACE |= {str(i + 1): v for i, v in enumerate(PLACE.values())} | {"title": "the title screen"}
+# tiles that fill their whole box
+SOLID = {("park", "floor"), ("park", "lawn"), ("park", "water"), ("bullring", "floor"), ("bullring", "plinth"), ("digbeth", "floor"), ("digbeth", "wall"), ("digbeth", "hoarding"),
+         ("erdington", "floor"), ("erdington", "yard"), ("erdington", "green"), ("ladypool", "floor"), ("ladypool", "alley"), ("ladypool", "shut"), ("broad", "floor"), ("broad", "granite")}
 LOCKS = ["palette", "silhouette", "proportions", "facing", "light-direction"]
 
 
@@ -49,7 +55,7 @@ def plate_sources() -> dict[tuple[str, str], str]:
             found[level, "sky"] = m[1]
         elif m := re.match(r'\s+obj\(L, "(\w+)", "(\w+)"', line):
             found[level, m[2]] = m[1]
-        elif m := re.match(r'\s+split\(L, "(\w+)", \[([^\]]+)\], \[(.+)\]\)', line):
+        elif m := re.match(r'\s+split\(L, "(\w+)", \[([^\]]+)\], \[(.+)\]', line):
             for name in re.findall(r'"(\w+)"', m[2]):
                 for suffix in re.findall(r'\("(\w*)", \d+', m[3]):
                     found[level, name + suffix] = m[1]
@@ -74,23 +80,27 @@ def describe(p: pathlib.Path) -> dict:
     kind, stem = p.relative_to(SHIP).parts[0], p.stem
     if kind == "sprites":
         if stem in ("fx", "props"):
-            role = "impacts, dust, blood and markers" if stem == "fx" else "eleven breakable props in three states, and six pickups"
+            role = "impacts, dust, blood and markers" if stem == "fx" else "nineteen breakable props in three states, and six pickups"
             script = "tools/ui/fx.py" if stem == "fx" else "tools/sprites/props.py"
             return dict(role=role, alpha=True, colours=400, anchor="per frame, at the feet or centre", source=drawn(script))
         who, variant = stem.rsplit("-", 1)
-        look = f"suit {SUIT[int(variant)]}" if who == "hero" else f"colours for {PLACE[variant]}" if who in ("brawler", "striker", "thug", "gunman") else "single look"
+        look = f"suit {SUIT[int(variant)]}" if who == "hero" else f"colours for {PLACE[variant]}" if who in ("brawler", "striker", "thug", "gunman", "fiend") else "single look"
         return dict(role=f"{NAMES[who]}: every animation, {look}", alpha=True, colours=130, anchor="per frame, between the feet", source=drawn("tools/sprites/bake.py"))
     if kind == "scenery":
         level = p.parent.name
         if (level, stem) in FROM:
             return dict(role=f"{stem.replace('_', ' ')} in {PLACE[level]}", alpha=stem != "sky", colours=80, anchor="bottom edge on the pavement line", source=painted(FROM[level, stem], "tools/scenery/plates.py"))
-        return dict(role=f"{stem} in {PLACE[level]}", alpha=stem not in SOLID, colours=80, anchor="bottom edge on the pavement line", source=drawn("tools/scenery/street.py"))
+        late = level in ("erdington", "ladypool", "broad")
+        words = stem.replace("sign_", "sign: ")
+        return dict(role=f"{words} in {PLACE[level]}", alpha=(level, stem) not in SOLID, colours=80, anchor="bottom edge on the pavement line", source=drawn("tools/scenery/night.py" if late else "tools/scenery/street.py"))
     if kind == "ui":
-        if m := re.fullmatch(r"(p|big)_(hero(\d)|anvil|magpie|sable)", stem):
+        if m := re.fullmatch(r"(p|big|talk)_(hero(\d)|[a-z]+)", stem):
             who = f"Ellis, suit {SUIT[int(m[3])]}" if m[3] else NAMES[m[2]]
-            return dict(role=f"portrait of {who} ({'on screen all the time' if m[1] == 'p' else 'for cards and menus'})", alpha=False, colours=48, anchor="top left", source=painted(f"p_{m[2]}", "tools/ui/portraits.py"))
-        if stem == "title":
-            return dict(role="title picture", alpha=False, colours=80, anchor="top left", source=painted("title_art", "tools/ui/title.py"))
+            use = {"p": "in the corner and on messages", "big": "on his name card", "talk": "cut out, for talking face to face"}[m[1]]
+            src = "p_alderman" if m[2] == "unknown" else f"p_{m[2]}"
+            return dict(role=f"portrait of {who} ({use})", alpha=m[1] == "talk", colours=64, anchor="bottom centre" if m[1] == "talk" else "top left", source=painted(src, "tools/ui/portraits.py"))
+        if stem in ("title", "end"):
+            return dict(role="title picture" if stem == "title" else "last picture", alpha=False, colours=80, anchor="top left", source=painted(f"{stem}_art", "tools/ui/title.py"))
         if stem == "logo":
             return dict(role="title lettering", alpha=True, colours=24, anchor="top left", source=dict(drawn("tools/ui/title.py", "Built on Jersey 25"), license=OFL))
         if m := re.fullmatch(r"thumb_(\w+)", stem):

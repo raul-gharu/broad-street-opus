@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import './ui/style.css';
 import { audio } from './audio/engine';
 import { STAGES } from './data/stages';
+import { EPILOGUE, PROLOGUE, STORY, type Line } from './data/story';
 import { grade } from './sim/rules';
 import type { World } from './sim/world';
 import { canFull, installed, isFull, onFull, toggleFull } from './ui/full';
@@ -12,7 +13,10 @@ import { setDevice } from './ui/labels';
 import { onLayout, relayout, setPlaying, touchOn } from './ui/layout';
 import { Menus } from './ui/menus';
 import { save } from './ui/save';
+import { Tale } from './ui/tale';
+import { Talk } from './ui/talk';
 import { Touch } from './ui/touch';
+import type { BossKind } from './sim/types';
 import { Boot } from './view/boot';
 import { Governor, stepDown } from './view/governor';
 import { Hud } from './view/hud';
@@ -20,7 +24,7 @@ import { DETAIL, FIXED, H, PX, W, setDetail } from './view/screen';
 import { Stage, type StageArgs } from './view/stage';
 import { Title } from './view/title';
 
-type Mode = 'boot' | 'title' | 'playing' | 'paused' | 'down' | 'results' | 'ending';
+type Mode = 'boot' | 'title' | 'tale' | 'playing' | 'paused' | 'down' | 'after' | 'results' | 'ending';
 
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
 const pix = (d: string): string => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -60,6 +64,8 @@ class Game {
   readonly governor = new Governor();
   private touch = new Touch($('ui'), () => this.pause());
   private menus = new Menus($('ui'), (k) => this.setting(k));
+  private talk = new Talk($('ui'));
+  private tale = new Tale($('ui'));
 
   constructor() {
     input.onPause = () => this.pause();
@@ -90,8 +96,14 @@ class Game {
     this.hudbar();
     this.setting('music');
     if (touchOn()) setDevice('touch');
+    let last = performance.now();
     const poll = (): void => {
+      const now = performance.now();
+      const ms = Math.min(100, now - last);
+      last = now;
       this.menus.poll();
+      if (this.mode === 'after') this.talk.pad(input.read());
+      if (this.mode === 'playing' || this.mode === 'after') this.talk.update(ms);
       requestAnimationFrame(poll);
     };
     requestAnimationFrame(poll);
@@ -170,7 +182,18 @@ class Game {
     audio.muffle(false);
     audio.music('title');
     audio.warm('park');
-    this.menus.title({ start: () => this.begin(0, true), stage: (i) => this.begin(i, true) });
+    this.menus.title({ start: () => this.open(), stage: (i) => this.begin(i, true) });
+  }
+
+  /** From the title: three lines on a dark screen, then the first stage. */
+  private open(): void {
+    if (!save.settings.talk) {
+      this.begin(0, true);
+      return;
+    }
+    this.mode = 'tale';
+    this.menus.close();
+    this.tale.play(PROLOGUE, null, () => this.begin(0, true));
   }
 
   begin(i: number, fresh = false, zone = 0): void {
@@ -194,6 +217,7 @@ class Game {
       onClear: (w) => this.clear(w),
       onMeters: (w) => this.touch.state({ armed: w.armed, ammo: w.ammo, focus: w.focus >= 100 && !w.focusOn }),
       onCine: (on) => this.cine(on),
+      talk: this.talk,
     };
     this.cine(false);
     setPlaying(true);
@@ -219,7 +243,7 @@ class Game {
     input.active = true;
     this.mode = 'playing';
     this.stage.frozen = false;
-    audio.muffle(false);
+    audio.muffle(this.stage.world.phase === 'bossintro');
   }
   pause(): void {
     if (this.mode !== 'playing') return;
@@ -241,6 +265,23 @@ class Game {
     });
   }
   private clear(w: World): void {
+    const s = STAGES[this.index]!;
+    const { after } = STORY[s.id];
+    if (!after || !save.settings.talk) {
+      this.tally(w);
+      return;
+    }
+    // one more thing to say before anybody counts the score
+    this.halt('after');
+    input.active = true;
+    this.cine(true);
+    this.talk.tier = w.tier;
+    this.talk.meet(after, () => {
+      this.cine(false);
+      this.tally(w);
+    });
+  }
+  private tally(w: World): void {
     this.halt('results');
     const s = STAGES[this.index]!;
     const seconds = w.tick / 60;
@@ -256,12 +297,35 @@ class Game {
   }
   private ending(): void {
     this.mode = 'ending';
+    audio.muffle(false);
     audio.music('title');
-    this.menus.ending(this.total, () => this.title());
+    const close = (): void => this.menus.ending(this.total, () => this.title());
+    if (!save.settings.talk) {
+      close();
+      return;
+    }
+    this.menus.close();
+    this.tale.play(EPILOGUE, 'assets/ui/end.png', close);
+  }
+  /** For tools/qa/menus.mjs: the panels that take a whole fight to reach. */
+  show(name: 'results' | 'ending' | 'down', stage = 0): void {
+    const go = (): void => this.title();
+    this.halt('results');
+    if (name === 'down') this.menus.down({ again: go, restart: go, quit: go });
+    else if (name === 'ending') this.menus.ending(612480, go);
+    else this.menus.results({ stage, grade: 'S', score: 163758, seconds: 263, combo: 126, damage: 255, continues: 2, best: true }, { next: go, replay: go, quit: go });
+  }
+  /** For tools/qa/lines.mjs: put words on the screen without playing up to them. */
+  read(lines: Line[], how: 'meet' | 'note' | 'bark'): void {
+    this.talk.clear();
+    this.talk.calm = true;
+    if (how === 'meet') this.talk.meet(lines, () => {});
+    else if (how === 'bark') for (const l of lines) this.talk.bark(l.who as BossKind, l.say);
+    else for (const l of lines) this.talk.note(l);
   }
   probe(): Record<string, unknown> {
     const on = this.mode !== 'boot' && this.mode !== 'title';
-    return { mode: this.mode, failed, px: PX, detail: DETAIL, audio: audio.state, fps: Math.round(this.governor.fps), ...(on && this.stage.world ? this.stage.probe() : {}) };
+    return { mode: this.mode, failed, px: PX, detail: DETAIL, audio: audio.state, fps: Math.round(this.governor.fps), talk: this.talk.state(), tale: this.tale.open, ...(on && this.stage.world ? this.stage.probe() : {}) };
   }
 }
 
@@ -309,11 +373,13 @@ game.events.once(Phaser.Core.Events.READY, () => {
 
 // read-only window for the playtest scripts
 declare global {
-  interface Window { __broad?: { probe: () => Record<string, unknown>; begin?: (i: number, zone?: number) => void; bare?: (on: boolean) => void; game?: Phaser.Game } }
+  interface Window { __broad?: { probe: () => Record<string, unknown>; begin?: (i: number, zone?: number) => void; bare?: (on: boolean) => void; read?: (lines: Line[], how: 'meet' | 'note' | 'bark') => void; show?: (name: 'results' | 'ending' | 'down', stage?: number) => void; game?: Phaser.Game } }
 }
 window.__broad = { probe: () => app.probe() };
 if (new URLSearchParams(location.search).has('qa')) {
   window.__broad.game = game;
   window.__broad.begin = (i, zone = 0) => app.begin(i, true, zone);
+  window.__broad.read = (lines, how) => app.read(lines, how);
+  window.__broad.show = (name, stage) => app.show(name, stage);
   window.__broad.bare = (on) => void game.scene.getScene('Hud').scene.setVisible(!on);
 }

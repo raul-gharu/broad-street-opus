@@ -216,6 +216,120 @@ horn = sum(osc("saw", hz(m(k)) * dop, n, 0.2) for k in ("D4", "F#4")) * np.where
 horn = ladder(np.convolve(horn, np.ones(300) / 300, "same") * 0.35, 1100, 0.1)
 put("train", (clack * 1.0 + ladder(eng, 420, 0.2) * 0.7 + bw(noise(n), (90, 500), "band") * 0.35 + horn * 0.55) * by, 0.7)
 
+# ------------------------------------------------------------------ the second half of the night
+def formant(x, peaks):
+    return sum(bw(x, (f / 1.13, f * 1.13), "band") * g for f, g in peaks)
+
+
+# a phone in a jacket pocket: the motor through cloth, twice, and a small tone after it
+motor = lambda secs: np.tanh(osc("pulse", 172, int(secs * SR), 0, 0.32) * 1.2) * (0.72 + 0.28 * np.sign(np.sin(2 * np.pi * 27 * t_(secs)))) * np.clip(t_(secs) / 0.008, 0, 1) * np.clip((secs - t_(secs)) / 0.02, 0, 1)
+put("buzz", add(bw(add(motor(0.15), late(motor(0.17), 0.23)), (120, 1500), "band"), late(add(np.sin(2 * np.pi * 988 * t_(0.3)) * env(0.3, 0.07, 0.004), late(np.sin(2 * np.pi * 740 * t_(0.34)) * env(0.34, 0.10, 0.004), 0.09)) * 0.16, 0.40)), 0.6)
+# one typed letter: short enough to run together, low enough not to peck
+put("blip", ladder(osc("pulse", 392, int(0.035 * SR), 0, 0.3), 2400, 0.1) * env(0.035, 0.012, 0.002), 0.5)
+# a panel cutting across the screen: air, then the edge of it
+put("swipe", add(whoosh(0.22, 1200, 6200, 1.0), late(nz(0.05, 2600, 11000) * env(0.05, 0.007) * 0.5, 0.10)), 0.6)
+# the gong under the tram driver's foot, twice
+gong = lambda: sum(np.sin(2 * np.pi * 622 * r * t_(0.9) + r) * env(0.9, d) * g for r, d, g in ((1, 0.26, 0.8), (2.01, 0.20, 0.55), (2.74, 0.15, 0.5), (4.10, 0.09, 0.35), (5.43, 0.06, 0.28), (7.2, 0.03, 0.2)))
+put("trambell", add(gong() + nz(0.9, 2500, 9000) * env(0.9, 0.004) * 0.5, late(gong() * 0.9, 0.24)), 0.8)
+# forty tonnes going by: two bogies to a carriage over a rail joint, a motor winding down, and only a little air
+n = int(2.3 * SR)
+i = np.arange(n) / SR
+near = np.exp(-((i - 0.95) / 0.5) ** 2)
+fall = 1.09 - 0.20 / (1 + np.exp(-(i - 0.95) * 6))
+motor_ = sum(osc("saw", 98 * k * fall, n, k * 0.2) * g for k, g in ((1, 0.55), (2, 0.5), (3, 0.34), (5, 0.24))) + np.sin(2 * np.pi * np.cumsum(1245 * fall) / SR) * 0.13 + np.sin(2 * np.pi * np.cumsum(1870 * fall) / SR) * 0.07
+flange = np.sin(2 * np.pi * np.cumsum(2350 * fall + 90 * np.sin(2 * np.pi * 19 * i)) / SR) * np.exp(-((i - 1.3) / 0.22) ** 2) * 0.10
+
+
+def joint(v):
+    x = sweep(190, 58, 0.2, 3) * env(0.2, 0.04) * 1.5 + nz(0.2, 300, 1800) * env(0.2, 0.016) * 0.8
+    return drive(add(x, metal((386, 733, 1180, 1710), 0.055, 0.2) * 0.55), 2.2) * v
+
+
+clatter = add(*[late(joint(v * np.exp(-((t0 - 0.95) / 0.62) ** 2)), t0) for t0, v in ((0.20, 0.8), (0.31, 0.7), (0.56, 1.0), (0.67, 0.9), (0.86, 1.0), (0.97, 0.9), (1.22, 1.0), (1.33, 0.85), (1.52, 0.9), (1.63, 0.8), (1.88, 0.8), (1.99, 0.7))])
+put("trampass", add((ladder(motor_, 1500, 0.15) * 1.15 + bw(noise(n), (50, 240), "band") * 1.1 + bw(noise(n), (900, 3200), "band") * 0.10 + flange) * near, clatter * 1.15), 0.9)
+# thunder a few streets off: the tear first, then the roll coming back off the tower blocks
+n = int(3.4 * SR)
+i = np.arange(n) / SR
+roll = np.zeros(n)
+for d, v, w_ in ((0.0, 1.0, 0.16), (0.22, 0.6, 0.25), (0.55, 0.85, 0.32), (1.0, 0.55, 0.45), (1.6, 0.42, 0.6)):
+    roll += v * np.where(i > d, np.clip((i - d) / 0.03, 0, 1) * np.exp(-(i - d) / w_), 0)
+rumble = bw(noise(n), (26, 150), "band", 2) * 2.6 + bw(noise(n), (90, 620), "band") * 0.7
+tear = nz(0.5, 500, 7000) * env(0.5, 0.05, 0.004) * (0.5 + 0.5 * np.abs(bw(noise(int(0.5 * SR)), 90)) * 12).clip(0, 1.4)
+put("thunder", add(drive(rumble * roll * (0.75 + 0.5 * np.abs(bw(noise(n), 7)) * 30).clip(0.5, 1.5), 1.5), tear * 0.5), 0.9)
+# and right on top of you: a tear, then the whole sky falling in behind it
+n = int(1.5 * SR)
+i = np.arange(n) / SR
+rip = nz(1.5, 900, 7500) * np.clip(i / 0.003, 0, 1) * (np.exp(-i / 0.030) + 0.35 * np.exp(-((i - 0.075) / 0.02) ** 2) + 0.22 * np.exp(-((i - 0.15) / 0.025) ** 2))
+boom = sweep(300, 34, 1.5, 7) * env(1.5, 0.30, 0.004) * 1.5 + bw(noise(n), (40, 420), "band") * np.exp(-i / 0.34) * np.clip(i / 0.01, 0, 1) * 1.7
+put("bolt", np.tanh(add(rip * 2.6, boom * 0.72) * 1.05), 0.9)
+# a roof slate on the tarmac: fired clay, which clacks and does not ring
+clay = lambda f: drive(sum(np.sin(2 * np.pi * f * r * t_(0.14)) * env(0.14, d) * g for r, d, g in ((1, 0.014, 1.0), (1.62, 0.010, 0.7), (2.35, 0.007, 0.45))) + nz(0.14, 350, 2600) * env(0.14, 0.009) * 0.9, 1.9)
+put("tile", add(clay(430) + pad_to(sweep(200, 66, 0.14, 4) * env(0.14, 0.03) * 1.1, 0.14), nz(0.12, 1200, 5200) * env(0.12, 0.007) * 0.5, *[late(clay(rng.uniform(520, 1150)) * rng.uniform(0.22, 0.6), rng.uniform(0.03, 0.26)) for _ in range(9)], late(nz(0.2, 400, 2400) * env(0.2, 0.05, 0.02) * 0.12, 0.05)), 0.85)
+# the road opening, a yard at a time: most of it is felt, and the rest is gravel
+put("crack", drive(add(sweep(120, 44, 0.3, 2.4) * env(0.3, 0.07) * 0.9, bw(noise(int(0.3 * SR)), (70, 320), "band") * env(0.3, 0.07) * 1.2, *[late(nz(0.07, 220, 2400) * env(0.07, 0.013) * rng.uniform(1.0, 2.2), rng.uniform(0, 0.16)) for _ in range(12)]), 1.7), 0.9)
+# a gust with a whistle in it
+n = int(0.95 * SR)
+i = np.arange(n) / SR
+g_ = np.sin(np.pi * np.clip(i / 0.95, 0, 1)) ** 1.3
+put("wind", svf(noise(n), 380 + 900 * g_, 2.2, "band") * g_ + bw(noise(n), (1700, 2300), "band") * np.clip(g_ - 0.35, 0, 1) * 0.5 + np.sin(2 * np.pi * np.cumsum(880 + 340 * g_) / SR) * np.clip(g_ - 0.5, 0, 1) * 0.10, 0.7)
+
+
+# somebody who has been shouting all night and has nothing left but the breath: a gasp in, and a rasp out. There is no
+# note in it on purpose. A made-up voice with a pitch sounds like a toy; breath is only noise and a throat.
+def rasp(inn, out, tight, seed):
+    r = np.random.default_rng(seed)
+    n = int((inn + out) * SR)
+    i = np.arange(n) / SR
+    air = r.uniform(-1, 1, n)
+    grit = 0.6 + 0.4 * np.clip(bw(r.uniform(-1, 1, n), (18, 70), "band") * 9, -1, 1)
+    up = np.sin(np.pi * np.clip(i / inn, 0, 1)) ** 1.5 * (i < inn)
+    k = np.clip(i - inn, 0, None)
+    down = np.clip(k / 0.025, 0, 1) * np.exp(-k / (out * 0.36)) * (i >= inn)
+    a_ = bw(air, (900, 1700), "band") * 0.5 + bw(air, (2600, 4200), "band") * 0.6
+    b_ = bw(air, (480 * tight, 800 * tight), "band") * 1.5 + bw(air, (1050 * tight, 1450 * tight), "band") * 1.2 + bw(air, (2300, 3300), "band") * 0.7 + bw(air, (4200, 7000), "band") * 0.25
+    v = a_ * up * 0.35 + b_ * down * grit
+    wall = np.zeros(n + int(0.45 * SR))
+    for d, g in ((0.0, 1.0), (0.071, 0.26), (0.118, 0.20), (0.187, 0.13), (0.263, 0.08), (0.371, 0.05)):  # the shopfronts opposite
+        k = int(d * SR)
+        wall[k: k + n] += (v if d == 0 else bw(v, 2100)) * g
+    return wall
+
+
+put("rasp1", rasp(0.16, 0.44, 1.0, 21), 0.7)
+put("rasp2", rasp(0.10, 0.34, 1.16, 22), 0.66)
+# a fist on plate steel, and the plate giving way
+plate = lambda d: metal((311, 517, 863, 1290, 2070, 3310), d, 0.6)
+put("clank", add(drive(plate(0.13) * 0.9 + sweep(220, 74, 0.6, 5) * env(0.6, 0.05), 1.8), nz(0.1, 2200, 13000) * env(0.1, 0.008) * 0.8), 0.85)
+put("guardbreak", add(drive(plate(0.30) + sweep(260, 46, 0.6, 3) * env(0.6, 0.14) * 1.4 + nz(0.6, 500, 9000) * env(0.6, 0.05), 2.4), late(plate(0.10) * 0.4, 0.13), late(plate(0.07) * 0.25, 0.24)), 0.95)
+# somebody throws the switch: the contactor, then the whole street winding down
+n = int(1.3 * SR)
+i = np.arange(n) / SR
+f = 100 * np.exp(-i * 1.5)
+hum = sum(np.sin(2 * np.pi * np.cumsum(f * k) / SR) * g for k, g in ((1, 0.8), (2, 0.9), (3, 0.5), (4, 0.5), (6, 0.35), (8, 0.22))) * np.exp(-i * 2.6)
+clunk = drive(sweep(190, 48, 0.3, 4) * env(0.3, 0.06) * 1.4 + nz(0.3, 500, 6000) * env(0.3, 0.012) + metal((540, 910, 1480), 0.05, 0.3) * 0.5, 2.2)
+put("powerdown", add(clunk, late(hum * 0.8, 0.02), late(nz(0.3, 1500, 9000) * env(0.3, 0.03) * (np.sin(2 * np.pi * 50 * t_(0.3)) > 0.3) * 0.4, 0.05)), 0.9)
+n = int(1.5 * SR)
+i = np.arange(n) / SR
+f = 100 * (1 - 0.65 * np.exp(-i * 5))
+hum = sum(np.sin(2 * np.pi * np.cumsum(f * k) / SR) * g for k, g in ((1, 0.7), (2, 0.9), (3, 0.5), (4, 0.6), (6, 0.45), (8, 0.3), (12, 0.2))) * np.clip(i / 0.3, 0, 1) * np.exp(-np.clip(i - 0.3, 0, None) * 2.6)
+put("powerup", add(clunk, late(clunk * 0.7, 0.12), late(clunk * 0.5, 0.21), hum * 0.7, *[late(nz(0.05, 3000, 12000) * env(0.05, 0.005) * rng.uniform(0.3, 0.7), rng.uniform(0.05, 0.6)) for _ in range(12)]), 0.92)
+
+
+# steel: the edge through the air, then what it meets
+def cut(f, d):
+    ring = sum(np.sin(2 * np.pi * f * r * t_(0.5)) * env(0.5, d / r ** 0.6) * g for r, g in ((1, 0.5), (1.34, 0.42), (2.21, 0.34), (3.05, 0.25)))
+    return add(whoosh(0.16, 2600, 9500, 1.2) * 0.9, late(nz(0.16, 1600, 14000) * env(0.16, 0.014) * 1.1 + sweep(240, 90, 0.16, 4) * env(0.16, 0.035) * 0.8, 0.012), ring * 0.45)
+
+
+put("blade1", drive(cut(2480, 0.09), 1.5), 0.85)
+put("blade2", drive(cut(2860, 0.08), 1.5), 0.85)
+n = int(1.25 * SR)
+i = np.arange(n) / SR
+up = np.clip(i / 0.34, 0, 1)
+scrape = svf(noise(n), 2200 + 5200 * up ** 1.6, 2.6, "band") * np.where(i < 0.36, up ** 0.7, np.exp(-(i - 0.36) * 26))
+sing = sum(np.sin(2 * np.pi * 2093 * r * i + r) * g * np.where(i > 0.33, np.exp(-(i - 0.33) / d), 0) for r, g, d in ((1, 0.5, 0.34), (1.5, 0.3, 0.26), (2.38, 0.3, 0.20), (3.42, 0.2, 0.13)))
+put("unsheathe", add(scrape * 1.1, sing * 0.9), 0.85)
+
 # ------------------------------------------------------------------ pack
 from scipy.signal import resample_poly  # noqa: E402
 

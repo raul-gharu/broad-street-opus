@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Broad Street: a three-stage Birmingham beat 'em up. Phaser 4, TypeScript, Vite.",
+  "description": "Broad Street: a six-stage Birmingham beat 'em up. Phaser 4, TypeScript, Vite.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

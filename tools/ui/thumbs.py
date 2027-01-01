@@ -1,13 +1,16 @@
 """Crops the stage-list pictures out of full in-game frames and halves them the way pixel art should be halved: the commonest colour wins."""
 import pathlib
+import sys
 
 import numpy as np
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-CROPS = {"park": (112, 62), "bullring": (104, 40), "digbeth": (136, 40)}
+CROPS = {"park": (112, 62), "bullring": (104, 40), "digbeth": (136, 40), "erdington": (150, 62), "ladypool": (150, 62), "broad": (200, 62)}
 
 for name, (x, y) in CROPS.items():
+    if sys.argv[1:] and name not in sys.argv[1:]:
+        continue
     im = Image.open(ROOT / f"forge-work/shots/thumb_{name}_full.png").convert("RGB")
     im = im.crop((x, y, x + 400, y + 224))
     q = im.quantize(64, Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)

@@ -2,6 +2,7 @@
 import { audio } from '../audio/engine';
 import { DIFFICULTY, type DifficultyId } from '../data/foes';
 import { STAGES } from '../data/stages';
+import { PEOPLE, STORY } from '../data/story';
 import { installed, isFull, isPhoneOfApples } from './full';
 import { save, type StageId } from './save';
 import { touchOn } from './layout';
@@ -192,7 +193,7 @@ export class Menus {
     const s = save.settings;
     if (k === 'difficulty') save.set('difficulty', v as DifficultyId);
     else if (k === 'touch') save.set('touch', v as 'auto' | 'on' | 'off');
-    else if (k === 'mute' || k === 'reduceShake' || k === 'reduceFlash') save.set(k, !s[k]);
+    else if (k === 'mute' || k === 'talk' || k === 'reduceShake' || k === 'reduceFlash') save.set(k, !s[k]);
     this.onSetting(k);
     if (k === 'full') return; // the browser decides, and sync() shows what it decided
     if (b.getAttribute('role') === 'switch') b.setAttribute('aria-checked', String(s[k as 'mute']));
@@ -234,12 +235,12 @@ export class Menus {
     const card = (i: number): string => {
       const s = STAGES[i]!;
       const b = save.data.best[s.id as StageId];
-      return `<button type="button" class="card" data-a="stage:${i}" ${i === 0 ? 'data-first' : ''} aria-label="Stage ${s.number}, ${s.name}, ${s.time}">
+      return `<button type="button" class="card" data-a="stage:${i}" ${i === 0 ? 'data-first' : ''} aria-label="Stage ${s.number}, ${s.name}, ${s.time}, ${b ? `best grade ${b.grade}, ${b.score} points` : 'not yet cleared'}">
         <img src="assets/ui/thumb_${s.id}.png" width="200" height="112" alt="">
-        <b>${s.name}</b><small>${s.time}</small><em>${b ? `Best ${b.grade} &middot; ${b.score.toLocaleString('en-GB')}` : 'Not yet cleared'}</em></button>`;
+        <b>${s.name}</b><em>${b?.grade ?? ''}</em><small>${s.time}</small></button>`;
     };
     this.push({
-      html: `<section class="panel wide" role="dialog" aria-label="Stages"><h2>Stages</h2><div class="cards">${[0, 1, 2].map(card).join('')}</div>
+      html: `<section class="panel wide" role="dialog" aria-label="Stages"><h2>Stages</h2><div class="cards">${STAGES.map((_, i) => card(i)).join('')}</div>
         <div class="row"><span>Difficulty</span>${segs('difficulty', save.settings.difficulty, (Object.keys(DIFFICULTY) as DifficultyId[]).map((d) => [d, DIFFICULTY[d].name]))}</div>
         <div class="foot">${btn('back', 'Back')}</div></section>`,
       act: (a) => a.startsWith('stage:') && pick(Number(a.slice(6))),
@@ -255,7 +256,7 @@ export class Menus {
       ['Mix it up', 'Follow any light attack with a heavy one. Variety raises your rank.'],
       ['Grab', 'Walk into someone to hold them. Light for knees, heavy and a direction to throw.'],
       ['Read the glint', 'A flash over the head means a big swing. Dash as it lands for a certain critical.'],
-      ['Leave the line', 'A red line on the ground is a gunman\u2019s aim. Step up or down the street.'],
+      ['Get off the red', 'Red on the ground is about to hurt: a bullet, a falling slate or a tram. Step out of it.'],
     ];
     this.push({
       html: `<section class="panel wide" role="dialog" aria-label="How to play"><h2>How to play</h2><div class="cols">
@@ -267,9 +268,9 @@ export class Menus {
   }
   private optionRows(): string {
     const s = save.settings;
-    const sw = (k: 'mute' | 'full' | 'reduceShake' | 'reduceFlash', label: string, on = k !== 'full' && s[k]): string => `<div class="row"><span id="l-${k}">${label}</span><button type="button" class="switch" role="switch" aria-labelledby="l-${k}" aria-checked="${on}" data-a="set:${k}:x"><i></i></button></div>`;
+    const sw = (k: 'mute' | 'full' | 'talk' | 'reduceShake' | 'reduceFlash', label: string, on = k !== 'full' && s[k]): string => `<div class="row"><span id="l-${k}">${label}</span><button type="button" class="switch" role="switch" aria-labelledby="l-${k}" aria-checked="${on}" data-a="set:${k}:x"><i></i></button></div>`;
     const vol = (k: 'music' | 'sfx', label: string): string => `<label class="row"><span>${label}</span><input type="range" min="0" max="100" step="5" value="${Math.round(s[k] * 100)}" data-vol="${k}"></label>`;
-    return `${installed() ? '' : sw('full', 'Full screen', isFull())}${sw('mute', 'Mute')}${vol('music', 'Music')}${vol('sfx', 'Effects')}${sw('reduceShake', 'Reduce shake')}${sw('reduceFlash', 'Reduce flashing')}
+    return `${installed() ? '' : sw('full', 'Full screen', isFull())}${sw('mute', 'Mute')}${vol('music', 'Music')}${vol('sfx', 'Effects')}${sw('talk', 'Dialogue')}${sw('reduceShake', 'Reduce shake')}${sw('reduceFlash', 'Reduce flashing')}
       <div class="row"><span>Touch controls</span>${segs('touch', s.touch, [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']])}</div>`;
   }
   options(): void {
@@ -282,7 +283,7 @@ export class Menus {
   }
   pause(go: { resume: () => void; restart: () => void; quit: () => void }): void {
     this.only({
-      html: `<section class="panel" role="dialog" aria-label="Paused"><h2>Paused</h2><div class="stackb">${btn('resume', 'Resume', 'data-first')}${btn('restart', 'Restart stage')}${btn('how', 'How to play')}${btn('quit', 'Quit to title')}</div>${this.optionRows()}</section>`,
+      html: `<section class="panel duo" role="dialog" aria-label="Paused"><h2>Paused</h2><div class="stackb">${btn('resume', 'Resume', 'data-first')}${btn('restart', 'Restart stage')}${btn('how', 'How to play')}${btn('quit', 'Quit to title')}</div>${this.optionRows()}</section>`,
       act: (a) => {
         if (a === 'resume') go.resume();
         if (a === 'restart') go.restart();
@@ -306,13 +307,14 @@ export class Menus {
   results(r: ResultData, go: { next: () => void; replay: () => void; quit: () => void }): void {
     const s = STAGES[r.stage]!;
     const last = r.stage === STAGES.length - 1;
+    const said = STORY[s.id].last;
     const row = (k: string, v: string | number): string => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
     this.only({
-      html: `<section class="panel results" role="dialog" aria-label="Stage clear"><p class="over">Stage ${s.number} clear</p><h2>${s.name}</h2>
+      html: `<section class="panel results" role="dialog" aria-label="Stage clear"><p class="over">Stage ${s.number} clear${r.best ? '<b class="new">New best score</b>' : ''}</p><h2>${s.name}</h2>
         <div class="tally"><div class="grade g${r.grade}"><b>${r.grade}</b><span>Grade</span></div>
         <dl>${row('Score', r.score.toLocaleString('en-GB'))}${row('Time', time(r.seconds))}${row('Best combo', `${r.combo} hits`)}${row('Damage taken', r.damage)}${row('Continues', r.continues)}</dl></div>
-        ${r.best ? '<p class="new">New best score</p>' : ''}
-        <div class="stackb side">${btn('next', last ? 'Finish' : `On to ${STAGES[r.stage + 1]!.name}`, 'data-first')}${btn('replay', 'Play it again')}${btn('quit', 'Title')}</div></section>`,
+        ${save.settings.talk ? `<blockquote class="said"><img src="assets/ui/p_${said.who}.png" width="56" height="56" alt=""><p>\u201c${said.say}\u201d</p><cite>${PEOPLE[said.who].name}</cite></blockquote>` : ''}
+        <div class="stackb side">${btn('next', last ? 'To the wedding' : `On to ${STAGES[r.stage + 1]!.name}`, 'data-first')}${btn('replay', 'Play it again')}${btn('quit', 'Title')}</div></section>`,
       act: (a) => {
         if (a === 'next') go.next();
         if (a === 'replay') go.replay();
@@ -322,10 +324,10 @@ export class Menus {
   }
   ending(total: number, quit: () => void): void {
     this.only({
-      html: `<section class="panel results" role="dialog" aria-label="The end"><p class="over">Handsworth to Digbeth</p><h2>Tara-a-bit</h2>
-        <p>The Syndicate has had enough of Broad Street for one night. The suit has not survived. The dry cleaner on Corporation Street opens at nine.</p>
+      html: `<section class="panel results" role="dialog" aria-label="The end"><p class="over">Handsworth to Broad Street, one night</p><h2>Tara-a-bit</h2>
+        <p>Grace has her husband back. The Syndicate has nobody left to run it. The suit has not survived, and the dry cleaner on Corporation Street opens at nine.</p>
         <p class="new">Night\u2019s total ${total.toLocaleString('en-GB')}</p>
-        <p class="fine">Made with Phaser, Awesome GameDev Agent Skills and Agent Sprite Forge. Lettering: Jersey and Silkscreen, SIL Open Font Licence.</p>
+        <p class="fine">Everybody in this story is made up, and so is every shop and club. The streets are real: map data &copy; OpenStreetMap contributors. Made with Phaser, Awesome GameDev Agent Skills and Agent Sprite Forge. Lettering: Jersey and Silkscreen, SIL Open Font Licence.</p>
         <div class="stackb side">${btn('quit', 'Back to the title', 'data-first')}</div></section>`,
       act: quit,
       back: quit,

@@ -33,3 +33,17 @@ export async function open({ query = '', viewport = { width: 1280, height: 720 }
   };
   return { browser, ctx, page, errors, probe, shot };
 }
+
+/** The three lines before the first stage: read one, photograph it if asked, then press through the rest. */
+export async function past(page, { tap = false, see = async () => {} } = {}) {
+  const up = () => page.evaluate(() => window.__broad.probe().tale);
+  await page.waitForFunction(() => ['tale', 'playing'].includes(window.__broad.probe().mode));
+  await page.waitForTimeout(700);
+  if (await up()) await see();
+  for (let i = 0; i < 8 && (await up()); i++) {
+    if (tap) await page.touchscreen.tap(200, 200);
+    else await page.keyboard.press('Enter');
+    await page.waitForTimeout(260);
+  }
+  await page.waitForFunction(() => window.__broad.probe().mode === 'playing');
+}

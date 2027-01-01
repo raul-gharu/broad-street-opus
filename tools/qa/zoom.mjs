@@ -1,18 +1,21 @@
 /**
  * Real fingers on an emulated phone: does the page ever zoom by accident?
- *   node tools/qa/zoom.mjs [title,playing,paused]
+ *   node tools/qa/zoom.mjs [title,tale,playing,paused]
  */
-import { open } from './browser.mjs';
+import { open, past } from './browser.mjs';
 const shape = { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
 let bad = 0, done = 0;
-for (const where of (process.argv[2] ?? 'title,playing,paused').split(',')) {
-  const { browser, ctx, page } = await open({ query: '?qa&px=1', ...shape });
+for (const where of (process.argv[2] ?? 'title,tale,playing,paused').split(',')) {
+  const { browser, ctx, page } = await open({ query: '?px=1', ...shape });
   const cdp = await ctx.newCDPSession(page);
   const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
   const scale = () => page.evaluate(() => visualViewport.scale);
-  if (where !== 'title') {
-    await page.evaluate(() => window.__broad.begin(0, 0));
-    await page.waitForFunction(() => window.__broad.probe().mode === 'playing');
+  if (where === 'tale') {
+    await page.locator('.menus [data-first]').tap();
+    await page.waitForTimeout(300);
+  } else if (where !== 'title') {
+    await page.locator('.menus [data-first]').tap();
+    await past(page, { tap: true });
     await page.waitForTimeout(400);
   }
   if (where === 'paused') { await page.locator('.t-pause').tap(); await page.waitForTimeout(200); }

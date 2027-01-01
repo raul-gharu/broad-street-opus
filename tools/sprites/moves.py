@@ -236,6 +236,10 @@ def hero():
     v1 = v0.but(lh=(0.24, 1.08, 0.10), rh=(0.20, 1.10, 0.16), hp=20, ropen=1)
     v2 = v0.but(rh=(0.10, 1.26, 0.13), lh=(0.12, 0.88, -0.20), hp=-4, hy=40, ropen=1, tie=-8)
     A.append(anim("victory", 100, [(0, st), (14, v0), (26, v1), (44, v1.but(rh=(0.17, 1.12, 0.17))), (58, v2), (76, v2.but(rh=(0.09, 1.23, 0.13))), (90, v0), (100, v0)], [0, 7, 14, 21, 28, 40, 52, 60, 72, 84, 94]))
+    # picked up by the collar: hands at his throat, feet looking for the ground
+    z0 = st.but(px=-0.02, py=0.93, yaw=58, pitch=-12, tp=-10, hp=-28, lh=(0.24, 1.42, -0.06), rh=(0.22, 1.38, 0.10), le=(0.4, -1, -0.7), re=(0.4, -1, 0.7), lf=(0.16, 0.22, -0.10), rf=(-0.12, 0.12, 0.10), lfp=34, rfp=48, snarl=1, tail=-10, tie=-12)
+    z1 = z0.but(lf=(-0.06, 0.14, -0.10), rf=(0.18, 0.28, 0.10), lfp=46, rfp=26, hr=8, px=0.0)
+    A.append(anim("seized", 24, [(0, z0), (12, z1), (24, z0)], [0, 6, 12, 18], loop=True))
     A += hurts(st) + tumble(st)
     return A
 
@@ -414,3 +418,6 @@ def sable():
     t0 = st.but(py=0.905, yaw=60, pitch=-2, tp=-2, hy=40, hp=-4, lh=(0.12, 1.24, 0.10), rh=(-0.02, 0.86, 0.32), rf=(-0.14, 0.075, 0.11), rfp=0, lf=(0.12, 0.075, -0.09), ropen=0)
     A.append(anim("taunt", 60, [(0, st), (14, t0, "out"), (44, t0.but(lh=(0.16, 1.20, 0.08))), (60, st)], [0, 7, 14, 30, 48, 55]))
     return A + common(st, False)
+
+
+from late import alderman, fiend, gauntlet, tempest  # noqa: E402,F401  (kept in their own file; they build on everything above)

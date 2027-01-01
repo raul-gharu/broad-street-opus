@@ -1,5 +1,5 @@
 /** Web Audio: one sprite of effects, and music as two layers in step so a boss can bring the second one in. */
-export type Track = 'title' | 'park' | 'bullring' | 'digbeth';
+export type Track = 'title' | 'park' | 'bullring' | 'digbeth' | 'erdington' | 'ladypool' | 'broad';
 interface PlayOptions { gain?: number; rate?: number; pan?: number; vary?: number; delay?: number }
 interface Playing { track: Track; main: AudioBufferSourceNode; boss: AudioBufferSourceNode | null; mainGain: GainNode; bossGain: GainNode; out: GainNode }
 interface LoopInfo { start: number; length: number; boss: boolean }

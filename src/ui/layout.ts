@@ -23,6 +23,7 @@ export function relayout(): void {
   set('--gutter', l.gutter);
   root.style.setProperty('--u', String(l.w / 640));
   root.dataset.controls = l.mode;
+  root.dataset.note = l.note;
   root.dataset.playing = String(playing);
   after();
 }

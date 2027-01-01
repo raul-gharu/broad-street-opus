@@ -1,5 +1,5 @@
 /** The game itself: fighters, props, pickups and the camera lock, advanced 60 times a second. No Phaser in here. */
-import { DIFFICULTY, FOES, type Difficulty, type DifficultyId } from '../data/foes';
+import { BOSSES, DIFFICULTY, FOES, type Difficulty, type DifficultyId } from '../data/foes';
 import { HERO } from '../data/hero';
 import type { HitDef, MoveDef } from '../data/moves';
 import { FOE_MOVES } from '../data/moves';
@@ -7,13 +7,14 @@ import { PICKUPS, PROPS, type StageDef } from '../data/stages';
 import { stepBoss } from './bosses';
 import { startFlow, stepFlow } from './flow';
 import { stepFoes } from './foes';
+import { stepHazards } from './hazards';
 import { onHeroStruck, stepHero } from './hero';
 import { Rng } from './rng';
 import {
   COMBO_WINDOW, FOCUS, InputBuffer, clampFocus, connects, critChance, damage, emptyPad, focusGain, goreDealt, goreTaken, hitStop, juggleScale, sameLane, scoreMult, styleGain, styleRank, suitTier, trauma,
   type Pad, type Tier, type Weight,
 } from './rules';
-import type { Ai, Ev, Fighter, Kind, Pickup, PickupKind, Prop, Shot, State } from './types';
+import type { Ai, Ev, Fighter, Hazard, Kind, Pickup, PickupKind, Prop, Shot, State } from './types';
 
 export const VIEW_W = 640;
 /** How near the side of the screen a fighter may stand. Wide enough that nobody is ever cut in half by it. */
@@ -24,7 +25,7 @@ export const laneY = (l: number): number => FLOOR0 + 4 + l * (FLOOR1 - FLOOR0 - 
 
 export type Phase = 'advance' | 'fight' | 'bossintro' | 'boss' | 'won' | 'clear' | 'down';
 
-const newAi = (): Ai => ({ think: 0, goal: 'approach', gx: 0, gy: 0, side: 1, cool: 0, token: false, aim: 0, aimY: 0, phase: 0, step: 0, tick: 0, pattern: '', last: '', posture: 0, n: 0, tx: 0, ty: 0, dir: 1, way: 0 });
+const newAi = (): Ai => ({ think: 0, goal: 'approach', gx: 0, gy: 0, side: 1, cool: 0, token: false, aim: 0, aimY: 0, phase: 0, step: 0, tick: 0, pattern: '', last: '', posture: 0, n: 0, due: 240, tx: 0, ty: 0, dir: 1, way: 0 });
 
 export interface WorldOptions {
   stage: StageDef;
@@ -32,7 +33,12 @@ export interface WorldOptions {
   seed?: number;
   /** start at this zone (used by continues, tests and the stage select) */
   zone?: number;
+  /** hold each boss at the door until somebody calls `endTalk`. Off for tests and bots, who have nothing to say. */
+  talks?: boolean;
 }
+
+/** How little of a throw each heavy body takes: along the street, and off the ground. */
+const HEFT: Partial<Record<Kind, [number, number]>> = { anvil: [0.45, 0.7], gauntlet: [0.62, 0.85], thug: [0.8, 1], fiend: [1.15, 1.05] };
 
 export class World {
   readonly rng: Rng;
@@ -45,6 +51,7 @@ export class World {
   props: Prop[] = [];
   pickups: Pickup[] = [];
   shots: Shot[] = [];
+  hazards: Hazard[] = [];
   events: Ev[] = [];
   input = new InputBuffer();
   pad: Pad = emptyPad();
@@ -61,6 +68,13 @@ export class World {
   phase: Phase = 'advance';
   phaseT = 0;
   boss: Fighter | null = null;
+  /** the street lights are on */
+  lit = true;
+  /** ticks until the next tram, on a street that has one */
+  tramT = 0;
+  readonly talks: boolean;
+  /** a conversation is holding the fight up */
+  talking = false;
 
   // time
   hitstop = 0;
@@ -93,6 +107,8 @@ export class World {
   knees = 0;
   pushT = 0;
   runArmed = false;
+  /** presses made while somebody has hold of him */
+  mash = 0;
   /** what the player last did, for the move tag */
   tag = '';
   tagArt = '';
@@ -100,6 +116,7 @@ export class World {
   constructor(o: WorldOptions) {
     this.rng = new Rng(o.seed ?? 1);
     this.stage = o.stage;
+    this.talks = !!o.talks;
     this.diff = DIFFICULTY[o.difficulty ?? 'normal'];
     this.hero = this.make('hero', 70, laneY(0.5));
     this.fighters.push(this.hero);
@@ -114,12 +131,12 @@ export class World {
   // ---------------------------------------------------------------- making things
   make(kind: Kind, x: number, y: number): Fighter {
     const d = kind === 'hero' ? { hp: HERO.hp, hw: HERO.hw, h: HERO.h } : FOES[kind];
-    const boss = kind === 'anvil' || kind === 'magpie' || kind === 'sable';
+    const boss = (BOSSES as readonly Kind[]).includes(kind);
     const hp = kind === 'hero' ? d.hp : Math.round(d.hp * this.diff.hp);
     return {
       id: this.nextId++, kind, boss, x, y, z: 0, vx: 0, vy: 0, vz: 0, px: x, py: y, pz: 0, face: kind === 'hero' ? 1 : -1, hw: d.hw, h: d.h, hp, max: hp,
       state: 'idle', t: 0, anim: 'idle', animT: 0, animRate: 1, move: null, moveId: '', struck: new Set(), connected: false, stun: 0, invuln: 0, juggle: 0, hurtFlip: false,
-      flash: 0, thrown: 0, bounced: false, ai: newAi(), remove: false,
+      flash: 0, thrown: 0, bounced: false, stance: '', ai: newAi(), remove: false,
     };
   }
   spawn(kind: Kind, from: 'L' | 'R', lane: number): Fighter {
@@ -165,6 +182,7 @@ export class World {
     if (anim !== undefined) this.play(f, anim, rate, true);
   }
   play(f: Fighter, anim: string, rate = 1, restart = false): void {
+    if (f.stance && (anim === 'idle' || anim === 'walk' || anim === 'dazed')) anim += f.stance;
     if (f.anim !== anim || restart) {
       f.anim = anim;
       f.animT = 0;
@@ -215,6 +233,7 @@ export class World {
     stepHero(this);
     stepFoes(this);
     if (this.boss && this.boss.state !== 'dead') stepBoss(this, this.boss);
+    if (this.hazards.length) stepHazards(this);
     for (const f of this.fighters) this.body(f);
     this.swings();
     this.separate();
@@ -445,6 +464,7 @@ export class World {
     }
     if (t.invuln > 0 && !o.force) return false;
     if (t.state === 'dead' || t.state === 'down' || t.state === 'getup' || t.state === 'enter' || t.state === 'win') return false;
+    if (hero && t.state === 'held' && !o.force) return false;
     if (hero && (t.state === 'throw' || t.state === 'gunfu' || t.state === 'focus')) return false;
     const dir: 1 | -1 = o.dir ?? (att ? att.face : ((-t.face) as 1 | -1));
 
@@ -458,6 +478,18 @@ export class World {
         this.hitstop = Math.max(this.hitstop, 6);
       }
       return true;
+    }
+
+    // an iron forearm: light blows ring off the front of it, and a heavy one knocks it aside
+    if (t.ai.pattern === 'guard' && t.state === 'act' && o.byHero && att && (att.x - t.x) * t.face > 0) {
+      if (h.weight === 'light') {
+        this.events.push({ e: 'block', x: t.x + t.face * 18, y: t.y, z: 66, dir, id: t.id });
+        this.hitstop = Math.max(this.hitstop, 3);
+        t.ai.step++;
+        return true;
+      }
+      this.events.push({ e: 'guard', id: t.id, x: t.x, y: t.y });
+      this.stagger(t, 62);
     }
 
     const crit = o.byHero && this.rng.chance(critChance(this.focusOn, this.primed > 0 && !!att));
@@ -497,12 +529,7 @@ export class World {
       if (t.state === 'dazed' || t.state === 'fall') return false;
       t.ai.posture += weight === 'light' ? 3.2 : crit ? 17 : 11;
       if (t.ai.posture >= 100 && t.state !== 'act') {
-        t.ai.posture = 0;
-        this.set(t, 'dazed', 'dazed');
-        t.vx = 0;
-        t.vy = 0;
-        t.ai.pattern = '';
-        this.events.push({ e: 'crash', x: t.x, y: t.y });
+        this.stagger(t);
         return true;
       }
       if (t.kind === 'anvil') return true;
@@ -512,6 +539,17 @@ export class World {
     }
     const a = t.move?.armour;
     return !!a && t.state === 'attack' && weight === 'light' && !crit && t.t >= a[0] && t.t <= a[1];
+  }
+
+  /** Leave a boss wide open. `spent` shortens it. */
+  stagger(t: Fighter, spent = 0): void {
+    t.ai.posture = 0;
+    t.ai.pattern = '';
+    t.vx = t.vy = 0;
+    t.z = 0;
+    this.set(t, 'dazed', 'dazed');
+    t.t = spent;
+    this.events.push({ e: 'crash', x: t.x, y: t.y });
   }
 
   private react(t: Fighter, h: HitDef, dir: 1 | -1, crit: boolean): void {
@@ -545,8 +583,9 @@ export class World {
   fling(t: Fighter, vx: number, vz: number): void {
     if (vx !== 0) t.face = -Math.sign(vx) as 1 | -1;
     this.set(t, 'fall', 'fall');
-    t.vx = vx * (t.kind === 'anvil' ? 0.45 : t.kind === 'thug' ? 0.8 : 1);
-    t.vz = vz * (t.kind === 'anvil' ? 0.7 : 1);
+    const [along, up] = HEFT[t.kind] ?? [1, 1];
+    t.vx = vx * along;
+    t.vz = vz * up;
     t.vy = 0;
     t.z = Math.max(t.z, 1);
     t.bounced = false;
@@ -700,9 +739,15 @@ export class World {
     this.held = null;
     if (t && t.state === 'held') this.set(t, 'idle', 'idle');
   }
+  /** The conversation is over. */
+  endTalk(): void {
+    this.talking = false;
+    this.input.clear();
+  }
   /** Back on his feet, with some breathing room. */
   revive(): void {
     const h = this.hero;
+    this.hazards = [];
     this.continues++;
     this.score = Math.floor(this.score * 0.7);
     h.hp = h.max;

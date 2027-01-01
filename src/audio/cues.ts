@@ -1,11 +1,13 @@
 /** Which sound each simulation event makes. */
 import { PROPS } from '../data/stages';
-import type { Ev } from '../sim/types';
+import type { BossKind, Ev } from '../sim/types';
 import type { World } from '../sim/world';
 import { audio } from './engine';
 
-const LIGHT = { punch: 'punch', kick: 'kick', elbow: 'elbow', knee: 'knee', bat: 'bat', baton: 'baton', slam: 'slam', whip: 'whip' } as const;
-const TAKES: Record<string, number> = { punch: 3, kick: 2, elbow: 2, knee: 2, bat: 1, baton: 2, slam: 1, whip: 1 };
+const LIGHT = { punch: 'punch', kick: 'kick', elbow: 'elbow', knee: 'knee', bat: 'bat', baton: 'baton', slam: 'slam', whip: 'whip', blade: 'blade' } as const;
+const TAKES: Record<string, number> = { punch: 3, kick: 2, elbow: 2, knee: 2, bat: 1, baton: 2, slam: 1, whip: 1, blade: 2 };
+/** How low each of them growls. The Alderman does not raise his voice: the lights go out instead. */
+const ROAR: Partial<Record<BossKind, number>> = { anvil: 0.85, magpie: 1.3, sable: 1.15, gauntlet: 0.78, tempest: 1.08 };
 
 export function cue(ev: Ev, w: World): void {
   const pan = 'x' in ev ? ((ev.x as number) - w.cam - 320) / 520 : 0;
@@ -26,10 +28,15 @@ export function cue(ev: Ev, w: World): void {
       break;
     }
     case 'block':
-      audio.play('block', { pan });
+      // a guard made of plate steel rings differently from a pair of forearms
+      audio.play(w.boss?.kind === 'gauntlet' && ev.id === w.boss.id ? 'clank' : 'block', { pan });
+      break;
+    case 'guard':
+      audio.play('guardbreak', { pan, gain: 1, vary: 0 });
+      audio.duck(0.5, 0.3);
       break;
     case 'swing':
-      if (ev.kind === 'thug' || ev.kind === 'magpie') audio.play('whooshbig', { gain: 0.34, vary: 0.1, delay: 0.2 });
+      if (ev.kind === 'thug' || ev.kind === 'magpie' || ev.kind === 'gauntlet' || ev.kind === 'alderman') audio.play('whooshbig', { gain: 0.34, vary: 0.1, delay: 0.2 });
       else audio.play(ev.heavy ? 'whooshbig' : 'whoosh', { gain: ev.hero ? 0.4 : 0.22, vary: 0.14, delay: ev.hero ? 0.02 : 0.18 });
       break;
     case 'tell':
@@ -102,8 +109,41 @@ export function cue(ev: Ev, w: World): void {
       audio.play('sting', { gain: 0.95, vary: 0 });
       break;
     case 'bossphase':
-      audio.play('roar', { gain: 1, vary: 0, rate: ev.kind === 'anvil' ? 0.85 : 1.15 });
+      if (ROAR[ev.kind]) audio.play('roar', { gain: 1, vary: 0, rate: ROAR[ev.kind] });
       audio.duck(0.6, 0.6);
+      break;
+    case 'power':
+      audio.play(ev.on ? 'powerup' : 'powerdown', { gain: 1, vary: 0 });
+      audio.duck(0.7, ev.on ? 0.3 : 0.9);
+      break;
+    case 'draw':
+      audio.play('unsheathe', { pan, gain: 0.95, vary: 0 });
+      break;
+    case 'crack':
+      audio.play('crack', { pan, gain: 0.5, vary: 0.14 });
+      break;
+    case 'tile':
+      audio.play('tile', { pan, gain: 0.75, vary: 0.12 });
+      break;
+    case 'bolt':
+      audio.play('bolt', { pan, gain: 0.95, vary: 0.06 });
+      audio.duck(0.45, 0.2);
+      break;
+    case 'tram':
+      if (ev.stage === 'bell') audio.play('trambell', { pan: -ev.dir * 0.6, gain: 0.8, vary: 0 });
+      else audio.play('trampass', { gain: 0.9, vary: 0.02 });
+      break;
+    case 'seize':
+      if (ev.on) {
+        audio.play('grab', { pan, gain: 0.9 });
+        audio.play('clank', { pan, gain: 0.5, rate: 0.8 });
+      }
+      break;
+    case 'pull':
+      audio.play('wind', { pan, gain: 0.5, vary: 0.12 });
+      break;
+    case 'scream':
+      audio.pick('rasp', 2, { pan, gain: 0.95, vary: 0.14 });
       break;
     case 'charge':
       audio.play('charge', { pan, gain: 0.8 });

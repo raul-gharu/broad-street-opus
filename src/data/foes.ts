@@ -1,4 +1,7 @@
-import type { Kind } from '../sim/types';
+import type { BossKind, Kind } from '../sim/types';
+
+/** In the order he meets them. */
+export const BOSSES: readonly BossKind[] = ['anvil', 'magpie', 'sable', 'gauntlet', 'tempest', 'alderman'];
 
 export interface FoeDef {
   hp: number;
@@ -36,9 +39,17 @@ export const FOES: Record<Exclude<Kind, 'hero'>, FoeDef> = {
     hp: 40, hw: 10, h: 94, speed: 1.12, speedY: 0.95, near: 200, nerve: 0.6, cool: [84, 140], score: 300, gore: 1, weight: 1,
     attacks: [{ move: 'gunman.whip', min: 0, max: 48, lane: 11, want: 0.7 }],
   },
+  // no patience, no technique and no sense of what hurts
+  fiend: {
+    hp: 34, hw: 9, h: 88, speed: 2.2, speedY: 1.5, near: 36, nerve: 0.95, cool: [24, 70], score: 220, gore: 1, weight: 0.8,
+    attacks: [{ move: 'fiend.flail', min: 0, max: 58, lane: 13, want: 0.66 }, { move: 'fiend.headbutt', min: 0, max: 46, lane: 11, want: 0.44 }, { move: 'fiend.lunge', min: 70, max: 170, lane: 11, want: 0.74 }],
+  },
   anvil: { hp: 820, hw: 21, h: 118, speed: 1.1, speedY: 0.8, near: 62, nerve: 0.7, cool: [50, 86], score: 5000, gore: 3, weight: 9, attacks: [] },
   magpie: { hp: 720, hw: 11, h: 94, speed: 2.0, speedY: 1.5, near: 74, nerve: 0.85, cool: [36, 66], score: 6500, gore: 3, weight: 4, attacks: [] },
   sable: { hp: 860, hw: 11, h: 96, speed: 1.9, speedY: 1.4, near: 70, nerve: 0.85, cool: [34, 62], score: 8000, gore: 3, weight: 4, attacks: [] },
+  gauntlet: { hp: 1020, hw: 14, h: 106, speed: 1.35, speedY: 1.0, near: 66, nerve: 0.8, cool: [32, 58], score: 9000, gore: 3, weight: 6, attacks: [] },
+  tempest: { hp: 880, hw: 11, h: 94, speed: 2.1, speedY: 1.55, near: 64, nerve: 0.9, cool: [30, 56], score: 10000, gore: 3, weight: 4, attacks: [] },
+  alderman: { hp: 1320, hw: 12, h: 98, speed: 1.5, speedY: 1.2, near: 78, nerve: 0.9, cool: [34, 60], score: 15000, gore: 3, weight: 5, attacks: [] },
 };
 
 export interface Difficulty {

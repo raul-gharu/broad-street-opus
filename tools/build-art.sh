@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rebuilds every picture and sound in public/assets from the sources in this repository.
 #
-#   npm run art              everything (about 10 minutes on two cores)
+#   npm run art              everything (about 20 minutes on two cores)
 #   npm run art -- sprites   one part: sprites, scenery, ui or audio
 #
 # Needs Python 3.11+, gcc and ffmpeg. The first run makes its own Python environment in .venv.
@@ -29,7 +29,7 @@ for part in "${parts[@]}"; do
   case "$part" in
     sprites)
       # 3D body rigs posed by hand, lit once, then reduced to pixels with forge_hibit's rules
-      "$PY" tools/sprites/bake.py hero brawler striker thug gunman anvil magpie sable
+      "$PY" tools/sprites/bake.py hero brawler striker thug gunman fiend anvil magpie sable gauntlet tempest alderman
       "$PY" tools/sprites/props.py
       "$PY" tools/ui/fx.py
       ;;
@@ -37,6 +37,7 @@ for part in "${parts[@]}"; do
       # painted landmarks from assets/source, then floors and furniture drawn in code
       "$PY" tools/scenery/plates.py
       "$PY" tools/scenery/street.py
+      "$PY" tools/scenery/night.py
       ;;
     ui)
       "$PY" tools/ui/fonts.py

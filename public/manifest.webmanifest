@@ -1,7 +1,7 @@
 {
   "name": "Broad Street",
   "short_name": "Broad Street",
-  "description": "A three-stage Birmingham beat 'em up.",
+  "description": "A six-stage Birmingham beat 'em up.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

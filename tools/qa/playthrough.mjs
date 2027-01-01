@@ -1,12 +1,16 @@
 /**
  * Plays the real build from the title to the ending with real input events, photographing as it goes.
- *   node tools/qa/playthrough.mjs [--touch] [--from 0] [--to 2] [--size 1280x720] [--px 1] [--every 5]
+ *   node tools/qa/playthrough.mjs [--touch] [--from 0] [--to 5] [--size 1280x720] [--px 1] [--every 5]
  *   ... --from 1 --zone 4 --for 25    just the last fight of the Bullring, for 25 seconds
  * Needs `npm run preview` running (or URL=https://... for the live site).
  */
 import { writeFileSync } from 'node:fs';
 import { OUT, open } from './browser.mjs';
 import { keyboard, touch } from './pads.mjs';
+
+const STAGES = ['park', 'bullring', 'digbeth', 'erdington', 'ladypool', 'broad'];
+/** In front of the tram rails, and the middle of the street. */
+const [RAILS, MIDDLE] = [268, 290];
 
 const arg = (k, d) => {
   const i = process.argv.indexOf(`--${k}`);
@@ -15,7 +19,7 @@ const arg = (k, d) => {
 const thumbs = !!arg('touch', false);
 const [width, height] = String(arg('size', thumbs ? '844x390' : '1280x720')).split('x').map(Number);
 const from = Number(arg('from', 0));
-const to = Number(arg('to', 2));
+const to = Number(arg('to', 5));
 const every = Number(arg('every', 5)) * 1000;
 const zone = Number(arg('zone', 0));
 const tag = arg('tag', thumbs ? 'touch' : 'keys');
@@ -66,7 +70,10 @@ let n = 0;
 let began = Date.now();
 let ticks0 = 0;
 let beat = 0;
-const limit = Date.now() + 1000 * Number(arg('for', 60 * 14));
+const limit = Date.now() + 1000 * Number(arg('for', 60 * 50));
+/** One press that moves a conversation on. */
+const onward = async () => (thumbs ? page.locator('.tk-meet').tap({ position: { x: 60, y: 60 } }) : page.keyboard.press('Enter'));
+let lines = 0;
 
 while (Date.now() < limit) {
   const s = await probe();
@@ -79,6 +86,32 @@ while (Date.now() < limit) {
     await page.waitForTimeout(200);
     continue;
   }
+  // three lines on a dark screen, at either end of the night
+  if (s.mode === 'tale' || s.tale) {
+    await page.waitForTimeout(900);
+    await once(stage || n ? `epilogue-${seen.size}` : 'prologue');
+    if (thumbs) await page.locator('.tale').tap();
+    else await page.keyboard.press('Enter');
+    await page.waitForTimeout(250);
+    continue;
+  }
+  // somebody is talking: let the line finish, read it, and press on
+  if (s.talk?.open) {
+    await pad.move(0, 0);
+    pad.reset();
+    await page.waitForTimeout(500);
+    await onward();
+    await page.waitForTimeout(260);
+    await once(`${stage}-${s.mode === 'after' ? 'after' : 'meet'}${s.talk.line}`);
+    await page.waitForTimeout(500);
+    const now = await probe();
+    if (now.talk.open && now.talk.line === s.talk.line) await onward();
+    lines++;
+    await page.waitForTimeout(120);
+    continue;
+  }
+  if (s.talk?.note) await once(`${stage}-note-${s.talk.note.slice(0, 12).replace(/\W/g, '')}`);
+  if (s.talk?.bark) await once(`${stage}-bark-${s.talk.bark.slice(0, 12).replace(/\W/g, '')}`);
   if (s.mode === 'results') {
     await pad.move(0, 0);
     pad.reset();
@@ -86,8 +119,8 @@ while (Date.now() < limit) {
     await once(`${stage}-results`);
     const secs = (Date.now() - began) / 1000;
     say(`${stage}: cleared in ${Math.round(s.tick / 60)} game seconds, ${Math.round(secs)} real, ${((s.tick - ticks0) / secs).toFixed(0)} ticks/s, music heard ${[...heard].join(', ')}, continues ${s.continues}, best combo ${s.best}, tier ${s.tier}, score ${s.score}, objects ${s.objects}, heap ${await heap()} MB, worst frame ${Math.round(s.stats.worst)} ms, frames ${s.stats.frames}`);
-    const last = stage === 'digbeth';
-    if (['park', 'bullring', 'digbeth'].indexOf(stage) >= to && !last) break;
+    const last = stage === STAGES.at(-1);
+    if (STAGES.indexOf(stage) >= to && !last) break;
     await pad.ok();
     await page.waitForTimeout(last ? 700 : 300);
     stage = '';
@@ -125,6 +158,8 @@ while (Date.now() < limit) {
   if (s.phase === 'bossintro' && s.tick) await once(`${stage}-intro`);
   if (s.phase === 'boss') await once(`${stage}-boss`);
   if (s.armed && s.ammo > 0 && s.phase === 'fight') await once(`${stage}-gun`);
+  if (!s.lit) await once(`${stage}-blackout`);
+  for (const z of s.hazards) await once(`${stage}-${z.kind}${z.live ? '' : '-coming'}`);
 
   // ---- what a person would do
   beat++;
@@ -139,6 +174,24 @@ while (Date.now() < limit) {
     const loot = s.pickups.find((p) => p.x > h.x - 20 && p.x < h.x + 260);
     await pad.move(1, loot && Math.abs(loot.y - h.y) > 6 ? Math.sign(loot.y - h.y) : 0);
     await page.waitForTimeout(30);
+    continue;
+  }
+  // in somebody's grip: hammer it
+  if (h.state === 'held') {
+    await pad.tap('light', 24);
+    continue;
+  }
+  // get off anything lit up in red
+  const peril = s.hazards.find((z) => {
+    const dy = Math.abs(h.y - z.y);
+    if (z.kind === 'tram') return h.y < RAILS;
+    if (z.kind === 'tile' || z.kind === 'bolt') return ((h.x - z.x) / (z.r + 8)) ** 2 + ((h.y - z.y) / (z.r * 0.46 + 6)) ** 2 < 1;
+    return dy < 17 && (z.kind === 'volley' || (h.x - z.x) * z.vx > 0);
+  });
+  if (peril) {
+    const side = h.y === peril.y ? (h.y > MIDDLE ? -1 : 1) : Math.sign(h.y - peril.y);
+    await pad.move(peril.r ? Math.sign(h.x - peril.x) || 1 : 0, peril.kind === 'tram' ? 1 : h.y + side * 18 > 334 || h.y + side * 18 < 246 ? -side : side);
+    await page.waitForTimeout(40);
     continue;
   }
   const near = (f) => Math.abs(f.x - h.x) + Math.abs(f.y - h.y) * 1.6 + (f.state === 'down' || f.state === 'getup' ? 70 : 0);
@@ -172,6 +225,7 @@ while (Date.now() < limit) {
   if (Math.abs(dx) < 62 && Math.abs(dy) < 14) await pad.tap(h.state === 'clinch' ? (beat % 3 ? 'light' : 'heavy') : beat % 4 === 3 ? 'heavy' : 'light', 34);
   else await page.waitForTimeout(24);
 }
+say(`lines of dialogue read: ${lines}`);
 say(`floating words: ${words}, landing on other lettering: ${clashes.size}${clashes.size ? ` (${[...clashes.keys()].join('; ')})` : ''}`);
 say('errors:', JSON.stringify(errors));
 writeFileSync(`${OUT}/${tag}-notes.txt`, notes.join('\n'));

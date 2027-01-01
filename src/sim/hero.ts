@@ -361,6 +361,8 @@ export function stepHero(w: World): void {
     h.vx = h.vy = 0;
     if (h.state === 'walk' || h.state === 'run' || h.state === 'land') w.set(h, 'idle', w.armed ? 'idle_g' : 'idle');
     if (h.state === 'attack' && h.move && h.t >= h.move.total) w.set(h, 'idle', 'idle');
+    // whatever he was in the middle of, he does not stand there holding the pose while they talk
+    if (['dash', 'shoot', 'toss', 'pickup', 'clinch', 'focus'].includes(h.state) && h.t > 24) w.set(h, 'idle', w.armed ? 'idle_g' : 'idle');
     if (w.boss) h.face = w.boss.x >= h.x ? 1 : -1;
     return;
   }
@@ -483,6 +485,10 @@ export function stepHero(w: World): void {
         w.events.push({ e: 'toss', x: h.x, y: h.y });
       }
       if (h.t >= 20) w.set(h, 'idle', 'idle');
+      break;
+    case 'held':
+      // in Gauntlet's grip: every fresh press loosens it
+      for (const b of ['light', 'heavy', 'jump', 'dash'] as const) if (w.input.take(b)) w.mash++;
       break;
     case 'focus':
       if (h.t === 22) {

@@ -60,9 +60,9 @@ describe.each(STAGES)('$name', (stage) => {
     for (const v of guns[0]!.waves) expect(v.spawns.some((s) => s.kind === 'gunman')).toBe(true);
   });
 
-  it('uses at least three kinds of street furniture and four kinds of enemy', () => {
+  it('uses at least three kinds of street furniture and at least four kinds of enemy', () => {
     expect(new Set(stage.props.map((p) => p.kind)).size).toBeGreaterThanOrEqual(3);
-    expect(new Set(stage.zones.flatMap((z) => z.waves.flatMap((v) => v.spawns.map((s) => s.kind)))).size).toBe(4);
+    expect(new Set(stage.zones.flatMap((z) => z.waves.flatMap((v) => v.spawns.map((s) => s.kind)))).size).toBeGreaterThanOrEqual(4);
   });
 
   it('starts cleanly from every zone', () => {

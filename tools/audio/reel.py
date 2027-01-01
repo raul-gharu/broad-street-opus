@@ -1,9 +1,11 @@
 """A listening reel of everything, plus the numbers behind it.
 
-    python tools/audio/reel.py      # after music.py and sfx.py; writes forge-work/audio/reel.mp3
+    python tools/audio/reel.py          # after music.py and sfx.py; writes forge-work/audio/reel.mp3
+    python tools/audio/reel.py late     # only the three streets and the effects that came later
 """
 import json
 import subprocess
+import sys
 
 import numpy as np
 from scipy.io import wavfile
@@ -48,10 +50,12 @@ def add(x, secs=None, start=0.0):
 
 
 if __name__ == "__main__":
-    t = track("title")
-    show("title", t)
-    add(t * 0.9, 14, 4)
-    for name, at in (("park", 14), ("bullring", 12), ("digbeth", 14)):
+    late = "late" in sys.argv
+    if not late:
+        t = track("title")
+        show("title", t)
+        add(t * 0.9, 14, 4)
+    for name, at in (() if late else (("park", 14), ("bullring", 12), ("digbeth", 14))) + (("erdington", 10), ("ladypool", 12), ("broad", 24)):
         a, b = track(name), track(f"{name}-boss")
         show(name, a)
         show(f"{name} boss layer", b)
@@ -62,7 +66,8 @@ if __name__ == "__main__":
     info = json.loads((ROOT / "public/assets/audio/audio.json").read_text())
     sr, s = wavfile.read(TMP / "sfx.wav")
     s = s.astype(float) / 32768
-    order = "punch1 punch2 kick1 elbow1 knee1 bat baton1 slam crit ko block whooshbig shot casing shotfoe cock woodbreak metalbreak plasticbreak eat cash ready surge perfect tellbig go sting roar quake clear train".split()
+    order = [] if late else "punch1 punch2 kick1 elbow1 knee1 bat baton1 slam crit ko block whooshbig shot casing shotfoe cock woodbreak metalbreak plasticbreak eat cash ready surge perfect tellbig go sting roar quake clear train".split()
+    order += "buzz blip swipe trambell trampass thunder bolt tile crack wind rasp1 rasp2 clank guardbreak powerdown powerup blade1 blade2 unsheathe".split()
     print()
     for n in order:
         a, d = info["sfx"][n]

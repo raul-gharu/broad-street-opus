@@ -4,25 +4,31 @@ import { cue } from '../audio/cues';
 import { audio } from '../audio/engine';
 import type { DifficultyId } from '../data/foes';
 import { PICKUPS, PROPS, STAGES, type StageDef } from '../data/stages';
+import { STORY } from '../data/story';
 import { TICK } from '../sim/rules';
-import type { Ev } from '../sim/types';
+import type { BossKind, Ev } from '../sim/types';
 import { World } from '../sim/world';
 import { input } from '../ui/input';
 import { say } from '../ui/labels';
 import { save } from '../ui/save';
+import type { Talk } from '../ui/talk';
 import { Actors } from './actors';
 import { Backdrop, dropScenery, makeLights, queueScenery } from './backdrop';
 import { Fx, type WordOptions } from './fx';
 import { LOOKS, addGrade, type GradeController } from './grade';
 import { Hud } from './hud';
+import { Perils } from './perils';
 import { PX, W, Z, clamp, lerp, useGrid } from './screen';
 import { NUMBER } from './settle';
 import { queueSheet, readySheet } from './sheet';
 import { Shake } from './shake';
 
-export interface StageArgs { index: number; difficulty: DifficultyId; zone?: number; seed?: number; onDown: () => void; onClear: (w: World) => void; onReady: () => void; onMeters: (w: World) => void; onCine: (on: boolean) => void }
+export interface StageArgs { index: number; difficulty: DifficultyId; zone?: number; seed?: number; onDown: () => void; onClear: (w: World) => void; onReady: () => void; onMeters: (w: World) => void; onCine: (on: boolean) => void; talk: Talk }
 
-const FOES = ['brawler', 'striker', 'thug', 'gunman'];
+/** Everybody who works this street. The erratic ones only turn up north of the river, and after one in the morning. */
+const foesOn = (d: StageDef): string[] => ['brawler', 'striker', 'thug', 'gunman', ...(d.number >= 4 ? ['fiend'] : [])];
+/** The colour each boss leaves behind when they move too fast to see. */
+const TRAIL: Record<BossKind, number> = { anvil: 0xff8a50, magpie: 0x50a0ff, sable: 0xb060ff, gauntlet: 0x9fd8d0, tempest: 0x40e090, alderman: 0xffd060 };
 
 export class Stage extends Phaser.Scene {
   world!: World;
@@ -31,6 +37,9 @@ export class Stage extends Phaser.Scene {
   private back!: Backdrop;
   private fx!: Fx;
   private actors!: Actors;
+  private perils!: Perils;
+  /** how the last stretch of street was told to him */
+  private told = new Set<string>();
   private grade: GradeController | null = null;
   private shake = new Shake();
   private hud!: Hud;
@@ -55,7 +64,7 @@ export class Stage extends Phaser.Scene {
   }
   preload(): void {
     const n = String(this.def.number);
-    for (const f of FOES) queueSheet(this.load, f, [n]);
+    for (const f of foesOn(this.def)) queueSheet(this.load, f, [n]);
     queueSheet(this.load, this.def.boss, ['1']);
     this.load.image(`p_${this.def.boss}`, `assets/ui/p_${this.def.boss}.png`);
     this.load.image(`big_${this.def.boss}`, `assets/ui/big_${this.def.boss}.png`);
@@ -64,16 +73,18 @@ export class Stage extends Phaser.Scene {
 
   create(): void {
     const n = String(this.def.number);
-    for (const f of FOES) readySheet(this, f, [n]);
+    for (const f of foesOn(this.def)) readySheet(this, f, [n]);
     readySheet(this, this.def.boss, ['1']);
     makeLights(this);
     const cam = this.cameras.main;
     useGrid(cam);
     cam.setBackgroundColor('#0b0a14');
-    this.world = new World({ stage: this.def, difficulty: this.args.difficulty, seed: this.args.seed ?? (Date.now() & 0xffff), zone: this.args.zone });
+    this.world = new World({ stage: this.def, difficulty: this.args.difficulty, seed: this.args.seed ?? (Date.now() & 0xffff), zone: this.args.zone, talks: save.settings.talk });
     this.back = new Backdrop(this, this.def.id, this.def.length);
     this.fx = new Fx(this);
     this.actors = new Actors(this, this.world, this.fx, this.back.wet);
+    this.perils = new Perils(this, this.world, this.def.trams ? `${this.def.id}:tram` : null);
+    this.told.clear();
     this.grade = addGrade(this, LOOKS[this.def.id]);
     this.acc = 0;
     this.last = 0;
@@ -83,6 +94,7 @@ export class Stage extends Phaser.Scene {
     this.shake.trauma = 0;
     this.lesson = this.def.number === 1 && !save.data.learned && !this.args.zone ? 1 : 0;
     this.back.onTrain = () => audio.play('train', { gain: 0.35, vary: 0 });
+    this.back.onThunder = (near) => audio.play('thunder', { gain: 0.25 + 0.4 * near, rate: 0.8 + 0.3 * near, delay: 0.25 + (1 - near) * 1.3 });
     this.scene.launch('Hud', { world: this.world });
     this.hud = this.scene.get('Hud') as Hud;
     this.applySettings();
@@ -91,11 +103,15 @@ export class Stage extends Phaser.Scene {
     audio.music(this.def.id, false);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.tidy());
     this.time.delayedCall(250, () => this.hud.card(`Stage ${this.def.number}`, this.def.name, this.def.time, 2500));
+    // once the name of the street has had its say
+    if (!this.args.zone) this.tell('start', 2500);
     this.args.onReady();
   }
   private tidy(): void {
     this.scene.stop('Hud');
     this.actors.destroy();
+    this.perils.destroy();
+    this.args.talk.clear();
     // the next stage brings its own scenery; let go of this one's
     dropSoon(this, this.def.id);
   }
@@ -103,6 +119,19 @@ export class Stage extends Phaser.Scene {
     const s = save.settings;
     this.shake.scale = s.reduceShake ? 0.18 : 1;
     this.hud.calm = s.reduceFlash;
+    this.back.calm = s.reduceFlash;
+    this.args.talk.calm = s.reduceShake;
+  }
+
+  /** Whatever the story has to say at this point, once each time through. Nothing waits for it. */
+  private tell(at: 'start' | number | readonly [number, number], hold: number): void {
+    if (!save.settings.talk) return;
+    const key = String(at);
+    if (this.told.has(key)) return;
+    this.told.add(key);
+    const { talk } = this.args;
+    talk.tier = this.world.tier;
+    for (const n of STORY[this.def.id].notes) if (String(n.at) === key) talk.note(n, hold);
   }
 
   // ---------------------------------------------------------------- the loop
@@ -114,6 +143,7 @@ export class Stage extends Phaser.Scene {
     if (Math.abs(dt - TICK) < 1.6) dt = TICK;
     this.stats.frames++;
     this.stats.worst = Math.max(this.stats.worst, dt);
+    this.args.talk.wait = this.hud.carded;
     if (this.frozen) {
       this.draw(this.acc / TICK, 0, now);
       return;
@@ -121,7 +151,9 @@ export class Stage extends Phaser.Scene {
     this.acc += dt * this.world.timeScale;
     while (this.acc >= TICK) {
       this.acc -= TICK;
-      this.world.step(input.read());
+      const pad = input.read();
+      if (this.world.talking) this.args.talk.pad(pad);
+      this.world.step(pad);
       this.stats.ticks++;
       const list = this.world.events;
       this.world.events = [];
@@ -143,8 +175,13 @@ export class Stage extends Phaser.Scene {
     shake.update(dt);
     const x = lerp(w.camPrev, w.cam, a);
     this.cameras.main.setScroll(Math.round(x * PX) / PX + shake.x, shake.y);
+    const b = w.boss;
+    // the wind gets up with him, and harder once he stops holding back
+    this.back.gale = this.def.boss === 'tempest' && b && b.hp > 0 && w.phase !== 'bossintro' ? (b.ai.pattern === 'whirl' ? 1 : b.ai.phase ? 0.7 : 0.35) : 0;
+    this.back.mains = w.lit;
     this.back.update(dt, x);
     this.actors.draw(a, k, now, calm);
+    this.perils.draw(a, now, calm);
     this.fx.update(k);
     const g = this.grade;
     if (!g) return;
@@ -154,6 +191,7 @@ export class Stage extends Phaser.Scene {
     g.time = calm ? 0 : now / 1000;
     g.focus = near(g.focus, w.focusOn ? 1 : 0, 6);
     g.low = near(g.low, clamp((0.32 - h.hp / h.max) / 0.32, 0, 1) * (w.phase === 'won' || w.phase === 'clear' ? 0 : 1), 5);
+    g.dark = near(g.dark, w.lit ? 0 : 1, 7);
     g.grey = near(g.grey, h.state === 'dead' || w.phase === 'down' ? 0.9 : 0, 3);
     this.flash = Math.max(0, this.flash - s * 5.5);
     g.flash[3] = this.flash;
@@ -162,7 +200,7 @@ export class Stage extends Phaser.Scene {
   private word(text: string, x: number, y: number, o: WordOptions): void {
     const { world: w } = this;
     // big words come with fighting, so the combo counter is about to need its corner even if it is empty now
-    this.fx.word(text, x - w.cam, y, this.hud.busy(w.combo > 0 || o.font === 'f27'), o);
+    this.fx.word(text, x - w.cam, y, [...this.hud.busy(w.combo > 0 || o.font === 'f27'), ...this.args.talk.rooms()], o);
   }
   private burn(r: number, g: number, b: number, a: number): void {
     if (!this.grade) return;
@@ -207,7 +245,15 @@ export class Stage extends Phaser.Scene {
       case 'block':
         fx.play('block', e.x, e.y - e.z, { depth: Z.street + e.y + 4, rate: 2.6 });
         fx.sparks(e.x, e.y, e.z, 8, -e.dir, 0x9fe8ff);
-        this.word('Countered', e.x, e.y - 100, { tint: 0x9fe8ff });
+        // off a forearm it only needs saying once; the spark says it after that
+        if (w.boss?.ai.pattern !== 'guard') this.word('Countered', e.x, e.y - 100, { tint: 0x9fe8ff });
+        else if (w.boss.ai.step === 1) this.word('Blocked', e.x, e.y - 112, { tint: 0x9fd8d0 });
+        break;
+      case 'guard':
+        fx.play('block', e.x, e.y - 66, { depth: Z.air, rate: 2.4, scale: 1.5 });
+        fx.sparks(e.x, e.y, 66, 14, 1, 0xffe0a0);
+        fx.sparks(e.x, e.y, 66, 14, -1, 0xffe0a0);
+        this.word('Guard broken', e.x, e.y - 112, { font: 'f27', tint: 0xffd24a, life: 54 });
         break;
       case 'tell': {
         const a = this.actors.get(e.id);
@@ -263,9 +309,10 @@ export class Stage extends Phaser.Scene {
       }
       case 'pickup': {
         const d = PICKUPS[e.kind];
+        const label = this.def.menu?.[e.kind] ?? d.label;
         const good = e.kind === 'gun' || e.kind === 'ammo' ? 0x9fd4ff : d.heal ? 0x7df0b0 : 0xffd24a;
         fx.play('glint', e.x, e.y - 20, { depth: Z.air, scale: 1.4, tint: good });
-        this.word(d.heal ? `${d.label} +${d.heal}` : d.score ? `${d.label} +${d.score}` : d.label, e.x, e.y - 104, { tint: good, life: 70 });
+        this.word(d.heal ? `${label} +${d.heal}` : d.score ? `${label} +${d.score}` : label, e.x, e.y - 104, { tint: good, life: 70 });
         if (e.kind === 'gun') hud.say(`${say('shoot')} to fire. Up close it becomes a finisher. When it is empty, throw it.`, 6);
         break;
       }
@@ -294,22 +341,39 @@ export class Stage extends Phaser.Scene {
           const z = this.def.zones[e.zone]!;
           hud.card('', z.name, '', 1500);
         }
+        this.tell([e.zone, e.wave], 900);
+        break;
+      case 'zoneclear':
+        this.tell(e.zone, 700);
         break;
       case 'go':
         hud.goOn = true;
         break;
       case 'bossintro':
         hud.goOn = false;
+        hud.hush();
+        this.args.talk.drop();
         hud.bossCard(e.kind, this.def.bossName, this.def.bossTag, 2700);
         this.args.onCine(true);
-        audio.music(this.def.id, true);
+        // the music drops to the far end of the street while they talk, and comes back with everything when they stop
+        audio.muffle(true);
         break;
       case 'bossstart':
         hud.endCine();
         this.args.onCine(false);
+        audio.muffle(false);
+        audio.music(this.def.id, true);
         if (w.boss) hud.setBoss(w.boss);
         break;
+      case 'talk': {
+        const { talk } = this.args;
+        talk.tier = w.tier;
+        hud.uncard();
+        talk.meet(STORY[this.def.id].meet, () => w.endTalk());
+        break;
+      }
       case 'bossphase':
+        if (save.settings.talk) this.args.talk.bark(e.kind, STORY[this.def.id].barks[e.turn - 1] ?? '');
         fx.play('wave', e.x, e.y, { depth: Z.mark, scale: 1.4, tint: 0xff8070 });
         fx.flare(e.x, e.y - 60, 220, 0xff3020, 0.7, 24);
         this.burn(1, 0.2, 0.15, 0.24);
@@ -342,9 +406,59 @@ export class Stage extends Phaser.Scene {
         break;
       case 'ghost': {
         const a = this.actors.get(e.id);
-        if (a) fx.ghost(a.body, this.def.boss === 'magpie' ? 0x50a0ff : 0xb060ff, 0.5, 16);
+        if (a) fx.ghost(a.body, TRAIL[this.def.boss], 0.5, 16);
         break;
       }
+      case 'crack':
+        fx.fissure(e.x, e.y, e.dir);
+        fx.play(dust, e.x - e.dir * 10, e.y, { depth: Z.street + e.y - 1, flip: e.dir < 0 });
+        fx.flare(e.x, e.y - 4, 34, 0xff9a3c, 0.5, 8);
+        break;
+      case 'tile':
+        fx.play('hitl', e.x, e.y - 6, { depth: Z.street + e.y + 2 });
+        fx.play(dust, e.x - 10, e.y, { depth: Z.street + e.y + 1, flip: true });
+        fx.play(dust, e.x + 10, e.y, { depth: Z.street + e.y + 1 });
+        fx.debris(e.x, e.y, 'mixed', 0, 7);
+        break;
+      case 'bolt':
+        fx.lightning(e.x, e.y);
+        fx.flare(e.x, e.y - 10, 200, 0xb8a8ff, 0.9, 14);
+        fx.sparks(e.x, e.y, 6, 10, 1, 0xd8d0ff);
+        fx.sparks(e.x, e.y, 6, 10, -1, 0xd8d0ff);
+        this.burn(0.8, 0.76, 1, 0.24);
+        break;
+      case 'seize':
+        if (e.on) {
+          fx.play('hith', e.x, e.y - 70, { depth: Z.street + e.y + 4 });
+          hud.say(`Tap ${say('light')} to break his grip`, 4);
+        } else hud.hush();
+        break;
+      case 'pull':
+        fx.gust(e.x, e.y, 0xbfffe0);
+        break;
+      case 'scream':
+        fx.play('ping', e.x, e.y - 82, { depth: Z.air, rate: 3, scale: 0.8, tint: 0xffb0c0 });
+        break;
+      case 'power':
+        // everything electric, all at once
+        this.shake.add(e.on ? 0.3 : 0.2);
+        if (e.on) this.burn(1, 0.9, 1, 0.3);
+        break;
+      case 'draw':
+        fx.play('wave', e.x, e.y, { depth: Z.mark, scale: 1.6, tint: 0xffe0a0 });
+        fx.play('glint', e.x + (w.boss?.face ?? 1) * 20, e.y - 110, { depth: Z.air, scale: 2.4, rate: 4 });
+        fx.flare(e.x, e.y - 70, 240, 0xffd080, 0.9, 30);
+        fx.lightning(e.x + (w.boss?.face ?? 1) * 18, e.y - 104);
+        this.back.strike(1);
+        break;
+      case 'tram':
+        if (e.stage === 'pass') this.shake.add(0.35);
+        else if (!save.data.trammed) {
+          save.data.trammed = true;
+          save.store();
+          hud.say('Tram. Get off the rails at the back of the street', 4);
+        }
+        break;
       case 'shake':
         this.shake.add(e.amount);
         break;
@@ -361,7 +475,10 @@ export class Stage extends Phaser.Scene {
       default:
         break;
     }
-    if (e.e === 'ko' && e.boss) audio.music(null);
+    if (e.e === 'ko' && e.boss) {
+      audio.music(null);
+      this.args.talk.drop();
+    }
   }
   /** Whoever fired this shot, so the flash comes out of their gun and not out of thin air. */
   private shooter(x: number, y: number, hero: boolean): { muzzle: { x: number; y: number } | null } | undefined {
@@ -418,7 +535,8 @@ export class Stage extends Phaser.Scene {
       stage: w.stage.id, phase: w.phase, zone: w.zone, wave: w.wave, cam: Math.round(w.cam), tick: w.tick, focus: Math.round(w.focus), focusOn: w.focusOn, combo: w.combo, best: w.bestCombo, rank: w.rank, tier: w.tier, gore: Math.round(w.gore), score: w.score,
       armed: w.armed, ammo: w.ammo, continues: w.continues, hero: { x: Math.round(h.x), y: Math.round(h.y), z: Math.round(h.z), hp: h.hp, state: h.state, anim: h.anim, face: h.face },
       foes: w.foes.map((f) => ({ id: f.id, kind: f.kind, x: Math.round(f.x), y: Math.round(f.y), z: Math.round(f.z), hp: f.hp, state: f.state, anim: f.anim, move: f.moveId, t: f.t, pattern: f.ai.pattern, tick: f.ai.tick })),
-      props: w.props.map((p) => p.state).join(''), pickups: w.pickups.map((p) => ({ kind: p.kind, x: Math.round(p.x), y: Math.round(p.y) })), stats: { ...this.stats }, objects: this.children.length, words: this.fx.boxes(), labels: this.hud.boxes(),
+      props: w.props.map((p) => p.state).join(''), pickups: w.pickups.map((p) => ({ kind: p.kind, x: Math.round(p.x), y: Math.round(p.y) })), lit: w.lit,
+      hazards: w.hazards.map((z) => ({ kind: z.kind, x: Math.round(z.x), y: Math.round(z.y), vx: z.vx, r: z.r, live: z.t >= z.at })), stats: { ...this.stats }, objects: this.children.length, words: this.fx.boxes(), labels: this.hud.boxes(),
     };
   }
 }

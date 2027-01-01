@@ -3,7 +3,7 @@
  * Opens a match on each phone shape, then turns the phone and changes the controls while the fight is running.
  *   node tools/qa/layout.mjs
  */
-import { open } from './browser.mjs';
+import { open, past } from './browser.mjs';
 
 const SHAPES = [[844, 390], [932, 430], [667, 375], [740, 360], [390, 844], [360, 640], [768, 1024], [1024, 768]];
 let bad = 0;
@@ -45,7 +45,7 @@ function judge(name, m) {
 for (const [width, height] of SHAPES) {
   const { browser, page, errors, shot } = await open({ query: '?qa&px=1', viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
   await page.locator('.menus [data-first]').tap();
-  await page.waitForFunction(() => window.__broad.probe().mode === 'playing');
+  await past(page, { tap: true });
   await page.waitForTimeout(250);
   judge(`${width}x${height}`, await measure(page));
   await shot(`layout-${width}x${height}`);

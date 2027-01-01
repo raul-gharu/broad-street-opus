@@ -4,6 +4,754 @@
   "generated_by": "tools/manifest.py",
   "assets": [
     {
+      "id": "scenery-broad-canal",
+      "role": "canal in Broad Street",
+      "path": "public/assets/scenery/broad/canal.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "522x178",
+        "alpha": true,
+        "colours": 37,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 53267
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l6_canal.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-chapel",
+      "role": "chapel in Broad Street",
+      "path": "public/assets/scenery/broad/chapel.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "150x238",
+        "alpha": true,
+        "colours": 35,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 13473
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l6_church.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-clubs",
+      "role": "clubs in Broad Street",
+      "path": "public/assets/scenery/broad/clubs.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "518x196",
+        "alpha": true,
+        "colours": 41,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 33411
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l6_clubs.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-floor",
+      "role": "floor in Broad Street",
+      "path": "public/assets/scenery/broad/floor.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "960x128",
+        "alpha": false,
+        "colours": 16,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 7702
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-granite",
+      "role": "granite in Broad Street",
+      "path": "public/assets/scenery/broad/granite.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "160x124",
+        "alpha": false,
+        "colours": 7,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 2424
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-hall",
+      "role": "hall in Broad Street",
+      "path": "public/assets/scenery/broad/hall.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "488x232",
+        "alpha": true,
+        "colours": 37,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 48653
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l6_hall.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-lamp",
+      "role": "lamp in Broad Street",
+      "path": "public/assets/scenery/broad/lamp.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "46x214",
+        "alpha": true,
+        "colours": 9,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 521
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-library",
+      "role": "library in Broad Street",
+      "path": "public/assets/scenery/broad/library.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "494x226",
+        "alpha": true,
+        "colours": 37,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 42361
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l6_library.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-parapet",
+      "role": "parapet in Broad Street",
+      "path": "public/assets/scenery/broad/parapet.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "120x46",
+        "alpha": true,
+        "colours": 9,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 605
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-pod",
+      "role": "pod in Broad Street",
+      "path": "public/assets/scenery/broad/pod.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "13x15",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 153
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-pub",
+      "role": "pub in Broad Street",
+      "path": "public/assets/scenery/broad/pub.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "388x212",
+        "alpha": true,
+        "colours": 37,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 45031
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l6_pub.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-rope",
+      "role": "rope in Broad Street",
+      "path": "public/assets/scenery/broad/rope.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "96x40",
+        "alpha": true,
+        "colours": 8,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 430
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-shelter",
+      "role": "shelter in Broad Street",
+      "path": "public/assets/scenery/broad/shelter.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "188x128",
+        "alpha": true,
+        "colours": 15,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 1018
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-sign_bar",
+      "role": "sign: bar in Broad Street",
+      "path": "public/assets/scenery/broad/sign_bar.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "66x16",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 516
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-sign_down",
+      "role": "sign: down in Broad Street",
+      "path": "public/assets/scenery/broad/sign_down.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "67x16",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 486
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-sign_late",
+      "role": "sign: late in Broad Street",
+      "path": "public/assets/scenery/broad/sign_late.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "101x21",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 627
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-sign_pub",
+      "role": "sign: pub in Broad Street",
+      "path": "public/assets/scenery/broad/sign_pub.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "130x21",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 718
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-sign_volt",
+      "role": "sign: volt in Broad Street",
+      "path": "public/assets/scenery/broad/sign_volt.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "56x16",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 465
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-sky",
+      "role": "sky in Broad Street",
+      "path": "public/assets/scenery/broad/sky.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "900x236",
+        "alpha": false,
+        "colours": 36,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 63870
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l6_far.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-statue",
+      "role": "statue in Broad Street",
+      "path": "public/assets/scenery/broad/statue.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "74x150",
+        "alpha": true,
+        "colours": 27,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 6595
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l6_statue.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-tower",
+      "role": "tower in Broad Street",
+      "path": "public/assets/scenery/broad/tower.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "143x246",
+        "alpha": true,
+        "colours": 31,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 12345
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l6_tower.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-broad-tram",
+      "role": "tram in Broad Street",
+      "path": "public/assets/scenery/broad/tram.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "721x206",
+        "alpha": true,
+        "colours": 41,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 24597
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l6_tram.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
       "id": "scenery-bullring-bull",
       "role": "bull in the Bullring",
       "path": "public/assets/scenery/bullring/bull.png",
@@ -888,6 +1636,1570 @@
       }
     },
     {
+      "id": "scenery-erdington-angel",
+      "role": "angel in Erdington",
+      "path": "public/assets/scenery/erdington/angel.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "61x150",
+        "alpha": true,
+        "colours": 23,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 8623
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l4_yard.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-ash",
+      "role": "ash in Erdington",
+      "path": "public/assets/scenery/erdington/ash.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "106x150",
+        "alpha": true,
+        "colours": 23,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 7508
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l4_yard.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-ash_far",
+      "role": "ash far in Erdington",
+      "path": "public/assets/scenery/erdington/ash_far.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "52x74",
+        "alpha": true,
+        "colours": 22,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 2466
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l4_yard.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-bridge",
+      "role": "bridge in Erdington",
+      "path": "public/assets/scenery/erdington/bridge.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "577x196",
+        "alpha": true,
+        "colours": 31,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 27968
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l4_bridge.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-church",
+      "role": "church in Erdington",
+      "path": "public/assets/scenery/erdington/church.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "354x232",
+        "alpha": true,
+        "colours": 35,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 33327
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l4_church.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-corner",
+      "role": "corner in Erdington",
+      "path": "public/assets/scenery/erdington/corner.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "167x236",
+        "alpha": true,
+        "colours": 33,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 15865
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l4_corner.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-deck",
+      "role": "deck in Erdington",
+      "path": "public/assets/scenery/erdington/deck.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "320x64",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 448
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-floor",
+      "role": "floor in Erdington",
+      "path": "public/assets/scenery/erdington/floor.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "960x128",
+        "alpha": false,
+        "colours": 15,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 10281
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-fog",
+      "role": "fog in Erdington",
+      "path": "public/assets/scenery/erdington/fog.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "640x132",
+        "alpha": true,
+        "colours": 10,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 3612
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-green",
+      "role": "green in Erdington",
+      "path": "public/assets/scenery/erdington/green.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "960x30",
+        "alpha": false,
+        "colours": 7,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 5299
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-junction",
+      "role": "junction in Erdington",
+      "path": "public/assets/scenery/erdington/junction.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "624x196",
+        "alpha": true,
+        "colours": 27,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 25395
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l4_junction.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-lamp",
+      "role": "lamp in Erdington",
+      "path": "public/assets/scenery/erdington/lamp.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "78x206",
+        "alpha": true,
+        "colours": 8,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 557
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-library",
+      "role": "library in Erdington",
+      "path": "public/assets/scenery/erdington/library.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "462x192",
+        "alpha": true,
+        "colours": 35,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 40252
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l4_library.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-oak",
+      "role": "oak in Erdington",
+      "path": "public/assets/scenery/erdington/oak.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "131x212",
+        "alpha": true,
+        "colours": 23,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 12614
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l4_yard.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-oak_far",
+      "role": "oak far in Erdington",
+      "path": "public/assets/scenery/erdington/oak_far.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "64x104",
+        "alpha": true,
+        "colours": 23,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 4579
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l4_yard.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-pillar",
+      "role": "pillar in Erdington",
+      "path": "public/assets/scenery/erdington/pillar.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "92x236",
+        "alpha": true,
+        "colours": 13,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 1402
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-rail",
+      "role": "rail in Erdington",
+      "path": "public/assets/scenery/erdington/rail.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "96x40",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 271
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-sign_cafe",
+      "role": "sign: cafe in Erdington",
+      "path": "public/assets/scenery/erdington/sign_cafe.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "34x16",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 380
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-sign_chips",
+      "role": "sign: chips in Erdington",
+      "path": "public/assets/scenery/erdington/sign_chips.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "39x16",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 394
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-sky",
+      "role": "sky in Erdington",
+      "path": "public/assets/scenery/erdington/sky.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "900x236",
+        "alpha": false,
+        "colours": 36,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 33703
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l4_far.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-spears",
+      "role": "spears in Erdington",
+      "path": "public/assets/scenery/erdington/spears.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "120x58",
+        "alpha": true,
+        "colours": 13,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 443
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-stones",
+      "role": "stones in Erdington",
+      "path": "public/assets/scenery/erdington/stones.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "65x48",
+        "alpha": true,
+        "colours": 23,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 3675
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l4_yard.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-terrace",
+      "role": "terrace in Erdington",
+      "path": "public/assets/scenery/erdington/terrace.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "407x178",
+        "alpha": true,
+        "colours": 35,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 26994
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l4_terrace.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-yard",
+      "role": "yard in Erdington",
+      "path": "public/assets/scenery/erdington/yard.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "192x112",
+        "alpha": false,
+        "colours": 14,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 1972
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-erdington-yew",
+      "role": "yew in Erdington",
+      "path": "public/assets/scenery/erdington/yew.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "48x76",
+        "alpha": true,
+        "colours": 23,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 4125
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l4_yard.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-alley",
+      "role": "alley in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/alley.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "192x150",
+        "alpha": false,
+        "colours": 19,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 2515
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-balti",
+      "role": "balti in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/balti.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "224x222",
+        "alpha": true,
+        "colours": 39,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 21711
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l5_balti.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-cinema",
+      "role": "cinema in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/cinema.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "371x216",
+        "alpha": true,
+        "colours": 41,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 26426
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l5_cinema.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-festoon",
+      "role": "festoon in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/festoon.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "384x54",
+        "alpha": true,
+        "colours": 8,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 1727
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-floor",
+      "role": "floor in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/floor.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "960x128",
+        "alpha": false,
+        "colours": 18,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 10270
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-gables",
+      "role": "gables in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/gables.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "352x206",
+        "alpha": true,
+        "colours": 41,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 36143
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l5_gables.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-jewel",
+      "role": "jewel in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/jewel.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "254x208",
+        "alpha": true,
+        "colours": 37,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 20835
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l5_jewel.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-lamp",
+      "role": "lamp in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/lamp.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "44x192",
+        "alpha": true,
+        "colours": 9,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 546
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-rail",
+      "role": "rail in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/rail.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "96x34",
+        "alpha": true,
+        "colours": 7,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 290
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-school",
+      "role": "school in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/school.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "505x236",
+        "alpha": true,
+        "colours": 35,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 73783
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l5_school.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-shut",
+      "role": "shut in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/shut.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "128x176",
+        "alpha": false,
+        "colours": 16,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 1114
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-sign_cloth",
+      "role": "sign: cloth in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/sign_cloth.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "54x16",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 449
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-sign_fruit",
+      "role": "sign: fruit in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/sign_fruit.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "118x21",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 744
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-sign_gold",
+      "role": "sign: gold in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/sign_gold.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "34x16",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 341
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-sign_juice",
+      "role": "sign: juice in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/sign_juice.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "64x16",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 482
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-sign_noor",
+      "role": "sign: noor in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/sign_noor.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "127x21",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 817
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-sign_shoes",
+      "role": "sign: shoes in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/sign_shoes.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "43x16",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 384
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-sign_silks",
+      "role": "sign: silks in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/sign_silks.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "36x16",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 319
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-sign_sweets",
+      "role": "sign: sweets in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/sign_sweets.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "143x21",
+        "alpha": true,
+        "colours": 6,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 819
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/scenery/night.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/scenery/night.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-sky",
+      "role": "sky in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/sky.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "900x236",
+        "alpha": false,
+        "colours": 35,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 44205
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l5_far.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "scenery-ladypool-sweets",
+      "role": "sweets in Ladypool Road",
+      "path": "public/assets/scenery/ladypool/sweets.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "271x204",
+        "alpha": true,
+        "colours": 39,
+        "anchor": "bottom edge on the pavement line",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 22823
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/scenery/plates.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/l5_sweets.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
       "id": "scenery-park-bandstand",
       "role": "bandstand in Handsworth Park",
       "path": "public/assets/scenery/park/bandstand.png",
@@ -1636,6 +3948,43 @@
       }
     },
     {
+      "id": "sprites-alderman-1",
+      "role": "The Alderman, boss of stage 6: every animation, single look",
+      "path": "public/assets/sprites/alderman-1.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x1149",
+        "alpha": true,
+        "colours": 54,
+        "anchor": "per frame, between the feet",
+        "frames": 155,
+        "filtering": "nearest",
+        "bytes": 163572
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
       "id": "sprites-anvil-1",
       "role": "Anvil, boss of stage 1: every animation, single look",
       "path": "public/assets/sprites/anvil-1.png",
@@ -1678,13 +4027,13 @@
       "path": "public/assets/sprites/brawler-1.png",
       "status": "approved",
       "technical": {
-        "dimensions": "1024x256",
+        "dimensions": "1024x260",
         "alpha": true,
         "colours": 33,
         "anchor": "per frame, between the feet",
         "frames": 47,
         "filtering": "nearest",
-        "bytes": 43533
+        "bytes": 43639
       },
       "visual_locks": [
         "palette",
@@ -1715,13 +4064,13 @@
       "path": "public/assets/sprites/brawler-2.png",
       "status": "approved",
       "technical": {
-        "dimensions": "1024x256",
+        "dimensions": "1024x260",
         "alpha": true,
         "colours": 33,
         "anchor": "per frame, between the feet",
         "frames": 47,
         "filtering": "nearest",
-        "bytes": 43119
+        "bytes": 43289
       },
       "visual_locks": [
         "palette",
@@ -1752,13 +4101,235 @@
       "path": "public/assets/sprites/brawler-3.png",
       "status": "approved",
       "technical": {
-        "dimensions": "1024x256",
+        "dimensions": "1024x260",
         "alpha": true,
         "colours": 33,
         "anchor": "per frame, between the feet",
         "frames": 47,
         "filtering": "nearest",
-        "bytes": 43179
+        "bytes": 43292
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-brawler-4",
+      "role": "Brawler: every animation, colours for Erdington",
+      "path": "public/assets/sprites/brawler-4.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x260",
+        "alpha": true,
+        "colours": 33,
+        "anchor": "per frame, between the feet",
+        "frames": 47,
+        "filtering": "nearest",
+        "bytes": 43325
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-brawler-5",
+      "role": "Brawler: every animation, colours for Ladypool Road",
+      "path": "public/assets/sprites/brawler-5.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x260",
+        "alpha": true,
+        "colours": 37,
+        "anchor": "per frame, between the feet",
+        "frames": 47,
+        "filtering": "nearest",
+        "bytes": 49536
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-brawler-6",
+      "role": "Brawler: every animation, colours for Broad Street",
+      "path": "public/assets/sprites/brawler-6.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x260",
+        "alpha": true,
+        "colours": 33,
+        "anchor": "per frame, between the feet",
+        "frames": 47,
+        "filtering": "nearest",
+        "bytes": 42112
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-fiend-4",
+      "role": "the erratic one: every animation, colours for Erdington",
+      "path": "public/assets/sprites/fiend-4.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x399",
+        "alpha": true,
+        "colours": 30,
+        "anchor": "per frame, between the feet",
+        "frames": 79,
+        "filtering": "nearest",
+        "bytes": 68954
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-fiend-5",
+      "role": "the erratic one: every animation, colours for Ladypool Road",
+      "path": "public/assets/sprites/fiend-5.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x399",
+        "alpha": true,
+        "colours": 30,
+        "anchor": "per frame, between the feet",
+        "frames": 79,
+        "filtering": "nearest",
+        "bytes": 69162
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-fiend-6",
+      "role": "the erratic one: every animation, colours for Broad Street",
+      "path": "public/assets/sprites/fiend-6.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x399",
+        "alpha": true,
+        "colours": 30,
+        "anchor": "per frame, between the feet",
+        "frames": 79,
+        "filtering": "nearest",
+        "bytes": 68741
       },
       "visual_locks": [
         "palette",
@@ -1821,18 +4392,55 @@
       }
     },
     {
+      "id": "sprites-gauntlet-1",
+      "role": "Gauntlet, boss of stage 4: every animation, single look",
+      "path": "public/assets/sprites/gauntlet-1.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x513",
+        "alpha": true,
+        "colours": 41,
+        "anchor": "per frame, between the feet",
+        "frames": 82,
+        "filtering": "nearest",
+        "bytes": 94637
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
       "id": "sprites-gunman-1",
       "role": "Gunman: every animation, colours for Handsworth Park",
       "path": "public/assets/sprites/gunman-1.png",
       "status": "approved",
       "technical": {
-        "dimensions": "1024x274",
+        "dimensions": "1024x279",
         "alpha": true,
         "colours": 42,
         "anchor": "per frame, between the feet",
         "frames": 47,
         "filtering": "nearest",
-        "bytes": 47834
+        "bytes": 47838
       },
       "visual_locks": [
         "palette",
@@ -1863,13 +4471,13 @@
       "path": "public/assets/sprites/gunman-2.png",
       "status": "approved",
       "technical": {
-        "dimensions": "1024x274",
+        "dimensions": "1024x279",
         "alpha": true,
         "colours": 42,
         "anchor": "per frame, between the feet",
         "frames": 47,
         "filtering": "nearest",
-        "bytes": 48163
+        "bytes": 48040
       },
       "visual_locks": [
         "palette",
@@ -1900,13 +4508,124 @@
       "path": "public/assets/sprites/gunman-3.png",
       "status": "approved",
       "technical": {
-        "dimensions": "1024x274",
+        "dimensions": "1024x279",
         "alpha": true,
         "colours": 42,
         "anchor": "per frame, between the feet",
         "frames": 47,
         "filtering": "nearest",
-        "bytes": 47952
+        "bytes": 47633
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-gunman-4",
+      "role": "Gunman: every animation, colours for Erdington",
+      "path": "public/assets/sprites/gunman-4.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x279",
+        "alpha": true,
+        "colours": 42,
+        "anchor": "per frame, between the feet",
+        "frames": 47,
+        "filtering": "nearest",
+        "bytes": 47935
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-gunman-5",
+      "role": "Gunman: every animation, colours for Ladypool Road",
+      "path": "public/assets/sprites/gunman-5.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x279",
+        "alpha": true,
+        "colours": 40,
+        "anchor": "per frame, between the feet",
+        "frames": 47,
+        "filtering": "nearest",
+        "bytes": 49060
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-gunman-6",
+      "role": "Gunman: every animation, colours for Broad Street",
+      "path": "public/assets/sprites/gunman-6.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x279",
+        "alpha": true,
+        "colours": 42,
+        "anchor": "per frame, between the feet",
+        "frames": 47,
+        "filtering": "nearest",
+        "bytes": 47974
       },
       "visual_locks": [
         "palette",
@@ -1937,13 +4656,13 @@
       "path": "public/assets/sprites/hero-0.png",
       "status": "approved",
       "technical": {
-        "dimensions": "1024x965",
+        "dimensions": "1024x980",
         "alpha": true,
         "colours": 45,
         "anchor": "per frame, between the feet",
-        "frames": 226,
+        "frames": 229,
         "filtering": "nearest",
-        "bytes": 184807
+        "bytes": 187469
       },
       "visual_locks": [
         "palette",
@@ -1974,13 +4693,13 @@
       "path": "public/assets/sprites/hero-1.png",
       "status": "approved",
       "technical": {
-        "dimensions": "1024x965",
+        "dimensions": "1024x980",
         "alpha": true,
         "colours": 49,
         "anchor": "per frame, between the feet",
-        "frames": 226,
+        "frames": 229,
         "filtering": "nearest",
-        "bytes": 194078
+        "bytes": 196999
       },
       "visual_locks": [
         "palette",
@@ -2011,13 +4730,13 @@
       "path": "public/assets/sprites/hero-2.png",
       "status": "approved",
       "technical": {
-        "dimensions": "1024x965",
+        "dimensions": "1024x980",
         "alpha": true,
         "colours": 49,
         "anchor": "per frame, between the feet",
-        "frames": 226,
+        "frames": 229,
         "filtering": "nearest",
-        "bytes": 218167
+        "bytes": 220458
       },
       "visual_locks": [
         "palette",
@@ -2048,13 +4767,13 @@
       "path": "public/assets/sprites/hero-3.png",
       "status": "approved",
       "technical": {
-        "dimensions": "1024x965",
+        "dimensions": "1024x980",
         "alpha": true,
         "colours": 49,
         "anchor": "per frame, between the feet",
-        "frames": 226,
+        "frames": 229,
         "filtering": "nearest",
-        "bytes": 244710
+        "bytes": 249051
       },
       "visual_locks": [
         "palette",
@@ -2118,17 +4837,17 @@
     },
     {
       "id": "sprites-props",
-      "role": "eleven breakable props in three states, and six pickups",
+      "role": "nineteen breakable props in three states, and six pickups",
       "path": "public/assets/sprites/props.png",
       "status": "approved",
       "technical": {
-        "dimensions": "512x234",
+        "dimensions": "512x387",
         "alpha": true,
-        "colours": 94,
+        "colours": 104,
         "anchor": "per frame, at the feet or centre",
-        "frames": 39,
+        "frames": 63,
         "filtering": "nearest",
-        "bytes": 25456
+        "bytes": 47903
       },
       "visual_locks": [
         "palette",
@@ -2202,7 +4921,7 @@
         "anchor": "per frame, between the feet",
         "frames": 68,
         "filtering": "nearest",
-        "bytes": 58388
+        "bytes": 57543
       },
       "visual_locks": [
         "palette",
@@ -2239,7 +4958,7 @@
         "anchor": "per frame, between the feet",
         "frames": 68,
         "filtering": "nearest",
-        "bytes": 57686
+        "bytes": 57097
       },
       "visual_locks": [
         "palette",
@@ -2276,7 +4995,155 @@
         "anchor": "per frame, between the feet",
         "frames": 68,
         "filtering": "nearest",
-        "bytes": 54517
+        "bytes": 53841
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-striker-4",
+      "role": "Striker: every animation, colours for Erdington",
+      "path": "public/assets/sprites/striker-4.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x308",
+        "alpha": true,
+        "colours": 33,
+        "anchor": "per frame, between the feet",
+        "frames": 68,
+        "filtering": "nearest",
+        "bytes": 55536
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-striker-5",
+      "role": "Striker: every animation, colours for Ladypool Road",
+      "path": "public/assets/sprites/striker-5.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x308",
+        "alpha": true,
+        "colours": 33,
+        "anchor": "per frame, between the feet",
+        "frames": 68,
+        "filtering": "nearest",
+        "bytes": 57004
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-striker-6",
+      "role": "Striker: every animation, colours for Broad Street",
+      "path": "public/assets/sprites/striker-6.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x308",
+        "alpha": true,
+        "colours": 32,
+        "anchor": "per frame, between the feet",
+        "frames": 68,
+        "filtering": "nearest",
+        "bytes": 57541
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-tempest-1",
+      "role": "Tempest, boss of stage 5: every animation, single look",
+      "path": "public/assets/sprites/tempest-1.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x539",
+        "alpha": true,
+        "colours": 41,
+        "anchor": "per frame, between the feet",
+        "frames": 104,
+        "filtering": "nearest",
+        "bytes": 107089
       },
       "visual_locks": [
         "palette",
@@ -2313,7 +5180,7 @@
         "anchor": "per frame, between the feet",
         "frames": 57,
         "filtering": "nearest",
-        "bytes": 66717
+        "bytes": 66889
       },
       "visual_locks": [
         "palette",
@@ -2350,7 +5217,7 @@
         "anchor": "per frame, between the feet",
         "frames": 57,
         "filtering": "nearest",
-        "bytes": 66767
+        "bytes": 66866
       },
       "visual_locks": [
         "palette",
@@ -2387,7 +5254,7 @@
         "anchor": "per frame, between the feet",
         "frames": 57,
         "filtering": "nearest",
-        "bytes": 68362
+        "bytes": 68264
       },
       "visual_locks": [
         "palette",
@@ -2413,8 +5280,153 @@
       }
     },
     {
+      "id": "sprites-thug-4",
+      "role": "Enforcer: every animation, colours for Erdington",
+      "path": "public/assets/sprites/thug-4.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x423",
+        "alpha": true,
+        "colours": 44,
+        "anchor": "per frame, between the feet",
+        "frames": 57,
+        "filtering": "nearest",
+        "bytes": 68402
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-thug-5",
+      "role": "Enforcer: every animation, colours for Ladypool Road",
+      "path": "public/assets/sprites/thug-5.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x423",
+        "alpha": true,
+        "colours": 40,
+        "anchor": "per frame, between the feet",
+        "frames": 57,
+        "filtering": "nearest",
+        "bytes": 66525
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "sprites-thug-6",
+      "role": "Enforcer: every animation, colours for Broad Street",
+      "path": "public/assets/sprites/thug-6.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "1024x423",
+        "alpha": true,
+        "colours": 33,
+        "anchor": "per frame, between the feet",
+        "frames": 57,
+        "filtering": "nearest",
+        "bytes": 66331
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "facing",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "authored in code",
+        "url_or_tool": "tools/sprites/bake.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/sprites/bake.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-big_alderman",
+      "role": "portrait of The Alderman, boss of stage 6 (on his name card)",
+      "path": "public/assets/ui/big_alderman.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "148x148",
+        "alpha": false,
+        "colours": 38,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 10200
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_alderman.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
       "id": "ui-big_anvil",
-      "role": "portrait of Anvil, boss of stage 1 (for cards and menus)",
+      "role": "portrait of Anvil, boss of stage 1 (on his name card)",
       "path": "public/assets/ui/big_anvil.png",
       "status": "approved",
       "technical": {
@@ -2424,7 +5436,7 @@
         "anchor": "top left",
         "frames": 1,
         "filtering": "nearest",
-        "bytes": 5903
+        "bytes": 5389
       },
       "visual_locks": [
         "palette",
@@ -2447,111 +5459,9 @@
       }
     },
     {
-      "id": "ui-big_hero0",
-      "role": "portrait of Ellis, suit pristine (for cards and menus)",
-      "path": "public/assets/ui/big_hero0.png",
-      "status": "approved",
-      "technical": {
-        "dimensions": "148x148",
-        "alpha": false,
-        "colours": 37,
-        "anchor": "top left",
-        "frames": 1,
-        "filtering": "nearest",
-        "bytes": 9774
-      },
-      "visual_locks": [
-        "palette",
-        "light-direction"
-      ],
-      "source": {
-        "kind": "generated",
-        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
-        "creator": "Perplexity Computer for Raul Gharu",
-        "created_at": "2026-12-30",
-        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
-        "attribution": "",
-        "prompt_or_source_record": "assets/source/p_hero0.webp"
-      },
-      "verification": {
-        "native_scale_reviewed": true,
-        "in_engine_reviewed": true,
-        "technical_checks_passed": true,
-        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
-      }
-    },
-    {
-      "id": "ui-big_hero1",
-      "role": "portrait of Ellis, suit marked (for cards and menus)",
-      "path": "public/assets/ui/big_hero1.png",
-      "status": "approved",
-      "technical": {
-        "dimensions": "148x148",
-        "alpha": false,
-        "colours": 39,
-        "anchor": "top left",
-        "frames": 1,
-        "filtering": "nearest",
-        "bytes": 10895
-      },
-      "visual_locks": [
-        "palette",
-        "light-direction"
-      ],
-      "source": {
-        "kind": "generated",
-        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
-        "creator": "Perplexity Computer for Raul Gharu",
-        "created_at": "2026-12-30",
-        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
-        "attribution": "",
-        "prompt_or_source_record": "assets/source/p_hero1.webp"
-      },
-      "verification": {
-        "native_scale_reviewed": true,
-        "in_engine_reviewed": true,
-        "technical_checks_passed": true,
-        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
-      }
-    },
-    {
-      "id": "ui-big_hero2",
-      "role": "portrait of Ellis, suit bloodied (for cards and menus)",
-      "path": "public/assets/ui/big_hero2.png",
-      "status": "approved",
-      "technical": {
-        "dimensions": "148x148",
-        "alpha": false,
-        "colours": 38,
-        "anchor": "top left",
-        "frames": 1,
-        "filtering": "nearest",
-        "bytes": 10340
-      },
-      "visual_locks": [
-        "palette",
-        "light-direction"
-      ],
-      "source": {
-        "kind": "generated",
-        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
-        "creator": "Perplexity Computer for Raul Gharu",
-        "created_at": "2026-12-30",
-        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
-        "attribution": "",
-        "prompt_or_source_record": "assets/source/p_hero2.webp"
-      },
-      "verification": {
-        "native_scale_reviewed": true,
-        "in_engine_reviewed": true,
-        "technical_checks_passed": true,
-        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
-      }
-    },
-    {
-      "id": "ui-big_hero3",
-      "role": "portrait of Ellis, suit ruined (for cards and menus)",
-      "path": "public/assets/ui/big_hero3.png",
+      "id": "ui-big_gauntlet",
+      "role": "portrait of Gauntlet, boss of stage 4 (on his name card)",
+      "path": "public/assets/ui/big_gauntlet.png",
       "status": "approved",
       "technical": {
         "dimensions": "148x148",
@@ -2560,7 +5470,7 @@
         "anchor": "top left",
         "frames": 1,
         "filtering": "nearest",
-        "bytes": 10592
+        "bytes": 11218
       },
       "visual_locks": [
         "palette",
@@ -2568,12 +5478,12 @@
       ],
       "source": {
         "kind": "generated",
-        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/ui/portraits.py",
         "creator": "Perplexity Computer for Raul Gharu",
-        "created_at": "2026-12-30",
+        "created_at": "2027-01-01",
         "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
         "attribution": "",
-        "prompt_or_source_record": "assets/source/p_hero3.webp"
+        "prompt_or_source_record": "assets/source/p_gauntlet.webp"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -2584,7 +5494,7 @@
     },
     {
       "id": "ui-big_magpie",
-      "role": "portrait of Magpie, boss of stage 2 (for cards and menus)",
+      "role": "portrait of Magpie, boss of stage 2 (on his name card)",
       "path": "public/assets/ui/big_magpie.png",
       "status": "approved",
       "technical": {
@@ -2594,7 +5504,7 @@
         "anchor": "top left",
         "frames": 1,
         "filtering": "nearest",
-        "bytes": 7625
+        "bytes": 6092
       },
       "visual_locks": [
         "palette",
@@ -2618,7 +5528,7 @@
     },
     {
       "id": "ui-big_sable",
-      "role": "portrait of Sable, boss of stage 3 (for cards and menus)",
+      "role": "portrait of Sable, boss of stage 3 (on his name card)",
       "path": "public/assets/ui/big_sable.png",
       "status": "approved",
       "technical": {
@@ -2628,7 +5538,7 @@
         "anchor": "top left",
         "frames": 1,
         "filtering": "nearest",
-        "bytes": 5735
+        "bytes": 5123
       },
       "visual_locks": [
         "palette",
@@ -2642,6 +5552,74 @@
         "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
         "attribution": "",
         "prompt_or_source_record": "assets/source/p_sable.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-big_tempest",
+      "role": "portrait of Tempest, boss of stage 5 (on his name card)",
+      "path": "public/assets/ui/big_tempest.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "148x148",
+        "alpha": false,
+        "colours": 39,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 9437
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_tempest.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-end",
+      "role": "last picture",
+      "path": "public/assets/ui/end.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "640x360",
+        "alpha": false,
+        "colours": 80,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 64922
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/title.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/end_art.webp"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -2821,18 +5799,52 @@
       }
     },
     {
+      "id": "ui-p_alderman",
+      "role": "portrait of The Alderman, boss of stage 6 (in the corner and on messages)",
+      "path": "public/assets/ui/p_alderman.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "56x56",
+        "alpha": false,
+        "colours": 27,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 2086
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_alderman.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
       "id": "ui-p_anvil",
-      "role": "portrait of Anvil, boss of stage 1 (on screen all the time)",
+      "role": "portrait of Anvil, boss of stage 1 (in the corner and on messages)",
       "path": "public/assets/ui/p_anvil.png",
       "status": "approved",
       "technical": {
         "dimensions": "56x56",
         "alpha": false,
-        "colours": 20,
+        "colours": 24,
         "anchor": "top left",
         "frames": 1,
         "filtering": "nearest",
-        "bytes": 1713
+        "bytes": 1710
       },
       "visual_locks": [
         "palette",
@@ -2855,18 +5867,120 @@
       }
     },
     {
+      "id": "ui-p_gauntlet",
+      "role": "portrait of Gauntlet, boss of stage 4 (in the corner and on messages)",
+      "path": "public/assets/ui/p_gauntlet.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "56x56",
+        "alpha": false,
+        "colours": 29,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 2612
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_gauntlet.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-p_grace",
+      "role": "portrait of Grace, his sister (in the corner and on messages)",
+      "path": "public/assets/ui/p_grace.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "56x56",
+        "alpha": false,
+        "colours": 27,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 1840
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_grace.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-p_haris",
+      "role": "portrait of Haris, the groom (in the corner and on messages)",
+      "path": "public/assets/ui/p_haris.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "56x56",
+        "alpha": false,
+        "colours": 30,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 2196
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_haris.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
       "id": "ui-p_hero0",
-      "role": "portrait of Ellis, suit pristine (on screen all the time)",
+      "role": "portrait of Ellis, suit pristine (in the corner and on messages)",
       "path": "public/assets/ui/p_hero0.png",
       "status": "approved",
       "technical": {
         "dimensions": "56x56",
         "alpha": false,
-        "colours": 26,
+        "colours": 27,
         "anchor": "top left",
         "frames": 1,
         "filtering": "nearest",
-        "bytes": 1497
+        "bytes": 1639
       },
       "visual_locks": [
         "palette",
@@ -2890,17 +6004,17 @@
     },
     {
       "id": "ui-p_hero1",
-      "role": "portrait of Ellis, suit marked (on screen all the time)",
+      "role": "portrait of Ellis, suit marked (in the corner and on messages)",
       "path": "public/assets/ui/p_hero1.png",
       "status": "approved",
       "technical": {
         "dimensions": "56x56",
         "alpha": false,
-        "colours": 26,
+        "colours": 25,
         "anchor": "top left",
         "frames": 1,
         "filtering": "nearest",
-        "bytes": 1587
+        "bytes": 1487
       },
       "visual_locks": [
         "palette",
@@ -2924,7 +6038,7 @@
     },
     {
       "id": "ui-p_hero2",
-      "role": "portrait of Ellis, suit bloodied (on screen all the time)",
+      "role": "portrait of Ellis, suit bloodied (in the corner and on messages)",
       "path": "public/assets/ui/p_hero2.png",
       "status": "approved",
       "technical": {
@@ -2934,7 +6048,7 @@
         "anchor": "top left",
         "frames": 1,
         "filtering": "nearest",
-        "bytes": 2069
+        "bytes": 1656
       },
       "visual_locks": [
         "palette",
@@ -2958,17 +6072,17 @@
     },
     {
       "id": "ui-p_hero3",
-      "role": "portrait of Ellis, suit ruined (on screen all the time)",
+      "role": "portrait of Ellis, suit ruined (in the corner and on messages)",
       "path": "public/assets/ui/p_hero3.png",
       "status": "approved",
       "technical": {
         "dimensions": "56x56",
         "alpha": false,
-        "colours": 29,
+        "colours": 28,
         "anchor": "top left",
         "frames": 1,
         "filtering": "nearest",
-        "bytes": 1983
+        "bytes": 1869
       },
       "visual_locks": [
         "palette",
@@ -2992,7 +6106,7 @@
     },
     {
       "id": "ui-p_magpie",
-      "role": "portrait of Magpie, boss of stage 2 (on screen all the time)",
+      "role": "portrait of Magpie, boss of stage 2 (in the corner and on messages)",
       "path": "public/assets/ui/p_magpie.png",
       "status": "approved",
       "technical": {
@@ -3002,7 +6116,7 @@
         "anchor": "top left",
         "frames": 1,
         "filtering": "nearest",
-        "bytes": 1803
+        "bytes": 1788
       },
       "visual_locks": [
         "palette",
@@ -3025,18 +6139,52 @@
       }
     },
     {
+      "id": "ui-p_noor",
+      "role": "portrait of Auntie Noor (in the corner and on messages)",
+      "path": "public/assets/ui/p_noor.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "56x56",
+        "alpha": false,
+        "colours": 29,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 2321
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_noor.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
       "id": "ui-p_sable",
-      "role": "portrait of Sable, boss of stage 3 (on screen all the time)",
+      "role": "portrait of Sable, boss of stage 3 (in the corner and on messages)",
       "path": "public/assets/ui/p_sable.png",
       "status": "approved",
       "technical": {
         "dimensions": "56x56",
         "alpha": false,
-        "colours": 18,
+        "colours": 21,
         "anchor": "top left",
         "frames": 1,
         "filtering": "nearest",
-        "bytes": 1443
+        "bytes": 1480
       },
       "visual_locks": [
         "palette",
@@ -3050,6 +6198,482 @@
         "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
         "attribution": "",
         "prompt_or_source_record": "assets/source/p_sable.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-p_tempest",
+      "role": "portrait of Tempest, boss of stage 5 (in the corner and on messages)",
+      "path": "public/assets/ui/p_tempest.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "56x56",
+        "alpha": false,
+        "colours": 27,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 2162
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_tempest.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-p_unknown",
+      "role": "portrait of whoever keeps texting him (in the corner and on messages)",
+      "path": "public/assets/ui/p_unknown.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "56x56",
+        "alpha": false,
+        "colours": 4,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 536
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_alderman.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-talk_alderman",
+      "role": "portrait of The Alderman, boss of stage 6 (cut out, for talking face to face)",
+      "path": "public/assets/ui/talk_alderman.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "223x217",
+        "alpha": true,
+        "colours": 45,
+        "anchor": "bottom centre",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 7558
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_alderman.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-talk_anvil",
+      "role": "portrait of Anvil, boss of stage 1 (cut out, for talking face to face)",
+      "path": "public/assets/ui/talk_anvil.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "242x217",
+        "alpha": true,
+        "colours": 39,
+        "anchor": "bottom centre",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 5447
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_anvil.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-talk_gauntlet",
+      "role": "portrait of Gauntlet, boss of stage 4 (cut out, for talking face to face)",
+      "path": "public/assets/ui/talk_gauntlet.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "224x217",
+        "alpha": true,
+        "colours": 43,
+        "anchor": "bottom centre",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 8854
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_gauntlet.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-talk_haris",
+      "role": "portrait of Haris, the groom (cut out, for talking face to face)",
+      "path": "public/assets/ui/talk_haris.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "223x217",
+        "alpha": true,
+        "colours": 39,
+        "anchor": "bottom centre",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 8599
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_haris.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-talk_hero0",
+      "role": "portrait of Ellis, suit pristine (cut out, for talking face to face)",
+      "path": "public/assets/ui/talk_hero0.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "235x217",
+        "alpha": true,
+        "colours": 32,
+        "anchor": "bottom centre",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 4942
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_hero0.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-talk_hero1",
+      "role": "portrait of Ellis, suit marked (cut out, for talking face to face)",
+      "path": "public/assets/ui/talk_hero1.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "235x217",
+        "alpha": true,
+        "colours": 34,
+        "anchor": "bottom centre",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 5805
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_hero1.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-talk_hero2",
+      "role": "portrait of Ellis, suit bloodied (cut out, for talking face to face)",
+      "path": "public/assets/ui/talk_hero2.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "235x217",
+        "alpha": true,
+        "colours": 35,
+        "anchor": "bottom centre",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 5731
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_hero2.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-talk_hero3",
+      "role": "portrait of Ellis, suit ruined (cut out, for talking face to face)",
+      "path": "public/assets/ui/talk_hero3.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "235x217",
+        "alpha": true,
+        "colours": 38,
+        "anchor": "bottom centre",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 7407
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_hero3.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-talk_magpie",
+      "role": "portrait of Magpie, boss of stage 2 (cut out, for talking face to face)",
+      "path": "public/assets/ui/talk_magpie.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "237x217",
+        "alpha": true,
+        "colours": 41,
+        "anchor": "bottom centre",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 5901
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_magpie.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-talk_sable",
+      "role": "portrait of Sable, boss of stage 3 (cut out, for talking face to face)",
+      "path": "public/assets/ui/talk_sable.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "239x217",
+        "alpha": true,
+        "colours": 33,
+        "anchor": "bottom centre",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 5086
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_sable.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-talk_tempest",
+      "role": "portrait of Tempest, boss of stage 5 (cut out, for talking face to face)",
+      "path": "public/assets/ui/talk_tempest.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "224x217",
+        "alpha": true,
+        "colours": 44,
+        "anchor": "bottom centre",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 8091
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "gpt-image-2.6-flare, then tools/ui/portraits.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2027-01-01",
+        "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
+        "attribution": "",
+        "prompt_or_source_record": "assets/source/p_tempest.webp"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-thumb_broad",
+      "role": "picture of Broad Street for the stage list",
+      "path": "public/assets/ui/thumb_broad.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "200x112",
+        "alpha": false,
+        "colours": 64,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 8598
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "capture of the running game",
+        "url_or_tool": "tools/qa/thumbs.mjs",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/qa/thumbs.mjs"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -3127,6 +6751,74 @@
       }
     },
     {
+      "id": "ui-thumb_erdington",
+      "role": "picture of Erdington for the stage list",
+      "path": "public/assets/ui/thumb_erdington.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "200x112",
+        "alpha": false,
+        "colours": 63,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 6722
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "capture of the running game",
+        "url_or_tool": "tools/qa/thumbs.mjs",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/qa/thumbs.mjs"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "ui-thumb_ladypool",
+      "role": "picture of Ladypool Road for the stage list",
+      "path": "public/assets/ui/thumb_ladypool.png",
+      "status": "approved",
+      "technical": {
+        "dimensions": "200x112",
+        "alpha": false,
+        "colours": 64,
+        "anchor": "top left",
+        "frames": 1,
+        "filtering": "nearest",
+        "bytes": 7940
+      },
+      "visual_locks": [
+        "palette",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "capture of the running game",
+        "url_or_tool": "tools/qa/thumbs.mjs",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/qa/thumbs.mjs"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
       "id": "ui-thumb_park",
       "role": "picture of Handsworth Park for the stage list",
       "path": "public/assets/ui/thumb_park.png",
@@ -3168,11 +6860,11 @@
       "technical": {
         "dimensions": "640x360",
         "alpha": false,
-        "colours": 72,
+        "colours": 80,
         "anchor": "top left",
         "frames": 1,
         "filtering": "nearest",
-        "bytes": 59745
+        "bytes": 95469
       },
       "visual_locks": [
         "palette",
@@ -3182,7 +6874,7 @@
         "kind": "generated",
         "url_or_tool": "Google Generative AI (the file names no model), then tools/ui/title.py",
         "creator": "Perplexity Computer for Raul Gharu",
-        "created_at": "2026-12-30",
+        "created_at": "2027-01-01",
         "license": "Generated for this project. No third-party licence applies; the image services' own terms do.",
         "attribution": "",
         "prompt_or_source_record": "assets/source/title_art.webp"
@@ -3192,6 +6884,56 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": "Perplexity Computer, from contact sheets and browser playthroughs. Not yet reviewed by a person."
+      }
+    },
+    {
+      "id": "audio-broad-boss",
+      "role": "boss layer for Broad Street",
+      "path": "public/assets/audio/broad-boss.mp3",
+      "status": "approved",
+      "technical": {
+        "seconds": 52.05,
+        "sounds": 1,
+        "bytes": 729643
+      },
+      "source": {
+        "kind": "synthesised in code",
+        "url_or_tool": "tools/audio/music.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/audio/music.py"
+      },
+      "verification": {
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Checked by measurement and by an automated listening review. Not yet heard by a person."
+      }
+    },
+    {
+      "id": "audio-broad",
+      "role": "music for Broad Street",
+      "path": "public/assets/audio/broad.mp3",
+      "status": "approved",
+      "technical": {
+        "seconds": 52.05,
+        "sounds": 1,
+        "bytes": 729643
+      },
+      "source": {
+        "kind": "synthesised in code",
+        "url_or_tool": "tools/audio/music.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/audio/music.py"
+      },
+      "verification": {
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Checked by measurement and by an automated listening review. Not yet heard by a person."
       }
     },
     {
@@ -3295,6 +7037,106 @@
       }
     },
     {
+      "id": "audio-erdington-boss",
+      "role": "boss layer for Erdington",
+      "path": "public/assets/audio/erdington-boss.mp3",
+      "status": "approved",
+      "technical": {
+        "seconds": 46.56,
+        "sounds": 1,
+        "bytes": 652843
+      },
+      "source": {
+        "kind": "synthesised in code",
+        "url_or_tool": "tools/audio/music.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/audio/music.py"
+      },
+      "verification": {
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Checked by measurement and by an automated listening review. Not yet heard by a person."
+      }
+    },
+    {
+      "id": "audio-erdington",
+      "role": "music for Erdington",
+      "path": "public/assets/audio/erdington.mp3",
+      "status": "approved",
+      "technical": {
+        "seconds": 46.56,
+        "sounds": 1,
+        "bytes": 652843
+      },
+      "source": {
+        "kind": "synthesised in code",
+        "url_or_tool": "tools/audio/music.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/audio/music.py"
+      },
+      "verification": {
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Checked by measurement and by an automated listening review. Not yet heard by a person."
+      }
+    },
+    {
+      "id": "audio-ladypool-boss",
+      "role": "boss layer for Ladypool Road",
+      "path": "public/assets/audio/ladypool-boss.mp3",
+      "status": "approved",
+      "technical": {
+        "seconds": 44.49,
+        "sounds": 1,
+        "bytes": 623586
+      },
+      "source": {
+        "kind": "synthesised in code",
+        "url_or_tool": "tools/audio/music.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/audio/music.py"
+      },
+      "verification": {
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Checked by measurement and by an automated listening review. Not yet heard by a person."
+      }
+    },
+    {
+      "id": "audio-ladypool",
+      "role": "music for Ladypool Road",
+      "path": "public/assets/audio/ladypool.mp3",
+      "status": "approved",
+      "technical": {
+        "seconds": 44.49,
+        "sounds": 1,
+        "bytes": 623586
+      },
+      "source": {
+        "kind": "synthesised in code",
+        "url_or_tool": "tools/audio/music.py",
+        "creator": "Perplexity Computer for Raul Gharu",
+        "created_at": "2026-12-30",
+        "license": "Made for this project. No third-party licence applies.",
+        "attribution": "",
+        "prompt_or_source_record": "tools/audio/music.py"
+      },
+      "verification": {
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "Checked by measurement and by an automated listening review. Not yet heard by a person."
+      }
+    },
+    {
       "id": "audio-park-boss",
       "role": "boss layer for Handsworth Park",
       "path": "public/assets/audio/park-boss.mp3",
@@ -3350,9 +7192,9 @@
       "path": "public/assets/audio/sfx.flac",
       "status": "approved",
       "technical": {
-        "seconds": 35.2,
-        "sounds": 64,
-        "bytes": 946684
+        "seconds": 54.39,
+        "sounds": 83,
+        "bytes": 1447470
       },
       "source": {
         "kind": "synthesised in code",

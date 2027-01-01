@@ -1,4 +1,4 @@
-"""Title backdrop and logo."""
+"""Title and ending pictures, and the logo."""
 import pathlib
 import sys
 
@@ -13,10 +13,10 @@ import forge_hibit as hibit  # noqa: E402
 OUT = ROOT / "public/assets/ui"
 
 
-def backdrop():
-    a = np.array(Image.open(ROOT / "assets/source/title_art.webp").convert("RGB"))
-    idx, pal = hibit.pixelize_plate(a, 640, 360, colors=72)
-    Image.fromarray(np.asarray(pal, np.uint8)[idx], "RGB").save(OUT / "title.png", optimize=True)
+def backdrop(name):
+    a = np.array(Image.open(ROOT / f"assets/source/{name}_art.webp").convert("RGB"))
+    idx, pal = hibit.pixelize_plate(a, 640, 360, colors=80)
+    Image.fromarray(np.asarray(pal, np.uint8)[idx], "RGB").save(OUT / f"{name}.png", optimize=True)
 
 
 def word(text, size=41, scale=2, track=2):
@@ -117,6 +117,7 @@ def icons():
 
 
 if __name__ == "__main__":
-    backdrop()
+    backdrop("title")
+    backdrop("end")
     logo()
     icons()

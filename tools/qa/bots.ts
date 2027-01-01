@@ -1,8 +1,9 @@
 /** Headless players. They only press buttons, so what they prove holds for a person too. */
 import { AIM_LOCK, AIM_TRACK } from '../../src/sim/foes';
+import { LINE, TRAM } from '../../src/sim/hazards';
 import { Rng } from '../../src/sim/rng';
 import { emptyPad, type Pad } from '../../src/sim/rules';
-import type { Ev, Fighter } from '../../src/sim/types';
+import type { Ev, Fighter, Pickup } from '../../src/sim/types';
 import { FLOOR0, FLOOR1, World, type WorldOptions } from '../../src/sim/world';
 
 export type Bot = (w: World, rng: Rng, mem: Record<string, number>) => Pad;
@@ -28,14 +29,25 @@ function walkTo(w: World, p: Pad, x: number, y: number, slack = 6): void {
   p.y = Math.abs(dy) > 4 ? Math.sign(dy) : 0;
 }
 
+/** Something worth picking up on the way. If a second of walking gets no nearer to it, there is a bollard in between and it can stay there. */
+function loot(w: World, mem: Record<string, number>, back: number, ahead: number): Pickup | undefined {
+  const h = w.hero;
+  const k = w.pickups.find((q) => q.x > h.x - back && q.x < h.x + ahead && q.id !== mem.leave);
+  if (!k) return undefined;
+  const d = Math.hypot(k.x - h.x, k.y - h.y);
+  if (mem.lootId !== k.id || d < (mem.lootD ?? 1e9) - 2) Object.assign(mem, { lootId: k.id, lootD: d, lootT: w.tick });
+  if (w.tick - (mem.lootT ?? 0) > 60) mem.leave = k.id;
+  return k;
+}
+
 /** Walks at the nearest enemy and hammers buttons. */
 export const masher: Bot = (w, rng, mem) => {
   const p = emptyPad();
   const t = target(w);
   if (w.phase === 'advance' || !t) {
     p.x = 1;
-    const loot = w.pickups.find((k) => k.x > w.hero.x - 60 && k.x < w.hero.x + 200);
-    if (loot) p.y = Math.abs(loot.y - w.hero.y) > 5 ? Math.sign(loot.y - w.hero.y) : 0;
+    const k = loot(w, mem, 60, 200);
+    if (k) p.y = Math.abs(k.y - w.hero.y) > 5 ? Math.sign(k.y - w.hero.y) : 0;
     return p;
   }
   const side = t.x > w.hero.x ? 1 : -1;
@@ -51,16 +63,56 @@ export const masher: Bot = (w, rng, mem) => {
   return p;
 };
 
+/** Gets out of the way of anything marked on the ground. True when that is all he can do this tick. */
+function shelter(w: World, p: Pad, t: number): boolean {
+  const h = w.hero;
+  const mid = (FLOOR0 + FLOOR1) / 2;
+  for (const z of w.hazards) {
+    const dy = h.y - z.y;
+    if (z.kind === 'tram') {
+      if (h.y > TRAM.front + 4) continue;
+      p.y = 1;
+      return true;
+    }
+    if (z.kind === 'tile' || z.kind === 'bolt') {
+      const dx = h.x - z.x;
+      if ((dx / (z.r + 8)) ** 2 + (dy / (z.r * 0.46 + 6)) ** 2 > 1) continue;
+      p.x = dx >= 0 ? 1 : -1;
+      p.y = dy === 0 ? (h.y > mid ? -1 : 1) : Math.sign(dy);
+      if (h.y + p.y * 20 > FLOOR1 || h.y + p.y * 20 < FLOOR0) p.y = 0;
+      return true;
+    }
+    if (Math.abs(dy) > LINE + 5) continue;
+    const near = (h.x - z.x) * z.vx > 0 ? Math.abs(h.x - z.x) : 1e9;
+    if (z.kind === 'shock' && (near > 1e8 || near > 300)) continue;
+    if (z.kind === 'shock' && z.t > z.at && near < 70) {
+      p.jump = t % 2 === 0;
+      return true;
+    }
+    p.y = dy === 0 ? (h.y > mid ? -1 : 1) : Math.sign(dy);
+    if (h.y + p.y * 20 > FLOOR1 || h.y + p.y * 20 < FLOOR0) p.y = -p.y;
+    return true;
+  }
+  return false;
+}
+
 /** Reads wind-ups, steps off sight lines, finishes chains and spends Focus well. */
 export const skilled: Bot = (w, rng, mem) => {
   const p = emptyPad();
   const h = w.hero;
   const t = target(w);
   mem.t = (mem.t ?? 0) + 1;
+  // in somebody's grip: every press counts
+  if (h.state === 'held') {
+    p.light = mem.t % 4 < 2;
+    return p;
+  }
+  // one warning in six goes unnoticed, as it would
+  if (w.hazards.length && (w.tick >> 5) % 6 !== 0 && shelter(w, p, mem.t)) return p;
   if (w.phase === 'advance' || !t) {
     p.x = 1;
-    const loot = w.pickups.find((k) => k.x > h.x - 30 && k.x < h.x + 220);
-    if (loot) walkTo(w, p, loot.x, loot.y, 4);
+    const k = loot(w, mem, 30, 220);
+    if (k) walkTo(w, p, k.x, k.y, 4);
     return p;
   }
   // danger first
@@ -71,8 +123,16 @@ export const skilled: Bot = (w, rng, mem) => {
     const hit = m && f.state === 'attack' ? m.hits.find((k) => f.t <= k.to) : null;
     const soon = hit && hit.from - f.t < 7 && dx < hit.x1 + 40 && dy < hit.lane + 8;
     const beam = f.state === 'act' && (f.ai.pattern === 'aim' ? f.ai.aim > AIM_TRACK && f.ai.aim < AIM_TRACK + AIM_LOCK : f.ai.pattern === 'burst' || f.ai.pattern === 'fan');
-    const rush = f.state === 'act' && (f.ai.pattern === 'charge' || f.ai.pattern === 'cut') && dy < 26 && (h.x - f.x) * f.face > -10 && dx < 190;
+    const rush = f.state === 'act' && (f.ai.pattern === 'charge' || f.ai.pattern === 'cut' || f.ai.pattern === 'grasp') && dy < 26 && (h.x - f.x) * f.face > -10 && dx < 190;
     const blast = f.state === 'act' && (f.ai.pattern === 'leap' || f.ai.pattern === 'dive') && f.z > 0 && f.vz < -4 && Math.abs(h.x - f.x) < 100;
+    if (f.ai.pattern === 'whirl' && f.state === 'act' && dx < 150 && dy < 60) {
+      // against the wind, and a dash when it is about to win
+      p.x = f.x > h.x ? -1 : 1;
+      if (h.x < w.cam + 60 || h.x > w.cam + 580) p.x = -p.x;
+      p.y = h.y > (FLOOR0 + FLOOR1) / 2 ? -1 : 1;
+      p.dash = dx < 80 && mem.t % 2 === 0;
+      return p;
+    }
     if (f.ai.pattern === 'counter' && f.state === 'act' && dx < 90) {
       p.x = f.x > h.x ? -1 : 1;
       return p;
@@ -113,6 +173,11 @@ export const skilled: Bot = (w, rng, mem) => {
   if (dx < 60 && dy < 13) {
     p.x = 0;
     const tap = mem.t % 4 < 2;
+    // an iron forearm in the way: knock it aside
+    if (t.ai.pattern === 'guard' && t.state === 'act' && h.state !== 'attack') {
+      p.heavy = tap;
+      return p;
+    }
     if (h.state === 'attack') {
       // jab, cross, hook, then the spinning kick or the uppercut
       if (h.moveId === 'hook' && rng.chance(0.5)) p.heavy = tap;

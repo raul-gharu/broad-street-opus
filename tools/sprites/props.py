@@ -1,4 +1,4 @@
-"""Eleven destructible props (intact, damaged, wrecked) and six pickups, modelled with the same renderer, light and
+"""Nineteen destructible props (intact, damaged, wrecked) and six pickups, modelled with the same renderer, light and
 hi-bit finish as the fighters so they sit in the same world.
 
     python props.py            -> public/assets/sprites/props.png + props.json
@@ -29,7 +29,7 @@ R = dict(
     crust=ramp("#5c280c", "#94501a", "#d08a34", "#f0b85c", "#ffe09c"), curry=ramp("#6a1c06", "#a43c0a", "#e06c14", "#ff9c34", "#ffcc78"),
     glass=ramp("#1c2c14", "#2e4a1e", "#4a7430", "#7cac50", "#c4e490"), paper=ramp("#8c8890", "#bcb8bc", "#eae4dc", "#ffffff", "#ffffff"),
     notes=ramp("#12341c", "#1e5a30", "#34884a", "#64b872", "#a8e4a8"), bacon=ramp("#5c1418", "#96282a", "#d05048", "#f08c78", "#ffc4b0"),
-    gun=ramp("#0c0c12", "#1c1d26", "#3a3d4a", "#747a8a", "#c4ccd8"),
+    gun=ramp("#0c0c12", "#1c1d26", "#3a3d4a", "#747a8a", "#c4ccd8"), pink=ramp("#4c0c38", "#861658", "#cc2c86", "#f468b0", "#ffb8dc"), violet=ramp("#240c48", "#421a80", "#6c34b8", "#9c64e4", "#d0a4ff"),
 )
 I = np.eye(3)
 
@@ -243,6 +243,118 @@ def alleybin():
     return k
 
 
+# ---------------------------------------------------------------- Erdington, Ladypool Road and Broad Street
+def trolley():
+    k = Kit()
+    for z in (-0.17, 0.17):
+        k.tube((-0.30, 0.16, z), (0.30, 0.16, z), 0.014, 0.014, "steel").tube((-0.34, 0.78, z * 1.25), (0.36, 0.70, z * 1.1), 0.016, 0.016, "steel").tube((-0.30, 0.16, z), (-0.40, 0.90, z * 1.2), 0.016, 0.016, "steel")
+        k.tube((-0.28, 0.40, z * 1.1), (0.30, 0.36, z), 0.012, 0.012, "steel")
+        for i in range(7):
+            x = -0.27 + i * 0.096
+            k.tube((x, 0.38, z * 1.08), (x + 0.02, 0.76 - i * 0.008, z * 1.2), 0.009, 0.009, "steel")
+        for x in (-0.27, 0.27):
+            k.cyl((x, 0.06, z), 0.020, 0.058, 0.058, "rubber", (0, 90, 90), 0.006)
+    for i in range(4):
+        k.tube((0.31, 0.40 + i * 0.10, -0.18), (0.33, 0.40 + i * 0.10, 0.18), 0.009, 0.009, "steel")
+    k.tube((-0.41, 0.91, -0.24), (-0.41, 0.91, 0.24), 0.026, 0.026, "red").ball((0.02, 0.50, 0.0), (0.16, 0.12, 0.13), "rubber").ball((-0.14, 0.55, 0.03), (0.11, 0.13, 0.11), "blue").box((0.16, 0.52, 0.02), (0.07, 0.11, 0.09), "pale", (20, 12, 0))
+    return k
+
+
+def wheelie():
+    k = Kit()
+    k.box((0, 0.48, 0), (0.185, 0.36, 0.19), "bin", rnd=0.03).box((0, 0.90, 0.0), (0.205, 0.035, 0.215), "red", (0, 0, 5), rnd=0.02).box((0, 0.84, 0.19), (0.195, 0.020, 0.012), "bin").tube((-0.17, 0.90, -0.22), (0.17, 0.90, -0.22), 0.018, 0.018, "rubber")
+    for s in (-1, 1):
+        k.cyl((0.17 * s, 0.09, -0.13), 0.026, 0.088, 0.088, "rubber", (0, 90, 0))
+    k.box((0, 0.56, 0.192), (0.075, 0.085, 0.006), "paper")
+    for j, y in enumerate((0.60, 0.52)):
+        k.box((-0.01, y, 0.198), (0.045, 0.016, 0.006), "dark", (0, 8 - j * 14, 0))
+    return k
+
+
+def barrier():
+    k = Kit()
+    for y in (0.40, 0.74):
+        for i in range(6):
+            k.box((-0.50 + i * 0.20, y, 0), (0.10, 0.075, 0.018), "orange" if i % 2 else "paper", rnd=0.008)
+    for s in (-1, 1):
+        k.box((0.50 * s, 0.44, 0), (0.030, 0.42, 0.026), "orange").box((0.50 * s, 0.03, 0), (0.06, 0.03, 0.22), "rubber")
+    k.cyl((0.42, 0.94, 0), 0.055, 0.060, 0.050, "yellow").cyl((0.42, 0.875, 0), 0.014, 0.045, 0.045, "iron")
+    return k
+
+
+def fruit():
+    """A greengrocer's display: crates propped on crates, all of it bright."""
+    k = Kit()
+    r = np.random.default_rng(6)
+    rows = ((-0.30, 0.36, ("orange", "curry")), (0.02, 0.36, ("apple", "glass")), (0.34, 0.36, ("red", "bacon")))
+    for x, y, (a, b) in rows:
+        k.box((x, y - 0.20, -0.02), (0.145, 0.15, 0.17), "green").box((x, y, 0.06), (0.155, 0.060, 0.17), "pale", (0, 0, 20))
+        for i in range(14):
+            px, pz = r.uniform(-0.12, 0.12), r.uniform(-0.14, 0.15)
+            k.ball((x + px, y + 0.095 - pz * 0.34 + r.uniform(0, 0.03), 0.06 + pz), 0.040, a if i % 4 else b)
+    k.box((0.02, 0.70, -0.20), (0.50, 0.012, 0.16), "red", (0, 0, 14))
+    for i in range(5):
+        k.box((-0.39 + i * 0.205, 0.712, -0.19), (0.050, 0.010, 0.162), "paper", (0, 0, 14))
+    for s in (-1, 1):
+        k.tube((0.02 + 0.47 * s, 0.10, -0.24), (0.02 + 0.47 * s, 0.72, -0.30), 0.014, 0.014, "iron")
+    return k
+
+
+def rail():
+    """Lengths of bright cloth on a wheeled rail, pulled out on to the pavement."""
+    k = Kit()
+    for s in (-1, 1):
+        k.tube((0.46 * s, 0.05, 0), (0.46 * s, 1.02, 0), 0.016, 0.016, "steel").tube((0.46 * s, 0.06, -0.17), (0.46 * s, 0.06, 0.17), 0.016, 0.016, "steel")
+        for z in (-0.16, 0.16):
+            k.ball((0.46 * s, 0.03, z), 0.030, "rubber")
+    k.tube((-0.48, 1.02, 0), (0.48, 1.02, 0), 0.016, 0.016, "steel")
+    for i, m in enumerate(("red", "gold", "cobalt", "pink", "green", "orange", "violet")):
+        x = -0.37 + i * 0.124
+        k.box((x, 0.64 + 0.01 * (i % 3), 0.0), (0.050, 0.34, 0.085), m, (6 - (i % 3) * 6, 0, 0), rnd=0.03).box((x, 0.335 + 0.01 * (i % 3), 0.01), (0.052, 0.022, 0.088), "gold", (6 - (i % 3) * 6, 0, 0), rnd=0.01)
+    return k
+
+
+def rope():
+    """Two brass posts and a velvet rope: whoever owns the door owns these."""
+    k = Kit()
+    for s in (-1, 1):
+        x = 0.44 * s
+        k.cyl((x, 0.022, 0), 0.022, 0.120, 0.105, "gold").tube((x, 0.04, 0), (x, 0.82, 0), 0.026, 0.024, "gold").ball((x, 0.87, 0), 0.050, "gold").cyl((x, 0.74, 0), 0.018, 0.040, 0.040, "gold")
+    last = None
+    for i in range(9):
+        u = i / 8
+        p = (-0.44 + 0.88 * u, 0.74 - 0.22 * (1 - (2 * u - 1) ** 2), 0.02)
+        if last:
+            k.tube(last, p, 0.028, 0.028, "red")
+        last = p
+    return k
+
+
+def board():
+    """A pavement board with tonight's prices chalked on it."""
+    k = Kit()
+    k.box((0, 0.44, 0.10), (0.235, 0.42, 0.016), "wood", (0, 0, -12)).box((0, 0.46, 0.122), (0.195, 0.345, 0.010), "dark", (0, 0, -12)).box((0, 0.44, -0.12), (0.235, 0.42, 0.016), "wood", (0, 0, 12))
+    for i, (w, m) in enumerate(((0.14, "pink"), (0.11, "paper"), (0.13, "yellow"), (0.08, "paper"), (0.12, "cobalt"))):
+        y = 0.68 - i * 0.105
+        k.box((-0.02 + (i % 2) * 0.03, y, 0.160 - (0.68 - y) * -0.16 - 0.052), (w, 0.018, 0.006), m, (0, 3 - i * 2, -12), rnd=0.004)
+    return k
+
+
+def keg():
+    k = Kit()
+    for j, (x, z) in enumerate(((-0.20, 0.02), (0.22, -0.03))):
+        k.cyl((x, 0.28, z), 0.26, 0.170, 0.170, "steel", rnd=0.03)
+        for y in (0.05, 0.20, 0.38, 0.53):
+            k.cyl((x, y, z), 0.016, 0.186, 0.186, "steel")
+        k.cyl((x, 0.575, z), 0.012, 0.115, 0.115, "iron").ball((x, 0.60, z), 0.040, "gold")
+    k.cyl((0.01, 0.84, 0.0), 0.25, 0.168, 0.168, "steel", rnd=0.03)
+    for y in (0.63, 0.77, 0.93, 1.07):
+        k.cyl((0.01, y, 0.0), 0.015, 0.184, 0.184, "steel")
+    k.cyl((0.01, 0.85, 0.0), 0.050, 0.187, 0.187, "red").cyl((0.01, 1.10, 0.0), 0.012, 0.110, 0.110, "iron")
+    return k
+
+
+
 # seed, loose, throw, turn, spread for each prop's two damage states
 PROPS = dict(
     bench=(bench, 3, dict(loose=0.42, throw=0.05, turn=14), dict(spread=1.3, lose=0.18)), bin=(bin_, 5, dict(loose=0.3, throw=0.035, turn=14), dict(spread=1.8, lose=0.25)),
@@ -251,6 +363,10 @@ PROPS = dict(
     market=(market, 19, dict(loose=0.4, throw=0.06, turn=16), dict(spread=1.7, lose=0.1)), drum=(drum, 23, dict(loose=0.0), dict(spread=1.0, lose=0.0)),
     pallet=(pallet, 29, dict(loose=0.4, throw=0.05, turn=14), dict(spread=1.1, lose=0.2)), brew=(brew, 31, dict(loose=0.4, throw=0.05, turn=20), dict(spread=1.8, lose=0.1)),
     alleybin=(alleybin, 37, dict(loose=0.4, throw=0.04, turn=12), dict(spread=1.9, lose=0.0)),
+    trolley=(trolley, 41, dict(loose=0.22, throw=0.03, turn=14), dict(spread=1.2, lose=0.0)), wheelie=(wheelie, 43, dict(loose=0.4, throw=0.04, turn=12), dict(spread=1.9, lose=0.0)),
+    barrier=(barrier, 47, dict(loose=0.4, throw=0.04, turn=16), dict(spread=1.0, lose=0.06)), fruit=(fruit, 53, dict(loose=0.34, throw=0.05, turn=14), dict(spread=1.5, lose=0.12)),
+    rail=(rail, 59, dict(loose=0.4, throw=0.04, turn=14), dict(spread=1.1, lose=0.0)), rope=(rope, 61, dict(loose=0.0), dict(spread=1.1, lose=0.0)),
+    board=(board, 67, dict(loose=0.0), dict(spread=1.6, lose=0.0)), keg=(keg, 71, dict(loose=0.3, throw=0.03, turn=8), dict(spread=1.7, lose=0.0)),
 )
 
 
@@ -334,7 +450,16 @@ def main():
         elif n == "drum":
             add(f"{n}1", shoot(tilt(fn(), -9, 0.02, 0.0, 8), W, H, ox, oy), ox, oy)
             add(f"{n}2", shoot(tilt(fn(), 86, -0.34, 0.20, -22), W, H, ox, oy), ox, oy)
-        elif n in ("alleybin", "citybin"):
+        elif n == "trolley":
+            add(f"{n}1", shoot(tilt(fn(), 13, 0.02, 0.02, 10), W, H, ox, oy), ox, oy)
+            add(f"{n}2", shoot(tilt(fn(), 94, -0.30, 0.24, 24), W, H, ox, oy), ox, oy)
+        elif n == "board":
+            add(f"{n}1", shoot(tilt(fn(), 12, 0.02, 0.0, 12), W, H, ox, oy), ox, oy)
+            add(f"{n}2", shoot(tilt(fn(), 88, -0.30, 0.14, 20), W, H, ox, oy), ox, oy)
+        elif n == "rope":
+            add(f"{n}1", shoot(tilt(fn(), 7, 0.0, 0.03, 8), W, H, ox, oy), ox, oy)
+            add(f"{n}2", shoot(fn().wrecked(seed, **d2), W, H, ox, oy), ox, oy)
+        elif n in ("alleybin", "citybin", "wheelie"):
             add(f"{n}1", shoot(fn().damaged(seed, **d1), W, H, ox, oy), ox, oy)
             add(f"{n}2", shoot(tilt(fn(), 82, -0.36, 0.17, 14), W, H, ox, oy), ox, oy)
         else:
