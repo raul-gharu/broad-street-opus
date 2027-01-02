@@ -86,3 +86,10 @@ function digbeth(): Scene2 {
 }
 
 export const SCENERY = { park: park(), bullring: bullring(), digbeth: digbeth(), erdington: erdington(), ladypool: ladypool(), broad: broad() } as const;
+
+/** On the title: the tram's headlamps, the signs, and what the wet road makes of both. */
+export const TITLE_GLOWS: Glow[] = [
+  { x: 353, y: 214, r: 30, color: 0xd8f4ff, a: 0.4, sf: 0 }, { x: 393, y: 213, r: 30, color: 0xd8f4ff, a: 0.4, sf: 0 }, { x: 372, y: 292, r: 78, color: 0xbfe8ff, a: 0.2, sf: 0, ry: 0.44 },
+  { x: 226, y: 143, r: 52, color: 0xff3cb0, a: 0.2, sf: 0, ry: 0.5 }, { x: 294, y: 180, r: 34, color: 0x40e0ff, a: 0.24, sf: 0, ry: 0.8 }, { x: 236, y: 302, r: 78, color: 0xff3cb0, a: 0.18, sf: 0, ry: 0.4 },
+  { x: 575, y: 75, r: 44, color: 0xff3cd0, a: 0.18, sf: 0 }, { x: 572, y: 148, r: 34, color: 0x40e0ff, a: 0.2, sf: 0, ry: 0.7 }, { x: 612, y: 108, r: 52, color: 0xff4040, a: 0.16, sf: 0, ry: 0.7 }, { x: 566, y: 308, r: 80, color: 0xff3cb0, a: 0.16, sf: 0, ry: 0.4 },
+];

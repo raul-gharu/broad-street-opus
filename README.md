@@ -28,9 +28,9 @@ How it was written, and where the real Birmingham in it comes from, is in [the s
 
 ## On Roblox, and in Fortnite
 
-![Three players in one fight at the gates of Handsworth Park, in the Roblox version](docs/images/roblox-friends.png)
+![The same moment on Ladypool Road in Roblox and in a browser](docs/images/roblox-same.png)
 
-**Roblox:** the whole game is there, rebuilt in 3D, with up to four friends in one fight. It is one file to open in Roblox Studio and publish. [How to do that](roblox/README.md).
+**Roblox:** the same game, with the same pictures and controls, as one file to open in Roblox Studio and publish. Up to four friends can share a fight. [How to do that](roblox/README.md).
 
 **Fortnite:** not built. [The guide](docs/fortnite.md) explains what carries over, what has to be made again, and the order to do it in.
 
@@ -87,7 +87,7 @@ npm run preview    # try the finished site
 | `src/audio/` | Playback, and the switch to boss music |
 | `tools/` | The scripts that make every sprite, backdrop and sound, plus the playtest robots |
 | `assets/` | The paintings the scenery is reduced from, and the approved copies of what ships |
-| `roblox/` | The Roblox version: [the place file and its guide](roblox/README.md), and everything that makes it. Its rules are converted from `src/sim/`, not written again |
+| `roblox/` | The Roblox version: [the place file and its guide](roblox/README.md), and everything that makes it. Its rules and its scenes are converted from `src/`, not written again |
 | `docs/` | [Design brief](docs/design-brief.md), [story notes](docs/story.md), [playtest notes](docs/playtest-notes.md), [Fortnite guide](docs/fortnite.md), [asset manifest](docs/asset-manifest.json) and the [master prompt](docs/master-prompt.md) |
 
 To change how the game feels, start with `src/data/moves.ts` and `src/data/stages.ts`. To change what people say, `src/data/story.ts`.

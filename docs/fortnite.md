@@ -63,7 +63,7 @@ Keep an eye on the size. An island [cannot be published above 300 MiB of memory]
 
 The script is in [`src/data/story.ts`](../src/data/story.ts). Each boss conversation is only a few lines, and the **Conversation** device can [show a name, reveal the words letter by letter and use your own design](https://dev.epicgames.com/documentation/fortnite/using-the-conversation-device-in-unreal-editor-for-fortnite?lang=en-US), which is most of the Persona look.
 
-Use the Roblox version of the words where they differ. They already leave out drink, drugs and blood.
+Use the Roblox version of the words where they differ ([`Words.luau`](../roblox/src/shared/Words.luau)). They already leave out drink and drugs.
 
 ### 6. Make the fighting
 
@@ -84,7 +84,7 @@ From Epic's [island creator rules](https://www.fortnite.com/news/fortnite-island
 
 | Rule | What it means here |
 |---|---|
-| No reference to alcohol, tobacco or drugs "in any form" | No crackheads, drunks, pub signs or kegs. Use the Roblox version's "Live wire" and equipment cases |
+| No reference to alcohol, tobacco or drugs "in any form" | No crackheads, drunks, pub signs or kegs. Use the Roblox version's "Live wire", and put equipment cases where the kegs are |
 | No blood, real or fake, and violence "must never be realistic" | The suit gets dirty and torn, never bloodied. Keep the hits cartoonish |
 | Nothing that plays on negative stereotypes about a group | On Ladypool Road, keep what the other versions do: no religious clothing or symbols among the enemies, and local people who are clearly on Ellis's side |
 | No real people's photographs, and no links | Nothing from Google Street View. No web address on a poster |

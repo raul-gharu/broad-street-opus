@@ -33,11 +33,16 @@ local looking: { [Player]: boolean } = {}
 local nextId = 1
 local stale = false
 
+--- What to call somebody. The game's lettering has the English alphabet and no more, and every user name fits that.
+local function called(p: Player): string
+	return if p.DisplayName:match("^[%w%p ]+$") then p.DisplayName else p.Name
+end
+
 -- ---------------------------------------------------------------- telling people about it
 local function describe(r: Room, player: Player): any
 	local names = {}
 	for i, p in r.members do
-		names[i] = p.DisplayName
+		names[i] = called(p)
 	end
 	return { id = r.id, host = names[1] or "", stage = r.stage, difficulty = r.difficulty, names = names, playing = r.world ~= nil, mine = home[player] == r, leads = r.members[1] == player }
 end
@@ -122,8 +127,8 @@ local function start(player: Player, stage: number, difficulty: string)
 	r.seats = {}
 	local names = {}
 	for i, p in r.members do
-		names[i] = p.DisplayName
-		r.seats[i] = { player = p, name = p.DisplayName, now = { bits = 0, x = 0, y = 0 }, queue = {}, ready = false, talked = false }
+		names[i] = called(p)
+		r.seats[i] = { player = p, name = names[i], now = { bits = 0, x = 0, y = 0 }, queue = {}, ready = false, talked = false }
 	end
 	r.world = Rules.newWorld({ stage = Rules.STAGES[stage], difficulty = difficulty, seed = math.random(1, 65535), zone = 0, talks = true, players = #r.members })
 	r.fight = (r.fight + 1) % 256

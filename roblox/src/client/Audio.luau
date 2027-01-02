@@ -1,7 +1,7 @@
 --!strict
 --[[
-	Plays everything in Sounds.luau. A sound comes from where it happened on the street, so a blow on the left is heard on
-	the left, and the music steps back for a moment when something big lands.
+	Plays everything in Sounds.luau. A blow on the left of the street is heard on the left, and the music steps back for a
+	moment when something big lands.
 ]]
 local ContentProvider = game:GetService("ContentProvider")
 local SoundService = game:GetService("SoundService")
@@ -10,7 +10,7 @@ local Sounds = require(script.Parent.Sounds)
 
 local Audio = {}
 
-export type Options = { gain: number?, rate: number?, vary: number?, delay: number?, at: Vector3? }
+export type Options = { gain: number?, rate: number?, vary: number?, delay: number?, pan: number? }
 
 local function group(name: string): SoundGroup
 	local g = Instance.new("SoundGroup")
@@ -27,7 +27,10 @@ filter.MidGain = -8
 filter.HighGain = -34
 filter.Parent = musicGroup
 
--- a part far below the street that holds the sounds, each on its own hook so that it can be moved
+-- the ears are at the middle of the world, facing down it, and every sound is somewhere on a circle in front of them
+pcall(function()
+	SoundService:SetListener(Enum.ListenerType.CFrame, CFrame.identity)
+end)
 local stand = Instance.new("Part")
 stand.Name = "Speaker"
 stand.Anchored = true
@@ -78,7 +81,7 @@ local function voice(take: Sounds.Take, key: string): Voice
 	local s = Instance.new("Sound")
 	s.SoundId = "rbxassetid://" .. take.id
 	s.SoundGroup = effects
-	-- as loud at the far end of the street as it is here: only the side it comes from changes
+	-- near enough to be as loud wherever it is: only the side it comes from changes
 	s.RollOffMode = Enum.RollOffMode.Inverse
 	s.RollOffMinDistance = 90
 	s.RollOffMaxDistance = 400
@@ -86,14 +89,6 @@ local function voice(take: Sounds.Take, key: string): Voice
 	local v = { hook = hook, sound = s, ends = 0 }
 	table.insert(list, v)
 	return v
-end
-
-local where: () -> Vector3 = function()
-	return Vector3.zero
-end
---- Where a sound with no place of its own should come from.
-function Audio.listen(f: () -> Vector3)
-	where = f
 end
 
 function Audio.play(name: string, o: Options?)
@@ -118,7 +113,8 @@ function Audio.play(name: string, o: Options?)
 	local s = v.sound
 	local vary = opt.vary or 0.05
 	local rate = (cue.rate or 1) * (opt.rate or 1) * (1 + (math.random() * 2 - 1) * vary)
-	v.hook.WorldPosition = opt.at or where()
+	local side = math.clamp(opt.pan or 0, -0.8, 0.8)
+	v.hook.WorldPosition = Vector3.new(side, 0, -math.sqrt(1 - side * side)) * 40
 	s.PlaybackSpeed = rate
 	s.Volume = take.vol * (opt.gain or 1)
 	s.TimePosition = take.at

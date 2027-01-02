@@ -48,10 +48,13 @@ Across Easy, Normal and Hard, 864 full stages ended with none stuck.
 
 | Question | How it was asked | Answer |
 |---|---|---|
+| Does it look the same? | All 31 parts of the six streets photographed in both, standing in the same spot, and the two pictures subtracted. The menus, messages, boss conversations and the ending were compared by eye | About 1% to 2% apart, mostly lamps, drifting leaves and rain |
 | Are the rules the same? | 72 whole fights played in both languages: six streets, two bots, two starting points, three difficulties | The same length, and everybody in the same place with the same health and pose at every step, in all 72 |
-| Can it be finished? | A bot played all six streets in two sittings, with the talking on | Yes, no errors. It was knocked down once, by Tempest |
-| Do shared fights work? | Two, three and four bots, with up to 120 ms of pretend delay | Yes. Also tried: somebody leaving mid-fight, the host leaving, a friend joining between streets, and the ending for each of them |
-| Does it fit a phone? | Copies of an iPhone 14, an iPhone 7 and an iPad | Every menu, the boss conversations and the controls fit. Presses on the glass moved him and threw punches |
+| Can it be finished? | Bots went from the title to the ending through all six streets, with the talking on: a careful one on Normal, and one that walks in swinging on Hard | Yes, no errors. The careful one was knocked down twice, the other 32 times |
+| Do shared fights work? | Three bots on two streets and the ending, one of them joining late; before that, the host leaving mid-fight | Yes, no errors, and nobody was left behind |
+| Does it fit a phone? | Copies of an iPhone 14 and an iPad, and windows from 1096 x 640 to 1920 x 1080. The phone was pressed with pretend thumbs, and the thumb controls were switched off and on in mid-fight | Everything fits, and the stick, the buttons and every page work |
+| Will the pictures upload? | The uploader was run against a stand-in for Roblox that failed on purpose at the seventh picture, and then again with every colour slightly damaged on the way back | It carried on from the seventh. All 60 arrived unchanged, and the damaged ones still looked right |
+| What if Roblox refuses to draw them? | Switched off on purpose | It says so, and says which setting to turn on |
 
 ## Faults found by playing, and fixed
 
@@ -65,6 +68,8 @@ Across Easy, Normal and Hard, 864 full stages ended with none stuck.
 - **Story text:** a boss's shout was cut short by the end of its strip, and the first message of a stage arrived on top of the stage's name. Shouts now stretch to fit, and messages wait their turn.
 - **Messages covered the fight on upright phones.** The picture is small when a phone is held upright, so they now sit above or below it.
 - **The results card was taller than a phone.** It is now compact enough to fit every size tried.
+- **Reflections faded the wrong way.** On wet ground they were faint at the feet and strong further down. Putting the browser and Roblox pictures side by side showed it.
+- **Down skipped a row on the Stages page.** The last three streets could only be reached by going right.
 - **Sound:** gunshots were thin, drums were buried, and one boss roar was funny when it should not have been.
 
 ## Speed: a correction
@@ -75,7 +80,7 @@ An empty screen on the same machine draws only about 40, so most of that is the 
 
 ## Phones zooming in
 
-Players said phones zoomed in by mistake. `node tools/qa/zoom.mjs` uses real touch events to spread fingers, pinch with both thumbs and double-tap in 24 places. A plain web page zooms under the same test, so the test can see it happen. In this game none of the 24 did, before or after the fix, in Chromium. iPhones follow their own rules and ignore some of the usual ones, so the page now also refuses Safari's own pinch events, double taps and the long-press magnifier. **That part has not been tried on a real iPhone.**
+Players said phones zoomed in by mistake. `node tools/qa/zoom.mjs` uses real touch events to spread fingers, pinch with both thumbs and double-tap, 32 times on four different screens. A plain web page zooms under the same test, so the test can see it happen. In this game, in Chromium, none of them did, and neither did any of the 24 tried before the fix. iPhones follow their own rules and ignore some of the usual ones, so the page now also refuses Safari's own pinch events, double taps and the long-press magnifier. **That part has not been tried on a real iPhone.**
 
 ## What has not been tested
 

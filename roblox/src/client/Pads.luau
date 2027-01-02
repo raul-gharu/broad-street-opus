@@ -1,12 +1,14 @@
 --!strict
 --[[
-	One pad out of a keyboard, a mouse, a gamepad or a touch screen. The game never knows which one is being used. While a
-	menu is open the same things move the choice up and down instead.
+	One pad out of a keyboard, a gamepad or a touch screen, as in the browser version (src/ui/input.ts and touch.ts). The
+	game never knows which one is being used. While a menu is open the same things move the choice up and down instead.
 ]]
 local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Letters = require(script.Parent.Letters)
+local Screen = require(script.Parent.Screen)
 local Ui = require(script.Parent.Ui)
-local Words = require(ReplicatedStorage.Shared.Words)
+local Words = require(ReplicatedStorage:WaitForChild("Shared").Words)
 
 local Pads = {}
 
@@ -38,6 +40,9 @@ Pads.onNav = function(_: string) end
 Pads.onDevice = function(_: string) end
 --- Any press at all, for screens that only want to be moved on.
 Pads.onPress = function() end
+--- Enter, in a fight, where it only means something to somebody who is talking.
+Pads.onEnter = function() end
+Pads.onMute = function() end
 
 local down: { [any]: boolean } = {}
 local taps: { [string]: boolean } = {}
@@ -95,96 +100,151 @@ function Pads.read(): Pad
 end
 
 -- ---------------------------------------------------------------- the controls on the glass
-type Button = { id: string, ring: Frame, label: TextLabel, size: number, x: number, y: number }
-local layer: Frame? = nil
-local base: Frame
-local knob: Frame
+--[[
+	They live beside or below the picture, never on it. The sizes and places are those of src/ui/style.css.
+]]
+type Button = { id: string, hit: Frame, disc: Frame, line: UIStroke, glow: UIStroke, label: Letters.Block, x: number, y: number, size: number, fill: Color3, edge: Color3 }
+local hex = Color3.fromHex
+local LOOK = {
+	light = { "5d2433", "a5485a" }, heavy = { "6b3f16", "c07a30" }, dash = { "1d3f56", "3f7ea6" }, jump = { "1d4a3a", "3f9474" }, shoot = { "2a2038", "4a3c58" }, focus = { "2a2038", "4a3c58" },
+}
+local glassy = Screen.glass("Touch", 5)
+glassy.Enabled = false
 local buttons: { Button } = {}
+local knob: Frame? = nil
+local stickX, stickY, reach = 0, 0, 1
 local stickTouch: InputObject? = nil
 local held: { [InputObject]: string } = {}
-local shown = false
-local veiled = false
-local REACH = 62
+local up = { shoot = false, focus = false }
+local fighting = false
 
-local COLOUR = { light = "f6ecd2", heavy = "ff9a5a", jump = "8fd8ff", dash = "7df0b0", shoot = "ffd060", focus = "ffbe3c" }
--- from the bottom right corner, in units
-local PLACE = {
-	{ id = "light", x = 214, y = 84, size = 118 },
-	{ id = "heavy", x = 84, y = 112, size = 118 },
-	{ id = "dash", x = 196, y = 212, size = 96 },
-	{ id = "jump", x = 76, y = 240, size = 96 },
-	{ id = "shoot", x = 322, y = 70, size = 80 },
-	{ id = "focus", x = 300, y = 176, size = 80 },
-}
-
-local function paint(b: Button, on: boolean)
-	b.ring.BackgroundTransparency = if on then 0.25 else 0.62
-	b.ring.BackgroundColor3 = if on then Color3.fromHex((COLOUR :: any)[b.id]) else Ui.INK
-	b.label.TextColor3 = if on then Ui.INK else Ui.CREAM
+--- The very corner of the screen, in the numbers that touches come in. Those start below Roblox's own bar.
+local function spot(input: InputObject): (number, number)
+	local o = glassy.AbsolutePosition
+	return input.Position.X - o.X, input.Position.Y - o.Y
 end
+local function round(f: Instance)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0.5, 0)
+	c.Parent = f
+end
+local function ring(f: Instance, thick: number, colour: Color3): UIStroke
+	local s = Instance.new("UIStroke")
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Thickness = thick
+	s.Color = colour
+	s.Parent = f
+	return s
+end
+
+local function paint(b: Button)
+	local on = false
+	for _, id in held do
+		if id == b.id then
+			on = true
+		end
+	end
+	local special = b.id == "shoot" or b.id == "focus"
+	local live = not special or (up :: any)[b.id]
+	local k = if on then 0.93 else 1
+	b.disc.Size = UDim2.fromOffset(math.round((b.size - 6) * k), math.round((b.size - 6) * k))
+	local h, s, v = b.fill:ToHSV()
+	b.disc.BackgroundColor3 = if on then Color3.fromHSV(h, s, math.min(1, v * 1.5)) else b.fill
+	b.disc.BackgroundTransparency = if live then 0 else 0.58
+	b.line.Color = if special and live then Ui.GOLD else b.edge
+	b.line.Transparency = if live then 0 else 0.58
+	b.glow.Enabled = special and live
+	b.label:clear(if live then 0 else 0.58)
+end
+local function home()
+	if knob then
+		knob.Position = UDim2.fromOffset(stickX, stickY)
+		knob.BackgroundColor3 = hex("5d4d70");
+		(knob:FindFirstChildOfClass("UIStroke") :: UIStroke).Color = hex("8b789f")
+	end
+end
+
+--- Put them where they go on a screen of this shape.
+local function build()
+	glassy:ClearAllChildren()
+	table.clear(buttons)
+	knob = nil
+	glassy.Enabled = Screen.mode ~= "plain"
+	if Screen.mode == "plain" then
+		return
+	end
+	local vw, vh, g = Screen.vw, Screen.vh, Screen.gutter
+	local sides = Screen.mode == "sides"
+	local d = if sides then math.min(108, g - 14) else math.min(150, vw * 0.38)
+	local b = if sides then math.min(56, (g - 18) / 2) else math.min(74, vw * 0.185)
+	local base = if sides then math.max(20, Screen.low) else math.max(34, Screen.low + 18)
+	stickX = if sides then g / 2 else 18 + d / 2
+	stickY = vh - d / 2 - (if sides then math.max(26, Screen.low) else base + 30)
+	reach = d * 0.36
+	local well = Ui.box(glassy, stickX - d / 2 + 3, stickY - d / 2 + 3, d - 6, d - 6, hex("261e34"), 0.3)
+	round(well)
+	ring(well, 3, Ui.LINE)
+	local kd = d * 0.46
+	local k = Ui.box(glassy, 0, 0, kd - 6, kd - 6, hex("5d4d70"), 0, 2)
+	k.AnchorPoint = Vector2.new(0.5, 0.5)
+	round(k)
+	ring(k, 3, hex("8b789f"))
+	knob = k
+	home()
+	local function button(id: string, right: number, bottom: number)
+		local x, y = vw - right - b / 2, vh - bottom - b / 2
+		local hit = Ui.box(glassy, x - b / 2, y - b / 2, b, b)
+		local look = (LOOK :: any)[id]
+		local disc = Ui.box(hit, 0, 0, b - 6, b - 6, hex(look[1]))
+		disc.AnchorPoint = Vector2.new(0.5, 0.5)
+		disc.Position = UDim2.fromScale(0.5, 0.5)
+		round(disc)
+		local line = ring(disc, 3, hex(look[2]))
+		local halo = Ui.box(hit, 0, 0, b, b)
+		round(halo)
+		local glow = ring(halo, 3, Ui.GOLD)
+		glow.Transparency = 0.7
+		local size = if sides then 16 else 19
+		local label = (Words.say :: any)(id, "touch")
+		local say = Letters.put(hit, 0, (b - size) / 2, label, { face = "j10", size = size, line = 1, w = hit.Size.X.Offset, side = 0, colour = Ui.CREAM, z = 3 })
+		table.insert(buttons, { id = id, hit = hit, disc = disc, line = line, glow = glow, label = say, x = x, y = y, size = b, fill = hex(look[1]), edge = hex(look[2]) })
+	end
+	local far, near, step = b + (if sides then 10 else 22), if sides then 6 else 12, b + (if sides then 6 else 10)
+	local high = if sides then 18 else 26
+	button("light", far, base)
+	button("heavy", near, base + high)
+	button("dash", far, base + step)
+	button("jump", near, base + step + high)
+	button("shoot", far, base + step * 2)
+	button("focus", near, base + step * 2 + high)
+	for _, q in buttons do
+		paint(q)
+	end
+end
+Screen.watch(build)
 
 --- The stick goes home and every button comes up.
 function Pads.rest()
 	stickTouch = nil
 	table.clear(held)
-	if not layer then
-		return
-	end
-	knob.Position = UDim2.fromScale(0.5, 0.5)
-	base.Position = UDim2.new(0, 158, 1, -150)
+	home()
 	for _, b in buttons do
-		paint(b, false)
+		paint(b)
 	end
 end
-
-local function build()
-	local root = Ui.layer("Touch", 4)
-	layer = root
-	root.Visible = false
-	base = Ui.make("Frame", root, { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(176, 176), Position = UDim2.new(0, 158, 1, -150), BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.66, BorderSizePixel = 0 })
-	Ui.round(base, 1)
-	Ui.border(base, 3, Ui.CREAM).Transparency = 0.55
-	knob = Ui.make("Frame", base, { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(78, 78), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = Ui.CREAM, BackgroundTransparency = 0.3, BorderSizePixel = 0 })
-	Ui.round(knob, 1)
-	for _, p in PLACE do
-		local ring: Frame = Ui.make("Frame", root, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -p.x, 1, -p.y), Size = UDim2.fromOffset(p.size, p.size), BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.62, BorderSizePixel = 0 })
-		Ui.round(ring, 1)
-		Ui.border(ring, 3, Color3.fromHex((COLOUR :: any)[p.id])).Transparency = 0.25
-		local label = Ui.text(ring, 0, 0, p.size, p.size, (Words.say :: any)(p.id), if p.size > 100 then 26 else 21, Ui.CREAM, 0, Ui.BOLD)
-		table.insert(buttons, { id = p.id, ring = ring, label = label, size = p.size, x = p.x, y = p.y })
-	end
-end
-
---- Put the controls on the glass, or take them off.
-function Pads.show(on: boolean)
-	shown = on and Words.device == "touch"
-	if shown and not layer then
-		build()
-	end
-	if layer then
-		(layer :: Frame).Visible = shown and not veiled
-		if not shown then
-			Pads.rest()
-		end
-	end
-end
---- They stand aside while people talk. A thumb that is already down is still down afterwards.
-function Pads.veil(on: boolean)
-	if on == veiled then
-		return
-	end
-	veiled = on
-	if layer then
-		(layer :: Frame).Visible = shown and not veiled
+--- They are only there in a fight. `listening` is whether they do anything yet.
+function Pads.show(listening: boolean)
+	fighting = listening
+	if not listening then
+		Pads.rest()
 	end
 end
 --- Light up what matters now: the gun when he has one, Focus when it is full.
 function Pads.state(armed: boolean, ready: boolean)
-	for _, b in buttons do
-		if b.id == "shoot" then
-			b.ring.Visible = armed
-		elseif b.id == "focus" then
-			b.ring.Visible = ready
+	if up.shoot ~= armed or up.focus ~= ready then
+		up.shoot, up.focus = armed, ready
+		for _, b in buttons do
+			paint(b)
 		end
 	end
 end
@@ -196,70 +256,72 @@ local function press(id: string, on: boolean)
 	end
 	for _, b in buttons do
 		if b.id == id then
-			paint(b, on)
+			paint(b)
 		end
 	end
 end
-
 -- a thumb may slide from one button to the next, as it does on a real pad
 local function slide(input: InputObject)
+	local x, y = spot(input)
 	local hit: string? = nil
 	local best = math.huge
 	for _, b in buttons do
-		if not b.ring.Visible then
-			continue
-		end
-		local c = b.ring.AbsolutePosition + b.ring.AbsoluteSize / 2
-		local d = (Vector2.new(input.Position.X, input.Position.Y) - c).Magnitude
-		if d < b.ring.AbsoluteSize.X * 0.68 and d < best then
+		local d = math.sqrt((x - b.x) ^ 2 + (y - b.y) ^ 2)
+		if d < b.size * 0.68 and d < best then
 			best, hit = d, b.id
 		end
 	end
-	local was = held[input]
-	if hit == was then
+	local old = held[input]
+	if hit == old then
 		return
 	end
-	if was then
-		press(was, false)
+	held[input] = hit :: any
+	if old then
+		press(old, false)
 	end
 	if hit then
-		held[input] = hit
 		press(hit, true)
 	end
 end
 local function push(input: InputObject)
-	local c = base.AbsolutePosition + base.AbsoluteSize / 2
-	local v = (Vector2.new(input.Position.X, input.Position.Y) - c) / (REACH * Ui.scale)
+	local x, y = spot(input)
+	local v = Vector2.new(x - stickX, y - stickY) / reach
 	if v.Magnitude > 1 then
 		v = v.Unit
 	end
-	knob.Position = UDim2.new(0.5, v.X * REACH, 0.5, v.Y * REACH)
+	if knob then
+		knob.Position = UDim2.fromOffset(math.round(stickX + v.X * reach), math.round(stickY + v.Y * reach))
+		knob.BackgroundColor3 = Ui.GOLD;
+		(knob:FindFirstChildOfClass("UIStroke") :: UIStroke).Color = hex("ffe2a0")
+	end
 	thumb = if v.Magnitude < 0.2 then Vector2.zero else v
 end
 
+local right: { [InputObject]: boolean } = {} -- thumbs that came down on the side with the buttons
 UserInputService.TouchStarted:Connect(function(input, taken)
 	use("touch")
-	if not shown or taken then
+	if not fighting or taken or Screen.mode == "plain" then
 		return
 	end
-	local root = layer :: Frame
-	if input.Position.X < root.AbsolutePosition.X + root.AbsoluteSize.X * 0.42 then
+	local x, y = spot(input)
+	local below = Screen.mode == "below"
+	if below and y < Screen.y + Screen.h then
+		return
+	end
+	if x < (if below then Screen.vw * 0.46 else Screen.gutter) then
 		if not stickTouch then
 			stickTouch = input
-			-- it comes to the thumb, so nobody has to look for it
-			local at = (Vector2.new(input.Position.X, input.Position.Y) - root.AbsolutePosition) / Ui.scale
-			local size = Ui.size
-			base.Position = UDim2.fromOffset(math.clamp(at.X, 92, size.X * 0.4), math.clamp(at.Y, size.Y * 0.4, size.Y - 92))
 			push(input)
 		end
-	else
+	elseif below or x > Screen.vw - Screen.gutter then
+		right[input] = true
 		slide(input)
 	end
 end)
 UserInputService.TouchMoved:Connect(function(input)
 	if input == stickTouch then
 		push(input)
-	elseif held[input] then
+	elseif right[input] and fighting then
 		slide(input)
 	end
 end)
@@ -267,9 +329,9 @@ UserInputService.TouchEnded:Connect(function(input)
 	if input == stickTouch then
 		stickTouch = nil
 		thumb = Vector2.zero
-		knob.Position = UDim2.fromScale(0.5, 0.5)
-		base.Position = UDim2.new(0, 158, 1, -150)
+		home()
 	end
+	right[input] = nil
 	local b = held[input]
 	if b then
 		held[input] = nil
@@ -283,25 +345,26 @@ local function isPad(input: InputObject): boolean
 end
 
 local nudged = false -- the stick has already moved the choice once, and has to come back before it does again
-UserInputService.InputBegan:Connect(function(input, taken)
+UserInputService.InputBegan:Connect(function(input)
 	local kind = input.UserInputType
-	local mouse = kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.MouseButton2
-	if kind ~= Enum.UserInputType.Keyboard and not mouse and not isPad(input) then
-		return
-	end
-	if kind == Enum.UserInputType.Keyboard and UserInputService:GetFocusedTextBox() then
+	if (kind ~= Enum.UserInputType.Keyboard and not isPad(input)) or UserInputService:GetFocusedTextBox() then
 		return
 	end
 	local key = input.KeyCode
+	if key == K.M and kind == Enum.UserInputType.Keyboard then
+		Pads.onMute()
+		return
+	end
 	if Pads.active then
 		if key == K.P or key == K.ButtonSelect then
 			Pads.onPause()
 			return
 		end
-		local b = if mouse then (if kind == Enum.UserInputType.MouseButton1 then "light" else "heavy") else HOLD[key]
-		if mouse and (taken or Words.device == "touch") then
+		if key == K.Return or key == K.KeypadEnter then
+			Pads.onEnter()
 			return
 		end
+		local b = HOLD[key]
 		if not b and not WAY[key] then
 			return
 		end
@@ -309,16 +372,7 @@ UserInputService.InputBegan:Connect(function(input, taken)
 		if b then
 			taps[b] = true
 		end
-		down[if mouse then kind else key] = true
-		if mouse then
-			glass[b :: string] = true
-		end
-		return
-	end
-	if mouse then
-		if not taken then
-			Pads.onPress()
-		end
+		down[key] = true
 		return
 	end
 	local way = NAV[key]
@@ -331,16 +385,7 @@ UserInputService.InputBegan:Connect(function(input, taken)
 	end
 end)
 UserInputService.InputEnded:Connect(function(input)
-	local kind = input.UserInputType
-	if kind == Enum.UserInputType.MouseButton1 then
-		down[kind] = nil
-		glass.light = nil
-	elseif kind == Enum.UserInputType.MouseButton2 then
-		down[kind] = nil
-		glass.heavy = nil
-	else
-		down[input.KeyCode] = nil
-	end
+	down[input.KeyCode] = nil
 end)
 UserInputService.InputChanged:Connect(function(input)
 	if input.KeyCode ~= K.Thumbstick1 then

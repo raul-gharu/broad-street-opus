@@ -15,11 +15,31 @@ const RING: [number, number][] = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 /** Light catching the top edge of everyone, in the colour of the place. It lifts dark coats off dark streets. */
 const RIM = { park: [0xffc878, 0.55], bullring: [0xa8caff, 0.6], digbeth: [0xffa25a, 0.8], erdington: [0xffbe84, 0.62], ladypool: [0xff9ccc, 0.66], broad: [0xa9b6ff, 0.76] } as const;
 
-/** Which texture a fighter uses. Enemies wear a different colourway in each stage; the hero wears his night so far. */
+/** What the picture needs to know about somebody that only the fight can say. A fight with more than one hero in it answers for each of them. */
+export interface Lens {
+  /** which drawings to use: enemies wear a different colourway in each stage; the hero wears his night so far */
+  texture(f: Fighter): string;
+  /** how strongly Focus burns in him, 0 to 1 */
+  focus(f: Fighter): number;
+  /** his next blow is a certain critical */
+  primed(f: Fighter): boolean;
+  /** where a gun is pointing */
+  aim(f: Fighter): { locked: boolean; slopes: readonly number[] } | null;
+}
 export function textureFor(f: Fighter, w: World): string {
   if (f.kind === 'hero') return `${HERO_LOOK.sheet}-${w.tier}`;
   return `${f.kind}-${f.boss ? 1 : w.stage.number}`;
 }
+export const lensFor = (w: World): Lens => ({
+  texture: (f) => textureFor(f, w),
+  focus: () => (w.focusOn() ? Math.min(1, w.focusT / 70) : 0),
+  primed: () => w.primed > 0,
+  aim: (f) => {
+    if (f.boss) return bossBeads(f);
+    const own = bead(f);
+    return own && { locked: own.locked, slopes: [own.slope] };
+  },
+});
 
 class Actor {
   readonly body: Phaser.GameObjects.Image;
@@ -52,8 +72,9 @@ class Actor {
     });
   }
 
-  draw(w: World, a: number, k: number, now: number, calm: boolean, fx: Fx): void {
+  draw(w: World, lens: Lens, a: number, k: number, now: number, calm: boolean, fx: Fx): void {
     const f = this.f;
+    const hero = f.kind === 'hero';
     const x = lerp(f.px, f.x, a);
     const y = lerp(f.py, f.y, a);
     const z = lerp(f.pz, f.z, a);
@@ -62,7 +83,7 @@ class Actor {
     const name = an.frames[i]!;
     const m = this.sheet.frames[name]!;
     const flip = f.face < 0;
-    const key = textureFor(f, w);
+    const key = lens.texture(f);
     const b = this.body;
     place(b, key, name, m, flip);
     b.setPosition(x, y - z).setDepth(Z.street + y);
@@ -73,8 +94,8 @@ class Actor {
     else if (f.flash > 0) b.setTint(calm ? 0xffc8c0 : 0xff9a8a).setTintMode(Phaser.TintModes.MULTIPLY);
     else b.setTint(0xffffff).setTintMode(Phaser.TintModes.MULTIPLY);
     let alpha = 1;
-    if (f.state === 'dead' && f !== w.hero && !f.boss) alpha = clamp((74 - f.t) / 22, 0, 1);
-    else if (f === w.hero && f.invuln > 0 && f.state !== 'dash' && f.state !== 'focus' && f.state !== 'gunfu') alpha = calm ? 0.75 : Math.floor(now / 55) % 2 ? 0.55 : 1;
+    if (f.state === 'dead' && !hero && !f.boss) alpha = clamp((74 - f.t) / 22, 0, 1);
+    else if (hero && f.invuln > 0 && f.state !== 'dash' && f.state !== 'focus' && f.state !== 'gunfu') alpha = calm ? 0.75 : Math.floor(now / 55) % 2 ? 0.55 : 1;
     b.setAlpha(alpha);
     const [rc, ra] = RIM[w.stage.id];
     this.rim.setTexture(key, name).setOrigin(b.originX, b.originY).setFlipX(flip).setPosition(b.x, b.y - 1).setDepth(b.depth - 0.1).setTint(rc).setAlpha((w.lit ? ra : 1) * alpha);
@@ -84,29 +105,30 @@ class Actor {
     this.shadow.setPosition(x, y + 1).setScale(h * lying, h).setAlpha(0.42 * h * alpha);
     if (this.mirror?.setVisible(!lite()).visible) {
       place(this.mirror, key, name, m, flip, true);
-      this.mirror.setPosition(x, y + 1 + z).setAlpha(0.3 * alpha, 0.3 * alpha, 0.08 * alpha, 0.08 * alpha);
+      this.mirror.setPosition(x, y + 1 + z).setAlpha(0.08 * alpha, 0.08 * alpha, 0.3 * alpha, 0.3 * alpha);
     }
 
     const arcName = an.arcs?.[String(i)];
     if (arcName) {
       this.arc ??= this.scene.add.image(0, 0, key);
       place(this.arc, key, arcName, this.sheet.frames[arcName]!, flip);
-      this.arc.setPosition(x, y - z).setDepth(Z.street + y + 0.4).setAlpha(f === w.hero ? 0.92 : 0.7).setVisible(true);
-      this.arc.setTint(f === w.hero ? (w.focusOn() ? 0xffcf60 : 0xffffff) : 0xffb0a0);
+      this.arc.setPosition(x, y - z).setDepth(Z.street + y + 0.4).setAlpha(hero ? 0.92 : 0.7).setVisible(true);
+      this.arc.setTint(hero ? (lens.focus(f) > 0 ? 0xffcf60 : 0xffffff) : 0xffb0a0);
     } else this.arc?.setVisible(false);
 
-    this.marks(w, x, y, z, k, now, calm, fx);
+    this.marks(lens, x, y, z, k, now, calm, fx);
   }
 
-  private marks(w: World, x: number, y: number, z: number, k: number, now: number, calm: boolean, fx: Fx): void {
+  private marks(lens: Lens, x: number, y: number, z: number, k: number, now: number, calm: boolean, fx: Fx): void {
     const f = this.f;
     const beat = calm ? 0.7 : 0.55 + 0.45 * Math.sin(now * 0.016);
     if (this.tell > 0) this.tell -= k;
     this.ghostT -= k;
-    if (f === w.hero && w.focusOn()) {
-      const out = w.focusT < 70 ? w.focusT / 70 : 1;
-      this.outline(GOLD, (0.5 + 0.45 * beat) * out);
-      const fast = Math.hypot(f.vx, f.vy) > 1 || f.state === 'attack' || f.state === 'airattack';
+    const hero = f.kind === 'hero';
+    const focus = hero ? lens.focus(f) : 0;
+    if (focus > 0) {
+      this.outline(GOLD, (0.5 + 0.45 * beat) * focus);
+      const fast = f.vx ** 2 + f.vy ** 2 > 1 || f.state === 'attack' || f.state === 'airattack';
       if (this.ghostT <= 0 && fast) {
         this.ghostT = 4;
         fx.ghost(this.body, 0xff9a20, 0.42, 15);
@@ -119,7 +141,7 @@ class Actor {
       }
     } else if (f.state === 'act' && f.ai.pattern === 'counter') this.outline(0x7fe8ff, 0.45 + 0.5 * beat);
     else if (this.tell > 0) this.outline(0xff4a2a, clamp(this.tell / 14, 0, 1));
-    else if (f === w.hero && w.primed > 0) this.outline(0xfff0c0, 0.35 + 0.35 * beat);
+    else if (hero && lens.primed(f)) this.outline(0xfff0c0, 0.35 + 0.35 * beat);
     else if (this.ring.length) this.outline(0, 0);
 
     if (f.state === 'dazed') {
@@ -132,7 +154,9 @@ class Actor {
   }
 
   destroy(): void {
-    for (const o of [this.body, this.rim, this.shadow, this.arc, this.mirror, ...this.ring, ...this.stars]) o?.destroy();
+    this.arc?.destroy();
+    this.mirror?.destroy();
+    for (const o of [this.body, this.rim, this.shadow, ...this.ring, ...this.stars]) o.destroy();
   }
 }
 
@@ -147,7 +171,7 @@ export class Actors {
   private lines: Phaser.GameObjects.Graphics;
   private sheet: SheetData;
 
-  constructor(private scene: Phaser.Scene, private w: World, private fx: Fx, private wet: boolean) {
+  constructor(private scene: Phaser.Scene, private w: World, private fx: Fx, private wet: boolean, private lens: Lens = lensFor(w)) {
     this.sheet = readySheet(scene, 'props');
     this.lines = scene.add.graphics().setDepth(Z.air - 2);
   }
@@ -164,7 +188,7 @@ export class Actors {
       live.add(f.id);
       let v = this.map.get(f.id);
       if (!v) this.map.set(f.id, (v = new Actor(this.scene, f, this.wet)));
-      v.draw(w, a, k, now, calm, this.fx);
+      v.draw(w, this.lens, a, k, now, calm, this.fx);
     }
     for (const [id, v] of this.map)
       if (!live.has(id)) {
@@ -197,7 +221,7 @@ export class Actors {
     v.shadow.setPosition(p.x, p.y + 1).setScale(Math.max(0.9, (p.hw * 2.3) / 26), 1);
     if (v.mirror?.visible) {
       place(v.mirror, 'props', n, f, false, true);
-      v.mirror.setPosition(p.x + dx, p.y + 1).setAlpha(0.26, 0.26, 0.06, 0.06);
+      v.mirror.setPosition(p.x + dx, p.y + 1).setAlpha(0.06, 0.06, 0.26, 0.26);
     }
   }
 
@@ -247,14 +271,13 @@ export class Actors {
   private beads(calm: boolean, now: number): void {
     const g = this.lines.clear();
     for (const f of this.w.foes()) {
-      const own = f.boss ? bossBeads(f) : bead(f);
+      const own = this.lens.aim(f);
       if (!own) continue;
-      const slopes = 'slopes' in own ? own.slopes : [own.slope];
       const m = this.get(f.id)?.muzzle ?? { x: f.x + f.face * 34, y: f.y - 60 };
       const far = f.face > 0 ? this.w.cam + W + 10 : this.w.cam - 10;
       const run = Math.abs(far - m.x);
       const pulse = calm ? 1 : Math.floor(now / 50) % 2 ? 1 : 0.55;
-      for (const s of slopes) {
+      for (const s of own.slopes) {
         const y1 = m.y + s * run;
         const ground = f.y + s * Math.abs(m.x - f.x);
         if (own.locked) {

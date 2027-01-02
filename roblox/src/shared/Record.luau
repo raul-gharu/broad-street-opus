@@ -3,17 +3,18 @@
 local Record = {}
 
 export type Best = { score: number, grade: string, seconds: number }
-export type Settings = { music: number, sfx: number, mute: boolean, reduceShake: boolean, reduceFlash: boolean, talk: boolean, difficulty: string }
+export type Settings = { music: number, sfx: number, mute: boolean, reduceShake: boolean, reduceFlash: boolean, touch: string, talk: boolean, difficulty: string }
 export type Data = { v: number, settings: Settings, best: { [string]: Best }, learned: boolean, trammed: boolean, finished: boolean }
 
 local STAGES = { "park", "bullring", "digbeth", "erdington", "ladypool", "broad" }
 local GRADES = { "D", "C", "B", "A", "S" }
 local LEVELS = { "easy", "normal", "hard" }
+local TOUCH = { "auto", "on", "off" }
 
 function Record.fresh(): Data
 	return {
 		v = 1,
-		settings = { music = 0.7, sfx = 0.85, mute = false, reduceShake = false, reduceFlash = false, talk = true, difficulty = "normal" },
+		settings = { music = 0.7, sfx = 0.85, mute = false, reduceShake = false, reduceFlash = false, touch = "auto", talk = true, difficulty = "normal" },
 		best = {},
 		learned = false,
 		trammed = false,
@@ -43,6 +44,9 @@ function Record.read(raw: any): Data
 	d.reduceShake = bool(s.reduceShake, d.reduceShake)
 	d.reduceFlash = bool(s.reduceFlash, d.reduceFlash)
 	d.talk = bool(s.talk, d.talk)
+	if table.find(TOUCH, s.touch) then
+		d.touch = s.touch
+	end
 	if table.find(LEVELS, s.difficulty) then
 		d.difficulty = s.difficulty
 	end

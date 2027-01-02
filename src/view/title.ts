@@ -1,5 +1,6 @@
 /** The title picture: Broad Street in the rain, the last tram, and one man in what is left of a cream suit. */
 import Phaser from 'phaser';
+import { TITLE_GLOWS } from '../data/scenery';
 import { light, makeLights } from './backdrop';
 import { LOOKS, addGrade, type GradeController } from './grade';
 import { H, W, useGrid } from './screen';
@@ -25,12 +26,7 @@ export class Title extends Phaser.Scene {
     this.art = this.add.image(0, 0, 'title').setOrigin(0);
     this.drops = [];
     this.glows = [];
-    // the tram's headlamps, the signs, and what the wet road makes of both
-    const at: [number, number, number, number, number, number][] = [
-      [353, 214, 30, 0xd8f4ff, 0.4, 1], [393, 213, 30, 0xd8f4ff, 0.4, 1], [372, 292, 78, 0xbfe8ff, 0.2, 0.44], [226, 143, 52, 0xff3cb0, 0.2, 0.5], [294, 180, 34, 0x40e0ff, 0.24, 0.8],
-      [236, 302, 78, 0xff3cb0, 0.18, 0.4], [575, 75, 44, 0xff3cd0, 0.18, 1], [572, 148, 34, 0x40e0ff, 0.2, 0.7], [612, 108, 52, 0xff4040, 0.16, 0.7], [566, 308, 80, 0xff3cb0, 0.16, 0.4],
-    ];
-    for (const [x, y, r, c, a, ry] of at) this.glows.push({ im: light(this, x, y, r, c, a, ry), a, s: x * 0.7 });
+    for (const g of TITLE_GLOWS) this.glows.push({ im: light(this, g.x, g.y, g.r, g.color, g.a, g.ry ?? 1), a: g.a, s: g.x * 0.7 });
     for (let i = 0; i < 46; i++) {
       const im = this.add.image(0, 0, 'fx', 'rain').setAlpha(0.2 + (i % 3) * 0.09).setTint(0xc8d8ff);
       this.drops.push({ im, x: Math.random() * (W + 80), y: Math.random() * H, v: 360 + (i % 3) * 110 });

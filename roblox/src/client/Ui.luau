@@ -1,174 +1,169 @@
 --!strict
 --[[
-	Small helpers for drawing on the screen. Everything is laid out in units: a screen is always about 720 units high, so
-	a phone and a television show the same thing at different sizes.
+	What the menus are made of. In the browser version they are a web page with a style sheet (src/ui/style.css), and these
+	are the same colours, the same sizes and the same shapes, in screen pixels. Most sizes are the larger of a number of
+	pixels anybody can read and a number of the picture's own units, so the menus grow with the picture.
 ]]
-local GuiService = game:GetService("GuiService")
-local Players = game:GetService("Players")
+local Art = require(script.Parent:WaitForChild("Show").Art)
+local Letters = require(script.Parent.Letters)
+local Screen = require(script.Parent.Screen)
 
 local Ui = {}
 
-Ui.INK = Color3.fromHex("0c0a14")
-Ui.PANEL = Color3.fromHex("171325")
-Ui.EDGE = Color3.fromHex("5a4c66")
-Ui.CREAM = Color3.fromHex("f6ecd2")
-Ui.SOFT = Color3.fromHex("c8b8d8")
-Ui.GOLD = Color3.fromHex("ffbe3c")
-Ui.CRIMSON = Color3.fromHex("e0384a")
-Ui.MINT = Color3.fromHex("46dba4")
-Ui.SKY = Color3.fromHex("8fd8ff")
+local hex = Color3.fromHex
+Ui.INK = hex("0c0a14")
+Ui.NIGHT = hex("07060c")
+Ui.PANEL = hex("171221")
+Ui.LINE = hex("4a3c58")
+Ui.CREAM = hex("f6ecd2")
+Ui.DIM = hex("b9aec8")
+Ui.GOLD = hex("ffbe3c")
+Ui.RED = hex("ff6a74")
+Ui.MINT = hex("46dba4")
+Ui.WELL = hex("211a2e")
 
-Ui.HEAD = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
-Ui.BODY = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Medium)
-Ui.BOLD = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Bold)
+local round = math.round
 
---- The screen, in units, and how many pixels each one is.
-Ui.size = Vector2.new(1280, 720)
-Ui.scale = 1
--- the strip at the top that Roblox's own buttons leave free, in units
-Ui.topLeft = 0
-Ui.topRight = 1280
--- how big the gauges in the two corners can be, and the middle of the gap between them, where the pause button goes
-Ui.gauge = 1
-Ui.gap = 640
+--- So many pixels, or so many of the picture's units if that is more.
+function Ui.most(px: number, units: number): number
+	return math.max(px, units * Screen.u)
+end
 
-type Layer = { gui: ScreenGui, root: Frame, scale: UIScale }
-local layers: { Layer } = {}
-local watchers: { () -> () } = {}
-
-local home: Instance = Players.LocalPlayer:WaitForChild("PlayerGui")
-
---- Something with its settings filled in, and put somewhere.
-function Ui.make(class: string, parent: Instance?, props: { [string]: any }): any
-	local i: any = Instance.new(class :: any)
-	for k, v in props do
-		i[k] = v
+function Ui.box(parent: Instance?, x: number, y: number, w: number, h: number, colour: Color3?, clear: number?, z: number?): Frame
+	local f = Instance.new("Frame")
+	local left, top = round(x), round(y)
+	f.Position = UDim2.fromOffset(left, top)
+	f.Size = UDim2.fromOffset(round(x + w) - left, round(y + h) - top)
+	f.BorderSizePixel = 0
+	f.BackgroundTransparency = if colour then clear or 0 else 1
+	if colour then
+		f.BackgroundColor3 = colour
 	end
+	f.ZIndex = z or 1
+	f.Parent = parent
+	return f
+end
+
+export type Rim = { fill: Frame, paint: (line: Color3, fill: Color3?) -> () }
+--- A box with a line round the inside of its edge.
+function Ui.rim(parent: Instance?, x: number, y: number, w: number, h: number, thick: number, line: Color3, colour: Color3?, clear: number?, z: number?): Rim
+	local fill = Ui.box(parent, x, y, w, h, colour, clear, z)
+	local fw, fh = fill.Size.X.Offset, fill.Size.Y.Offset
+	local sides = {
+		Ui.box(fill, 0, 0, fw, thick, line, 0, z), Ui.box(fill, 0, fh - thick, fw, thick, line, 0, z),
+		Ui.box(fill, 0, thick, thick, fh - thick * 2, line, 0, z), Ui.box(fill, fw - thick, thick, thick, fh - thick * 2, line, 0, z),
+	}
+	return {
+		fill = fill,
+		paint = function(c: Color3, f: Color3?)
+			for _, s in sides do
+				s.BackgroundColor3 = c
+			end
+			if f then
+				fill.BackgroundColor3 = f
+			end
+		end,
+	}
+end
+
+--- Half a box, cut from corner to corner. It is the half by `corner`: "tl", "tr", "bl" or "br".
+function Ui.slant(parent: Instance?, x: number, y: number, w: number, h: number, corner: string, colour: Color3, clear: number?, z: number?): ImageLabel
+	local f = Art.sheets.soft.frames.slope
+	local i = Instance.new("ImageLabel") :: any
+	local left, top = round(x), round(y)
+	i.Position = UDim2.fromOffset(left, top)
+	i.Size = UDim2.fromOffset(round(x + w) - left, round(y + h) - top)
+	i.BackgroundTransparency = 1
+	i.BorderSizePixel = 0
+	i.ImageContent = Art.skin("slope")[f.p]
+	local fx, fy = corner:sub(2) == "l", corner:sub(1, 1) == "t"
+	i.ImageRectOffset = Vector2.new(if fx then f.x + f.w else f.x, if fy then f.y + f.h else f.y)
+	i.ImageRectSize = Vector2.new(if fx then -f.w else f.w, if fy then -f.h else f.h)
+	i.ImageColor3 = colour
+	i.ImageTransparency = clear or 0
+	i.ZIndex = z or 1
 	i.Parent = parent
 	return i
 end
 
-function Ui.frame(parent: Instance?, x: number, y: number, w: number, h: number, colour: Color3?, clear: number?): Frame
-	return Ui.make("Frame", parent, {
-		Position = UDim2.fromOffset(x, y),
-		Size = UDim2.fromOffset(w, h),
-		BackgroundColor3 = colour or Ui.INK,
-		BackgroundTransparency = if colour then clear or 0 else 1,
-		BorderSizePixel = 0,
-	})
+--- One of the game's own drawings, or a piece of one.
+function Ui.pic(parent: Instance?, x: number, y: number, w: number, h: number, key: string, z: number?, crop: { number }?): ImageLabel
+	local k = Art.keys[key]
+	local f = Art.sheets[k.sheet].frames[k.frame :: string]
+	local i = Instance.new("ImageLabel") :: any
+	local left, top = round(x), round(y)
+	i.Position = UDim2.fromOffset(left, top)
+	i.Size = UDim2.fromOffset(round(x + w) - left, round(y + h) - top)
+	i.BackgroundTransparency = 1
+	i.BorderSizePixel = 0
+	i.ImageContent = Art.skin(key)[f.p]
+	local c = crop or { 0, 0, f.w, f.h }
+	i.ImageRectOffset = Vector2.new(f.x + c[1], f.y + c[2])
+	i.ImageRectSize = Vector2.new(c[3], c[4])
+	i.ResampleMode = Enum.ResamplerMode.Pixelated
+	i.ZIndex = z or 1
+	i.Parent = parent
+	return i
 end
 
---- Lettering. `side` is -1 for left, 0 for the middle and 1 for right.
-function Ui.text(parent: Instance?, x: number, y: number, w: number, h: number, say: string, size: number, colour: Color3, side: number?, face: Font?): TextLabel
-	-- Roblox will not set type larger than 100, so anything bigger is that and a magnifying glass
-	local big = math.max(1, size / 100)
-	local label: TextLabel = Ui.make("TextLabel", parent, {
-		Position = UDim2.fromOffset(x, y),
-		Size = UDim2.fromOffset(w / big, h / big),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		Text = say,
-		TextSize = size / big,
-		TextColor3 = colour,
-		FontFace = face or Ui.BODY,
-		TextXAlignment = if side == 1 then Enum.TextXAlignment.Right elseif side == 0 then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left,
-		TextYAlignment = Enum.TextYAlignment.Center,
-	})
-	if big > 1 then
-		Ui.make("UIScale", label, { Name = "Big", Scale = big })
+--- Little drawings made of squares, sixteen to a side: { across, down, wide, tall }.
+local SPEAKER = { { 1, 6, 3, 4 }, { 4, 5, 1, 6 }, { 5, 4, 1, 8 }, { 6, 3, 1, 10 }, { 7, 2, 1, 12 } }
+Ui.ICONS = {
+	pause = { { 3, 2, 4, 12 }, { 9, 2, 4, 12 } },
+	sound = { { 10, 6, 1, 4 }, { 12, 4, 1, 2 }, { 12, 10, 1, 2 }, { 13, 5, 1, 6 } },
+	muted = { { 10, 5, 1, 1 }, { 14, 5, 1, 1 }, { 11, 6, 1, 1 }, { 13, 6, 1, 1 }, { 12, 7, 1, 2 }, { 11, 9, 1, 1 }, { 13, 9, 1, 1 }, { 10, 10, 1, 1 }, { 14, 10, 1, 1 } },
+} :: { [string]: { { number } } }
+for _, n in { "sound", "muted" } do
+	for _, r in SPEAKER do
+		table.insert(Ui.ICONS[n], r)
 	end
-	return label
+end
+function Ui.icon(parent: Instance, x: number, y: number, size: number, name: string, colour: Color3): Frame
+	local f = Ui.box(parent, x, y, size, size)
+	f.Name = "Icon"
+	local k = size / 16
+	for _, r in Ui.ICONS[name] do
+		Ui.box(f, r[1] * k, r[2] * k, r[3] * k, r[4] * k, colour)
+	end
+	return f
 end
 
---- A dark line round lettering, so that it reads over any street.
-function Ui.outline(label: Instance, thick: number?, colour: Color3?): UIStroke
-	return Ui.make("UIStroke", label, { Thickness = thick or 2, Color = colour or Ui.INK, LineJoinMode = Enum.LineJoinMode.Round })
-end
-function Ui.border(frame: Instance, thick: number, colour: Color3): UIStroke
-	return Ui.make("UIStroke", frame, { Thickness = thick, Color = colour, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, LineJoinMode = Enum.LineJoinMode.Miter })
-end
-function Ui.round(frame: Instance, r: number)
-	Ui.make("UICorner", frame, { CornerRadius = if r >= 0.5 and r <= 1 then UDim.new(r, 0) else UDim.new(0, r) })
-end
-
-local function measure()
-	local view = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
-	for _, l in layers do
-		if l.gui.AbsoluteSize.X > 1 and l.gui.ScreenInsets == Enum.ScreenInsets.DeviceSafeInsets then
-			view = l.gui.AbsoluteSize
-			break
-		end
-	end
-	if view.X < 2 or view.Y < 2 then
-		return
-	end
-	-- short screens get bigger letters than they strictly should, or nobody could read them
-	local k = math.max(0.6, math.min(view.Y / 720, view.X / 1120))
-	k = math.min(k, view.Y / 600, view.X / 900)
-	Ui.scale = k
-	Ui.size = view / k
-	local ok, bar = pcall(function(): Rect
-		return GuiService.TopbarInset
-	end)
-	Ui.topLeft = if ok and bar.Width > 1 then bar.Min.X / k else 0
-	Ui.topRight = if ok and bar.Width > 1 then math.min(Ui.size.X, bar.Max.X / k) else Ui.size.X
-	Ui.topLeft = math.max(4, Ui.topLeft)
-	Ui.topRight = math.min(Ui.size.X - 4, Ui.topRight)
-	Ui.gauge = math.clamp((Ui.topRight - Ui.topLeft - 106) / 950, 0.6, 1)
-	Ui.gap = Ui.topLeft + 10 + 450 * Ui.gauge + 43
-	for _, l in layers do
-		l.scale.Scale = k
-		l.root.Size = UDim2.fromScale(1 / k, 1 / k)
-	end
+--- Something to press, with nothing to see of its own.
+function Ui.press(parent: Instance?, x: number, y: number, w: number, h: number, z: number?): TextButton
+	local b = Instance.new("TextButton")
+	local left, top = round(x), round(y)
+	b.Position = UDim2.fromOffset(left, top)
+	b.Size = UDim2.fromOffset(round(x + w) - left, round(y + h) - top)
+	b.BackgroundTransparency = 1
+	b.BorderSizePixel = 0
+	b.AutoButtonColor = false
+	b.Text = ""
+	b.Selectable = false
+	b.ZIndex = z or 1
+	b.Parent = parent
+	return b
 end
 
---- A sheet of glass over the picture. `whole` ones cover the notch and everything; the rest keep clear of it.
-function Ui.layer(name: string, order: number, whole: boolean?): Frame
-	local gui: ScreenGui = Ui.make("ScreenGui", nil, {
-		Name = name,
-		DisplayOrder = order,
-		ResetOnSpawn = false,
-		ScreenInsets = if whole then Enum.ScreenInsets.None else Enum.ScreenInsets.DeviceSafeInsets,
-		-- words keep clear of a notch, but a dark band behind them runs right to the edge of the glass
-		ClipToDeviceSafeArea = false,
-		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-	})
-	local root: Frame = Ui.make("Frame", gui, { Name = "Root", BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1) })
-	local scale: UIScale = Ui.make("UIScale", root, { Scale = 1 })
-	table.insert(layers, { gui = gui, root = root, scale = scale })
-	gui.Parent = home
-	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		Ui.settle()
-	end)
-	measure()
-	return root
+--- Strong at one end and gone at the other. `turn` is which way: 0 is left to right, 90 is top to bottom.
+function Ui.fade(f: GuiObject, from: number, to: number, turn: number?, by: number?): UIGradient
+	local g = Instance.new("UIGradient")
+	local keys = { NumberSequenceKeypoint.new(0, 1 - from), NumberSequenceKeypoint.new(1, 1 - to) }
+	if by then
+		table.insert(keys, 2, NumberSequenceKeypoint.new(by, 1 - to))
+	end
+	g.Transparency = NumberSequence.new(keys)
+	g.Rotation = turn or 0
+	g.Parent = f
+	return g
 end
 
---- Run something now, and again whenever the screen changes shape.
-function Ui.onSize(f: () -> ())
-	table.insert(watchers, f)
-	f()
-end
-function Ui.settle()
-	measure()
-	for _, f in watchers do
-		f()
+-- every letter was drawn for the size the screen was
+local was = Screen.u
+Screen.watch(function()
+	if Screen.u ~= was then
+		was = Screen.u
+		Letters.forget()
 	end
-end
-pcall(function()
-	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(Ui.settle)
 end)
-
---- Where the very corner of the screen is, the way AbsolutePosition counts. It starts below Roblox's own bar.
-function Ui.origin(): Vector2
-	local inset = GuiService:GetGuiInset()
-	return -inset
-end
-
---- Is this point, as the input events report it, on that thing?
-function Ui.over(o: GuiObject, at: Vector3, slack: number?): boolean
-	local p, s, m = o.AbsolutePosition, o.AbsoluteSize, slack or 0
-	return at.X >= p.X - m and at.X <= p.X + s.X + m and at.Y >= p.Y - m and at.Y <= p.Y + s.Y + m
-end
 
 return Ui

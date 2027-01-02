@@ -1,13 +1,15 @@
 --!strict
 --[[
-	Every menu. They work the same with a mouse, a finger, the keyboard or a pad: one thing is lit at a time, up and down
-	move it, left and right change it, and the press that means yes is the same one that means Light in a fight.
+	Every menu, laid out as the browser version lays them out (src/ui/menus.ts and style.css). They work the same with a
+	mouse, a finger, the keyboard or a pad: one thing is lit at a time, and the press that means yes is the same one that
+	means Light in a fight. Playing with friends is the one part the browser version does not have.
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 local Words = require(ReplicatedStorage:WaitForChild("Shared").Words)
 local Audio = require(script.Parent.Audio)
-local Portrait = require(script.Parent.Portrait)
+local Letters = require(script.Parent.Letters)
+local Screen = require(script.Parent.Screen)
 local Store = require(script.Parent.Store)
 local Ui = require(script.Parent.Ui)
 local Rules: any = (require :: any)(ReplicatedStorage:WaitForChild("Rules"):WaitForChild("Main"))
@@ -15,22 +17,29 @@ local Rules: any = (require :: any)(ReplicatedStorage:WaitForChild("Rules"):Wait
 local Menus = {}
 --- A setting has changed.
 Menus.onSetting = function(_: string) end
---- A street has been lit up in the list, and could be shown behind it.
-Menus.onPeek = function(_: string) end
 
 local hex = Color3.fromHex
-local DIM = hex("8f86a0")
+local CREAM, DIM, GOLD, LINE, WELL, INK, MINT = Ui.CREAM, Ui.DIM, Ui.GOLD, Ui.LINE, Ui.WELL, Ui.INK, Ui.MINT
+local RULE = hex("33293f")
 local LEVELS = { "easy", "normal", "hard" }
-local GRADE = { S = "ffd24a", A = "7df0b0", B = "8fd8ff", C = "d8d0e8", D = "a89cb4" }
+local GRADE = { S = Ui.RED, A = GOLD, B = MINT, C = hex("8fd8ff"), D = DIM }
 
-type Item = { box: GuiObject, row: number, col: number, act: (() -> ())?, lit: (on: boolean) -> (), turn: ((way: number) -> ())? }
-type Page = { build: (page: Page) -> Frame, root: Frame?, items: { Item }, at: number, back: (() -> ())?, portraits: { Portrait.Portrait }, plain: boolean?, list: boolean?, room: number? }
+-- what can be pressed on a page, in the order the keys go through it. Things in one group are side by side, and up and
+-- down step over them together; `across` is how many there are to a row
+type Item = { hit: GuiObject, act: (() -> ())?, lit: (on: boolean) -> (), turn: ((way: number) -> ())?, group: number?, across: number?, id: string }
+type Page = { build: (page: Page) -> (), items: { Item }, at: number, first: number, back: (() -> ())?, kind: string, from: string?, room: number?, moved: boolean? }
 
-local layer = Ui.layer("Menus", 10)
-local veilLayer = Ui.layer("Veil", 9, true)
-local veil: Frame = Ui.make("Frame", veilLayer, { BackgroundColor3 = hex("07060c"), BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Visible = false })
+local glass = Screen.glass("Menus", 12)
+local root: Frame? = nil
 local stack: { Page } = {}
 local deaf = 0 -- until then, a press is left over from the fight and does not mean yes
+
+-- everything shrinks together until a page fits on a small screen
+local K = 1
+local function px(least: number, units: number): number
+	return Ui.most(least, units) * K
+end
+local short, large = false, false
 
 local function top(): Page?
 	return stack[#stack]
@@ -38,76 +47,75 @@ end
 function Menus.open(): boolean
 	return #stack > 0
 end
+--- Something other than the title is up, and covers the street.
+function Menus.modal(): boolean
+	local page = top()
+	return page ~= nil and page.kind ~= "title"
+end
 
 local function focus(page: Page, n: number, quiet: boolean?)
 	local item = page.items[n]
-	if not item then
+	if not item or page.at == n then
 		return
 	end
 	local old = page.items[page.at]
-	if page.at ~= n and old then
+	if old then
 		old.lit(false)
-	end
-	if page.at ~= n and not quiet then
-		Audio.play("move", { gain = 0.35, vary = 0.02 })
 	end
 	page.at = n
 	item.lit(true)
+	if not quiet then
+		Audio.play("move", { gain = 0.35, vary = 0.02 })
+	end
 end
 
-local function wipe(page: Page)
-	for _, p in page.portraits do
-		p:destroy()
-	end
-	table.clear(page.portraits)
-	table.clear(page.items)
-	if page.root then
-		page.root:Destroy()
-		page.root = nil
-	end
-end
-local function draw(still: boolean?)
+-- ---------------------------------------------------------------- pages, one on top of another
+local function draw(keep: string?)
 	local page = top()
-	veil.Visible = page ~= nil
-	veil.BackgroundTransparency = if page and page.plain then 1 else 0.42
+	if root then
+		root:Destroy()
+		root = nil
+	end
+	glass.Enabled = page ~= nil
 	if not page then
 		return
 	end
-	wipe(page)
-	local at = page.at
-	page.at = 0
-	local root = page.build(page)
-	page.root = root
-	if #page.items > 0 then
-		focus(page, math.clamp(at, 1, #page.items), true)
+	short, large = Screen.vh <= 460, Screen.vw >= 900 and Screen.vh >= 461
+	for _, k in { 1, 0.93, 0.86, 0.79, 0.72, 0.65, 0.58 } do
+		K = k
+		table.clear(page.items)
+		page.at, page.first = 0, 1
+		local f = Ui.box(glass, 0, 0, Screen.vw, Screen.vh)
+		root = f
+		page.build(page)
+		if not f:GetAttribute("Spills") then
+			break
+		end
+		if k > 0.58 then
+			f:Destroy()
+		end
 	end
-	if not still then
-		local home = root.Position
-		root.Position = home + UDim2.fromOffset(0, 22)
-		TweenService:Create(root, TweenInfo.new(0.2, Enum.EasingStyle.Quad), { Position = home }):Play()
+	local n = page.first
+	for i, item in page.items do
+		if keep and item.id == keep then
+			n = i
+		end
 	end
+	focus(page, n)
 end
-local function push(build: (page: Page) -> Frame, back: (() -> ())?, plain: boolean?)
-	local was = top()
-	if was then
-		wipe(was)
-	end
-	table.insert(stack, { build = build, root = nil, items = {}, at = 1, back = back, portraits = {}, plain = plain })
+local function push(kind: string, build: (page: Page) -> (), back: (() -> ())?): Page
+	local page: Page = { build = build, items = {}, at = 0, first = 1, back = back, kind = kind }
+	table.insert(stack, page)
 	draw()
+	return page
+end
+local function only(kind: string, build: (page: Page) -> (), back: (() -> ())?): Page
+	table.clear(stack)
+	return push(kind, build, back)
 end
 function Menus.close()
-	for _, p in stack do
-		wipe(p)
-	end
 	table.clear(stack)
 	draw()
-end
-local function only(build: (page: Page) -> Frame, back: (() -> ())?, plain: boolean?)
-	for _, p in stack do
-		wipe(p)
-	end
-	table.clear(stack)
-	push(build, back, plain)
 end
 --- One step back, or out of the menu if that was the first page.
 function Menus.back()
@@ -116,395 +124,566 @@ function Menus.back()
 		return
 	end
 	if #stack > 1 then
-		Audio.play("move", { gain = 0.5, rate = 0.8, vary = 0 })
-		wipe(page)
 		table.remove(stack)
-		draw()
+		local under = top() :: Page
+		draw(under.from)
 	elseif page.back then
 		page.back()
 	end
 end
---- Something on this page has changed underneath it.
+--- Something on this page has changed underneath it, or what he is holding has.
 function Menus.refresh()
-	draw(true)
+	local page = top()
+	if page then
+		local item = page.items[page.at]
+		draw(if item then item.id else nil)
+	end
+end
+Screen.watch(Menus.refresh)
+
+local function run(page: Page, n: number)
+	local item = page.items[n]
+	local act = if item then item.act else nil
+	if not act or top() ~= page or os.clock() < deaf then
+		return
+	end
+	focus(page, n, true)
+	local back = item.id == "back"
+	Audio.play(if back then "move" else "ok", if back then { gain = 0.6, rate = 0.8, vary = 0 } else { gain = 0.6, vary = 0 })
+	page.from = item.id
+	act()
 end
 
 -- ---------------------------------------------------------------- moving about
+local function near(page: Page, i: number, way: number): number
+	local list = page.items
+	if i == 0 then
+		return 1
+	end
+	local item = list[i]
+	local group = item.group
+	if group and item.across then
+		local n = i + way * item.across
+		if list[n] and list[n].group == group then
+			return n
+		end
+	end
+	local n = i + way
+	while group and math.abs(n - i) < #list do
+		local o = list[(n - 1) % #list + 1]
+		if o.group ~= group then
+			break
+		end
+		n += way
+	end
+	return (n - 1) % #list + 1
+end
 function Menus.nav(way: string): boolean
 	local page = top()
 	if not page then
 		return false
 	end
 	if way == "back" or way == "pause" then
+		if #stack > 1 or page.back then
+			Audio.play("move", { gain = 0.6, rate = 0.8, vary = 0 })
+		end
 		Menus.back()
 		return true
 	end
 	local item = page.items[page.at]
-	if not item then
-		return true
-	end
 	if way == "ok" then
-		if item.act and os.clock() >= deaf then
-			Audio.play("ok", { gain = 0.6, vary = 0 })
-			item.act()
-		end
-		return true
-	end
-	local sideways = way == "left" or way == "right"
-	local dir = if way == "down" or way == "right" then 1 else -1
-	if sideways and item.turn then
-		item.turn(dir)
-		return true
-	end
-	-- the nearest thing in the next row, or along this one
-	local best, near = nil :: number?, math.huge
-	for n, o in page.items do
-		if n == page.at then
-			continue
-		end
-		local d: number
-		if sideways then
-			d = (o.col - item.col) * dir
-			if d <= 0 then
-				continue
-			end
-			d += math.abs(o.row - item.row) * 3
+		run(page, page.at)
+	elseif way == "up" or way == "down" then
+		page.moved = true
+		focus(page, near(page, page.at, if way == "down" then 1 else -1))
+	elseif #page.items > 0 then
+		page.moved = true
+		local dir = if way == "right" then 1 else -1
+		if item and item.turn then
+			item.turn(dir)
 		else
-			d = (o.row - item.row) * dir
-			if d <= 0 then
-				continue
-			end
-			d = d * 10 + math.abs(o.col - item.col)
+			focus(page, (page.at + dir - 1) % #page.items + 1)
 		end
-		if d < near then
-			near, best = d, n
-		end
-	end
-	if not best and not sideways then
-		-- round to the other end
-		for n, o in page.items do
-			local d = (o.row - item.row) * dir * 10 + math.abs(o.col - item.col)
-			if n ~= page.at and d < near then
-				near, best = d, n
-			end
-		end
-	end
-	if best then
-		focus(page, best)
 	end
 	return true
 end
 
--- ---------------------------------------------------------------- what pages are made of
-local function add(page: Page, item: Item, hit: GuiObject)
+local function add(page: Page, item: Item)
 	table.insert(page.items, item)
 	local n = #page.items
+	local hit = item.hit :: any
 	hit.MouseEnter:Connect(function()
-		if page.items[n] == item and top() == page and Words.device == "keys" then
+		if top() == page and page.items[n] == item and UserInputService:GetLastInputType() ~= Enum.UserInputType.Touch then
+			page.moved = true
 			focus(page, n)
 		end
 	end)
 	if hit:IsA("GuiButton") and item.act then
 		hit.Activated:Connect(function()
-			if top() == page and page.items[n] == item and os.clock() >= deaf then
-				focus(page, n, true)
-				Audio.play("ok", { gain = 0.6, vary = 0 })
-				local act = item.act
-				if act then
-					act()
-				end
+			if page.items[n] == item then
+				run(page, n)
 			end
 		end)
 	end
 end
 
-local function button(page: Page, parent: Instance, x: number, y: number, w: number, h: number, label: string, row: number, col: number, act: () -> (), size: number?, middle: boolean?): TextButton
-	local b: TextButton = Ui.make("TextButton", parent, { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), BackgroundColor3 = Ui.PANEL, BackgroundTransparency = 0.1, BorderSizePixel = 0, AutoButtonColor = false, Text = "" })
-	local line = Ui.frame(b, 0, 0, 5, h, Ui.EDGE)
-	local say = Ui.text(b, if middle then 0 else 22, 0, if middle then w else w - 30, h - 2, label, size or 29, Ui.CREAM, if middle then 0 else -1, Ui.HEAD)
-	add(page, {
-		box = b, row = row, col = col, act = act,
-		lit = function(on: boolean)
-			b.BackgroundColor3 = if on then Ui.GOLD else Ui.PANEL
-			b.BackgroundTransparency = if on then 0 else 0.1
-			say.TextColor3 = if on then Ui.INK else Ui.CREAM
-			line.BackgroundColor3 = if on then Ui.CREAM else Ui.EDGE
+-- ---------------------------------------------------------------- what pages are made of
+type Style = { face: string, size: number, line: number, colour: Color3 }
+local function body(size: number, colour: Color3?): Letters.Look
+	return { face = "j10", size = size, line = 1.15, colour = colour or CREAM }
+end
+
+--- A line round something, for whatever is lit.
+local function halo(hit: GuiObject): (on: boolean) -> ()
+	local s = Instance.new("UIStroke")
+	s.Thickness = 3
+	s.Color = GOLD
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.LineJoinMode = Enum.LineJoinMode.Miter
+	s.Enabled = false
+	s.Parent = hit
+	return function(on: boolean)
+		s.Enabled = on and Words.device ~= "touch"
+	end
+end
+
+--- One of the big plain choices. Returns how tall it is.
+local function choice(page: Page, parent: Frame, x: number, y: number, w: number, id: string, label: string, act: () -> (), size: number?, pad: number?): (number, number)
+	local s = size or px(22, 19)
+	local h = math.max(34 * K, s * (1 + 2 * (pad or 0.24)))
+	local wide = math.max(w, Letters.width(label, "j15", s) + s * 1.65)
+	local b = Ui.press(parent, x, y, wide, h)
+	local glow = Ui.box(b, 0, 0, wide, h, GOLD)
+	Ui.fade(glow, 0.2, 0)
+	local m = s * 0.42
+	local tip = Ui.box(b, s * 0.3, (h - m) / 2, m, m)
+	Ui.slant(tip, 0, 0, m, m / 2, "bl", GOLD)
+	Ui.slant(tip, 0, m / 2, m, m / 2, "tl", GOLD)
+	local say = Letters.put(b, s * 1.1, (h - s) / 2, label, { face = "j15", size = s, line = 1, colour = CREAM })
+	local function lit(on: boolean)
+		glow.Visible, tip.Visible = on, on
+		say:colour(if on then GOLD else CREAM)
+	end
+	lit(false)
+	add(page, { hit = b, act = act, lit = lit, id = id })
+	return h, wide
+end
+
+type Panel = { box: Frame, x: number, y: number, w: number, gap: number, done: (h: number) -> () }
+--- A panel in the middle of the screen. Fill it from `y` down, then say how far down that came to.
+local function panel(w: number, gap: number?, padX: number?, padY: number?): Panel
+	local f = root :: Frame
+	local thin = (top() :: Page).kind == "thin"
+	Ui.box(f, -400, -400, Screen.vw + 800, Screen.vh + 800, Ui.NIGHT, if thin then 0.6 else 0.34)
+	local px0, py0 = (padX or (if short then 16 else px(16, 16))) + 3, (padY or (if short then 9 else px(14, 12))) + 3
+	local drop = Ui.box(f, 0, 0, 10, 10, Color3.new(), 0.65)
+	local ring = Ui.box(f, 0, 0, 10, 10, INK)
+	local edge = Ui.box(f, 0, 0, 10, 10, LINE)
+	local fill = Ui.box(f, 0, 0, 10, 10, Ui.PANEL)
+	local box = Ui.box(f, 0, 0, 10, 10)
+	return {
+		box = box, x = px0, y = py0, w = w - px0 * 2, gap = gap or (if short then 3 else px(7, 5)),
+		done = function(h: number)
+			local tall = math.ceil(h + py0)
+			local wide = math.round(w)
+			local x = math.round((Screen.vw - wide) / 2)
+			-- clear of Roblox's own buttons, if it would be under them
+			local from = if x - 3 < Screen.wide then Screen.deep else 0
+			local room = Screen.vh - from
+			if tall + 15 > room then
+				f:SetAttribute("Spills", true)
+			end
+			local y = from + math.max(3, math.round((room - tall) / 2))
+			if from > 0 and math.round((Screen.vh - tall) / 2) >= Screen.deep + 3 then
+				y = math.round((Screen.vh - tall) / 2)
+			end
+			local function put(i: Frame, out: number, down: number)
+				i.Position, i.Size = UDim2.fromOffset(x - out, y - out + down), UDim2.fromOffset(wide + out * 2, tall + out * 2)
+			end
+			put(drop, 0, 12)
+			put(ring, 3, 0)
+			put(edge, 0, 0)
+			put(fill, -3, 0)
+			put(box, 0, 0)
 		end,
-	}, b)
-	return b
+	}
+end
+local function heading(p: Panel, text: string, colour: Color3?): number
+	local s = if short then 26 * K else px(30, 28)
+	Letters.put(p.box, p.x, p.y, text, { face = "j25", size = s, line = 1, colour = colour or CREAM })
+	return s
 end
 
---- A panel in the middle of the screen with a heading.
-local function panel(w: number, h: number, title: string, colour: Color3?): Frame
-	local p = Ui.frame(layer, 0, 0, w, h, Ui.INK, 0.06)
-	p.AnchorPoint = Vector2.new(0.5, 0.5)
-	p.Position = UDim2.fromScale(0.5, 0.52)
-	Ui.border(p, 3, Ui.EDGE)
-	local bar = Ui.frame(p, 0, 0, w, 6, colour or Ui.GOLD)
-	bar.Name = "Bar"
-	Ui.text(p, 34, 20, w - 68, 56, title, 46, colour or Ui.CREAM, -1, Ui.HEAD)
-	return p
+--- The name of a setting. What goes on the right of it is up to whoever asked, and may be taller.
+local function row(parent: Frame, x: number, y: number, label: string, t: number, tall: number?): number
+	local s = t * 1.12
+	local h = math.max((if short then 32 else 34) * K, s * 1.15, tall or 0)
+	Letters.put(parent, x, y + (h - s * 1.15) / 2, label, body(s))
+	return h
 end
-
-local function row(page: Page, parent: Instance, y: number, w: number, label: string, n: number, turn: (way: number) -> (), act: (() -> ())?): (TextButton, Frame)
-	local b: TextButton = Ui.make("TextButton", parent, { Position = UDim2.fromOffset(34, y), Size = UDim2.fromOffset(w, 44), BackgroundColor3 = Ui.PANEL, BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "" })
-	local say = Ui.text(b, 14, 0, w * 0.5, 42, label, 25, Ui.CREAM, -1, Ui.BODY)
-	local line = Ui.frame(b, 0, 0, 4, 44, Ui.GOLD)
-	line.Visible = false
-	local hold = Ui.frame(b, 0, 0, 10, 44)
-	add(page, {
-		box = b, row = n, col = 1, turn = turn, act = act,
-		lit = function(on: boolean)
-			b.BackgroundTransparency = if on then 0 else 1
-			b.BackgroundColor3 = hex("2c2440")
-			line.Visible = on
-			say.TextColor3 = if on then Ui.GOLD else Ui.CREAM
-		end,
-	}, b)
-	return b, hold
+local function setting(key: string): any
+	return (Store.settings :: any)[key]
 end
-
-local function switch(page: Page, parent: Instance, y: number, w: number, label: string, n: number, key: string)
-	local track: Frame, knob: Frame
+local function switch(page: Page, parent: Frame, x: number, y: number, w: number, label: string, t: number, key: string): number
+	local h = row(parent, x, y, label, t)
+	local sw, sh = 54 * K, 28 * K
+	local b = Ui.press(parent, x + w - sw, y + (h - sh) / 2, sw, sh)
+	local rim = Ui.rim(b, 0, 0, sw, sh, 2, LINE, hex("241c32"))
+	local knob = Ui.box(rim.fill, 4, 4, 22 * K, sh - 8, hex("7d6c92"))
 	local function paint()
-		local on = (Store.settings :: any)[key]
-		track.BackgroundColor3 = if on then Ui.MINT else hex("3a3148")
-		knob.Position = UDim2.fromOffset(if on then 37 else 4, 4)
-		knob.BackgroundColor3 = if on then Ui.CREAM else DIM
+		local on = setting(key)
+		rim.paint(if on then GOLD else LINE, hex(if on then "3b2d12" else "241c32"))
+		knob.BackgroundColor3 = if on then GOLD else hex("7d6c92")
+		knob.Position = UDim2.fromOffset(if on then b.Size.X.Offset - 4 - knob.Size.X.Offset else 4, 4)
 	end
-	local function flip()
-		Store.set(key, not (Store.settings :: any)[key])
-		paint()
-		Menus.onSetting(key)
-	end
-	local b = row(page, parent, y, w, label, n, flip, flip)
-	track = Ui.frame(b, w - 84, 8, 66, 28, hex("3a3148"))
-	knob = Ui.frame(track, 4, 4, 25, 20, Ui.CREAM)
 	paint()
+	add(page, {
+		hit = b, lit = halo(b), id = key,
+		act = function()
+			Store.set(key, not setting(key))
+			paint()
+			Menus.onSetting(key)
+		end,
+	})
+	return h
 end
-
-local function slider(page: Page, parent: Instance, y: number, w: number, label: string, n: number, key: string)
-	local bits: { TextButton } = {}
+local function slider(page: Page, parent: Frame, x: number, y: number, w: number, label: string, t: number, key: string): number
+	local h = row(parent, x, y, label, t)
+	local sw = w * 0.46
+	local b = Ui.press(parent, x + w - sw, y + (h - 28 * K) / 2, sw, 28 * K)
+	local bw, bh = b.Size.X.Offset, b.Size.Y.Offset
+	local function bar(c: Color3, z: number): Frame
+		local f = Ui.box(b, 0, bh / 2 - 4, bw, 8, c, 0, z)
+		local r = Instance.new("UICorner")
+		r.CornerRadius = UDim.new(0, 4)
+		r.Parent = f
+		return f
+	end
+	bar(hex("3b3b3b"), 1)
+	local full = bar(GOLD, 2)
+	local knob = Ui.box(b, 0, bh / 2 - 8, 16, 16, GOLD, 0, 3)
+	local r = Instance.new("UICorner")
+	r.CornerRadius = UDim.new(0.5, 0)
+	r.Parent = knob
 	local function paint()
-		local v = (Store.settings :: any)[key]
-		for i, b in bits do
-			b.BackgroundColor3 = if v >= i / 10 - 0.01 then Ui.GOLD else hex("3a3148")
-		end
+		local v = setting(key)
+		local at = math.round((bw - 16) * v)
+		full.Size = UDim2.fromOffset(at + 8, 8)
+		knob.Position = UDim2.fromOffset(at, bh / 2 - 8)
 	end
 	local function set(v: number)
-		Store.set(key, math.clamp(math.round(v * 10) / 10, 0, 1))
-		paint()
-		Menus.onSetting(key)
-		Audio.play("move", { gain = 0.5, vary = 0 })
-	end
-	local b = row(page, parent, y, w, label, n, function(way: number)
-		set((Store.settings :: any)[key] + way * 0.1)
-	end, nil)
-	for i = 1, 10 do
-		local seg: TextButton = Ui.make("TextButton", b, { Position = UDim2.fromOffset(w - 18 - (11 - i) * 21, 10), Size = UDim2.fromOffset(17, 24), BackgroundColor3 = Ui.GOLD, BorderSizePixel = 0, AutoButtonColor = false, Text = "" })
-		seg.Activated:Connect(function()
-			-- the first one again means off
-			set(if i == 1 and (Store.settings :: any)[key] <= 0.11 then 0 else i / 10)
-		end)
-		bits[i] = seg
+		v = math.clamp(math.round(v * 20) / 20, 0, 1)
+		if v ~= setting(key) then
+			Store.set(key, v)
+			paint()
+			Menus.onSetting(key)
+		end
 	end
 	paint()
+	local holding: InputObject? = nil
+	local function follow(input: InputObject)
+		set((input.Position.X - b.AbsolutePosition.X - 8) / (bw - 16))
+	end
+	b.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			holding = input
+			follow(input)
+		end
+	end)
+	local moved = UserInputService.InputChanged:Connect(function(input)
+		if holding and (input == holding or (input.UserInputType == Enum.UserInputType.MouseMovement and holding.UserInputType == Enum.UserInputType.MouseButton1)) then
+			follow(input)
+		end
+	end)
+	local let = UserInputService.InputEnded:Connect(function(input)
+		if input == holding then
+			holding = nil
+		end
+	end)
+	b.Destroying:Connect(function()
+		moved:Disconnect()
+		let:Disconnect()
+	end)
+	add(page, {
+		hit = b, lit = halo(b), id = key,
+		turn = function(way: number)
+			set(setting(key) + way * 0.05)
+		end,
+	})
+	return h
+end
+local groups = 0
+--- A few things side by side, one of them chosen.
+local function segments(page: Page, parent: Frame, x: number, y: number, w: number, label: string, t: number, key: string, options: { { string } }): number
+	local s = t * 1.12
+	local bh = math.max(32 * K, s * 1.75)
+	local h = row(parent, x, y, label, t, bh + 4)
+	local widths, total = {}, 4
+	for i, o in options do
+		widths[i] = Letters.width(o[2], "j10", s) + s * 1.24
+		total += widths[i]
+	end
+	local rim = Ui.rim(parent, x + w - total, y + (h - bh - 4) / 2, total, bh + 4, 2, LINE, Ui.PANEL, 1)
+	groups += 1
+	local group, at = groups, 2
+	local paints: { () -> () } = {}
+	for i, o in options do
+		local b = Ui.press(rim.fill, at, 2, widths[i], bh)
+		local back = Ui.box(b, 0, 0, b.Size.X.Offset, b.Size.Y.Offset, GOLD)
+		local say = Letters.put(b, s * 0.62, (bh - s * 1.15) / 2, o[2], body(s, DIM))
+		paints[i] = function()
+			local on = setting(key) == o[1]
+			back.Visible = on
+			say:colour(if on then hex("1a1208") else DIM)
+		end
+		paints[i]()
+		add(page, {
+			hit = b, lit = halo(b), id = `{key}:{o[1]}`, group = group,
+			act = function()
+				Store.set(key, o[1])
+				for _, f in paints do
+					f()
+				end
+				Menus.onSetting(key)
+			end,
+		})
+		at += widths[i]
+	end
+	return h
+end
+local function difficulty(page: Page, parent: Frame, x: number, y: number, w: number, t: number): number
+	local list = {}
+	for i, d in LEVELS do
+		list[i] = { d, Rules.DIFFICULTY[d].name }
+	end
+	return segments(page, parent, x, y, w, "Difficulty", t, "difficulty", list)
+end
+local SETTINGS = { { "mute", "Mute" }, { "music", "Music" }, { "sfx", "Effects" }, { "talk", "Dialogue" }, { "reduceShake", "Reduce shake" }, { "reduceFlash", "Reduce flashing" } }
+local function choose(page: Page, parent: Frame, x: number, y: number, w: number, label: string, t: number, key: string): number
+	if key == "music" or key == "sfx" then
+		return slider(page, parent, x, y, w, label, t, key)
+	end
+	return switch(page, parent, x, y, w, label, t, key)
+end
+--- The settings, from `y` down.
+local function options(page: Page, parent: Frame, x: number, y: number, w: number, gap: number, t: number): number
+	for _, o in SETTINGS do
+		y += choose(page, parent, x, y, w, o[2], t, o[1]) + gap
+	end
+	return y + segments(page, parent, x, y, w, "Touch controls", t, "touch", { { "auto", "Auto" }, { "on", "On" }, { "off", "Off" } })
+end
+--- A name on the left, a number on the right, and a line under both.
+local function fact(parent: Frame, x: number, y: number, w: number, a: string, b: string, s: number, pad: number, ca: Color3, cb: Color3): number
+	Letters.put(parent, x, y + s * pad, a, body(s, ca))
+	local room = w - Letters.width(a, "j10", s) - 14
+	local look = body(s, cb)
+	look.w, look.side = room, 1
+	local say = Letters.put(parent, x + w - room, y + s * pad, b, look)
+	local h = say.h + s * pad * 2
+	Ui.box(parent, x, y + h, w, 1, RULE)
+	return h + 1
 end
 
---- A few things side by side, one of them chosen.
-local function choice(page: Page, parent: Instance, y: number, w: number, label: string, n: number, names: { string }, get: () -> number, set: (i: number) -> ())
-	local cells: { TextButton } = {}
-	local cw = 104
-	local function paint()
-		for i, c in cells do
-			local on = i == get()
-			c.BackgroundColor3 = if on then Ui.CREAM else hex("2a2338")
-			c.TextColor3 = if on then Ui.INK else Ui.SOFT
-		end
-	end
-	local function pick(i: number)
-		if i >= 1 and i <= #names then
-			set(i)
-			paint()
-			Audio.play("move", { gain = 0.5, vary = 0 })
-		end
-	end
-	local b = row(page, parent, y, w, label, n, function(way: number)
-		pick(get() + way)
-	end, nil)
-	for i, name in names do
-		local c: TextButton = Ui.make("TextButton", b, { Position = UDim2.fromOffset(w - 12 - (#names - i + 1) * (cw + 5), 4), Size = UDim2.fromOffset(cw, 36), BorderSizePixel = 0, AutoButtonColor = false, Text = name, TextSize = 21, FontFace = Ui.BOLD, BackgroundColor3 = Ui.PANEL, TextColor3 = Ui.SOFT })
-		c.Activated:Connect(function()
-			pick(i)
-		end)
-		cells[i] = c
-	end
-	paint()
+local function textSize(): number
+	return px(17, 14)
 end
-local function difficulty(page: Page, parent: Instance, y: number, w: number, n: number)
-	local names = {}
-	for i, d in LEVELS do
-		names[i] = Rules.DIFFICULTY[d].name
+local function back(page: Page, p: Panel, y: number, t: number, first: boolean?): number
+	if first then
+		page.first = #page.items + 1
 	end
-	choice(page, parent, y, w, "Difficulty", n, names, function(): number
-		return table.find(LEVELS, Store.settings.difficulty) or 2
-	end, function(i: number)
-		Store.set("difficulty", LEVELS[i])
-		Menus.onSetting("difficulty")
-	end)
+	return y + choice(page, p.box, p.x - t * 0.35, y, 0, "back", "Back", Menus.back)
 end
 
 -- ---------------------------------------------------------------- the pages
 local function how()
-	push(function(page: Page): Frame
-		local p = panel(1020, 560, "How to play")
-		local list = Words.CONTROLS[Words.device]
-		for i, c in list do
-			local y = 92 + (i - 1) * 46
-			local key = Ui.frame(p, 34, y, 158, 36, hex("2a2338"))
-			Ui.border(key, 2, Ui.EDGE)
-			Ui.text(key, 0, 0, 158, 34, c[1], 20, Ui.GOLD, 0, Ui.BOLD)
-			Ui.text(p, 208, y, 330, 36, c[2], 21, Ui.CREAM, -1, Ui.BODY)
+	push("modal", function(page: Page)
+		local t = if short then 16 * K else textSize()
+		local p = panel(if short then math.min(Screen.vw * 0.94, 760) else math.min(Screen.vw * 0.96, px(340, 560)))
+		local y = p.y + heading(p, "How to play") + p.gap
+		local left = (p.w - 26) * 1.1 / 2.1
+		local a, b = y, y
+		for _, c in Words.CONTROLS[if Screen.thumbs() then "touch" else Words.device] do
+			a += fact(p.box, p.x, a, left, c[1], c[2], t, 0.2, GOLD, CREAM)
 		end
-		for i, t in Words.TIPS do
-			local y = 92 + (i - 1) * 92
-			Ui.text(p, 580, y, 410, 28, t[1], 24, Ui.GOLD, -1, Ui.BOLD)
-			local say = Ui.text(p, 580, y + 28, 410, 56, t[2], 20, Ui.SOFT, -1, Ui.BODY)
-			say.TextWrapped = true
-			say.TextYAlignment = Enum.TextYAlignment.Top
+		local x, w = p.x + left + 26, p.w - left - 26
+		for _, tip in Words.TIPS do
+			b += Letters.put(p.box, x, b, tip[1], body(t, GOLD)).h
+			local look = body(t)
+			look.w = w
+			b += Letters.put(p.box, x, b, tip[2], look).h + t * 0.5
 		end
-		button(page, p, 820, 486, 166, 50, "Back", 1, 1, Menus.back, 27, true)
-		return p
+		p.done(back(page, p, math.max(a, b - t * 0.5) + p.gap, t))
 	end)
 end
 
-local function options()
-	push(function(page: Page): Frame
-		local p = panel(660, 540, "Options")
-		switch(page, p, 84, 592, "Mute everything", 1, "mute")
-		slider(page, p, 132, 592, "Music", 2, "music")
-		slider(page, p, 180, 592, "Effects", 3, "sfx")
-		switch(page, p, 228, 592, "Dialogue", 4, "talk")
-		switch(page, p, 276, 592, "Reduce shaking", 5, "reduceShake")
-		switch(page, p, 324, 592, "Reduce flashing", 6, "reduceFlash")
-		difficulty(page, p, 372, 592, 7)
-		button(page, p, 460, 464, 166, 50, "Back", 8, 1, Menus.back, 27, true)
-		return p
+local function optionsPage()
+	push("modal", function(page: Page)
+		local t = textSize()
+		local wide = if short then math.min(Screen.vw * 0.94, 620) else math.min(Screen.vw * 0.94, px(330, 330))
+		local p = panel(wide)
+		local y = p.y + heading(p, "Options") + p.gap
+		if short then
+			-- two to a row
+			local w = (p.w - 26) / 2
+			local right = p.x + w + 26
+			for i, o in SETTINGS do
+				local h = choose(page, p.box, if i % 2 == 1 then p.x else right, y, w, o[2], t, o[1])
+				if i % 2 == 0 then
+					y += h + p.gap
+				end
+			end
+			segments(page, p.box, p.x, y, w, "Touch", t, "touch", { { "auto", "Auto" }, { "on", "On" }, { "off", "Off" } })
+			y += difficulty(page, p.box, right, y, w, t) + p.gap
+		else
+			y = options(page, p.box, p.x, y, p.w, p.gap, t) + p.gap
+			y += difficulty(page, p.box, p.x, y, p.w, t) + p.gap
+		end
+		p.done(back(page, p, y, t, true))
 	end)
 end
 
---- The six streets down the side, with the one that is lit up showing behind.
-local function streets(pick: (i: number) -> (), title: string, go: string)
-	local chosen = 1
-	push(function(page: Page): Frame
-		local p = Ui.frame(layer, 0, 0, 512, 622, Ui.INK, 0.06)
-		p.AnchorPoint = Vector2.new(0, 0.5)
-		p.Position = UDim2.new(0, 54, 0.5, 18)
-		Ui.border(p, 3, Ui.EDGE)
-		Ui.frame(p, 0, 0, 512, 6, Ui.GOLD)
-		Ui.text(p, 28, 14, 440, 54, title, 42, Ui.CREAM, -1, Ui.HEAD)
+local function streets(pick: (i: number) -> ())
+	push("modal", function(page: Page)
+		local t = if short then 16 * K else textSize()
+		local p = panel(if short then math.min(Screen.vw * 0.94, 760) else math.min(Screen.vw * 0.96, px(340, 560)))
+		local y = p.y + heading(p, "Stages") + p.gap
+		local gx, gy = (if short then 8 else Screen.u * 8 * K), if short then 8 else Screen.u * 6 * K
+		local w = (p.w - gx * 2) / 3
+		groups += 1
+		local group = groups
+		local tall = 0
 		for i, s in Rules.STAGES do
-			local y = 74 + (i - 1) * 68
-			local b: TextButton = Ui.make("TextButton", p, { Position = UDim2.fromOffset(20, y), Size = UDim2.fromOffset(472, 62), BackgroundColor3 = Ui.PANEL, BackgroundTransparency = 0.1, BorderSizePixel = 0, AutoButtonColor = false, Text = "" })
-			local num = Ui.text(b, 0, 0, 58, 60, tostring(i), 40, DIM, 0, Ui.HEAD)
-			local name = Ui.text(b, 62, 5, 330, 32, s.name, 27, Ui.CREAM, -1, Ui.HEAD)
-			local when = Ui.text(b, 62, 34, 330, 22, s.time, 18, DIM, -1, Ui.BODY)
+			local x = p.x + ((i - 1) % 3) * (w + gx)
+			if i % 3 == 1 and i > 1 then
+				y += tall + gy
+			end
 			local best = Store.data.best[s.id]
-			local mark = Ui.text(b, 396, 0, 62, 60, if best then best.grade else "", 42, hex(GRADE[if best then best.grade else "D"]), 0, Ui.HEAD)
+			local b = Ui.press(p.box, x, y, w, 10)
+			local inner = b.Size.X.Offset
+			local size = t * (if short then 1.2 else 1.34)
+			local name: Letters.Look = { face = "j15", size = size, line = 1.05, colour = CREAM }
+			local mark: Letters.Look = { face = "j15", size = size, line = 1.05, colour = GOLD }
+			local small = body(t * 0.95, DIM)
+			local rim: Ui.Rim
+			if short then
+				local iw = 84 * K
+				local ih = iw * 112 / 200
+				tall = math.max(ih, size * 1.05 + 1 + small.size * 1.15) + 14
+				rim = Ui.rim(b, 0, 0, inner, tall, 3, LINE, WELL)
+				Ui.pic(rim.fill, 7, (tall - ih) / 2, iw, ih, "thumb_" .. s.id)
+				local ty = (tall - size * 1.05 - 1 - small.size * 1.15) / 2
+				Letters.put(rim.fill, 7 + iw + 9, ty, s.name, name)
+				Letters.put(rim.fill, 7 + iw + 9, ty + size * 1.05 + 1, s.time, small)
+				if best then
+					Letters.put(rim.fill, inner - 7 - Letters.width(best.grade, "j15", size), ty, best.grade, mark)
+				end
+			else
+				local iw = inner - 18
+				local ih = iw * 76 / 200
+				tall = 9 + ih + 1 + 4 + size * 1.05 + 1 + small.size * 1.15 + 9
+				rim = Ui.rim(b, 0, 0, inner, tall, 3, LINE, WELL)
+				Ui.pic(rim.fill, 9, 9, iw, ih, "thumb_" .. s.id, 1, { 0, 22, 200, 76 })
+				local ty = 9 + ih + 5
+				Letters.put(rim.fill, 9, ty, s.name, name)
+				Letters.put(rim.fill, 9, ty + size * 1.05 + 1, s.time, small)
+				if best then
+					Letters.put(rim.fill, inner - 9 - Letters.width(best.grade, "j15", size), ty, best.grade, mark)
+				end
+			end
+			b.Size = UDim2.fromOffset(inner, math.round(tall))
 			add(page, {
-				box = b, row = i, col = 1,
+				hit = b, id = `stage:{i}`, group = group, across = 3,
 				act = function()
-					chosen = i
 					pick(i)
 				end,
 				lit = function(on: boolean)
-					b.BackgroundColor3 = if on then Ui.GOLD else Ui.PANEL
-					b.BackgroundTransparency = if on then 0 else 0.1
-					name.TextColor3 = if on then Ui.INK else Ui.CREAM
-					when.TextColor3 = if on then hex("4a3a20") else DIM
-					num.TextColor3 = if on then Ui.INK else DIM
-					mark.TextColor3 = if on then Ui.INK else hex(GRADE[if best then best.grade else "D"])
-					if on and chosen ~= i then
-						chosen = i
-						Menus.onPeek(s.id)
-					end
+					rim.paint(if on then GOLD else LINE, if on then hex("2c2240") else WELL)
 				end,
-			}, b)
+			})
 		end
-		-- the difficulty goes with the choice, so it sits under it
-		local foot = Ui.frame(p, -14, 484, 512, 50)
-		difficulty(page, foot, 0, 472, 7)
-		button(page, p, 20, 552, 166, 50, "Back", 8, 1, Menus.back, 27, true)
-		local hint = Ui.text(p, 200, 552, 292, 50, if Words.device == "touch" then "Tap a street to " .. go else go:sub(1, 1):upper() .. go:sub(2) .. " with " .. (if Words.device == "pad" then "A" else "Enter"), 19, DIM, 1, Ui.BODY)
-		hint.Name = "Hint"
-		return p
-	end, nil, true)
-	Menus.onPeek(Rules.STAGES[1].id)
+		y += tall + p.gap
+		y += difficulty(page, p.box, p.x, y, p.w, t) + p.gap
+		p.done(back(page, p, y, t))
+	end)
 end
 
 export type TitleActs = { start: () -> (), stage: (i: number) -> (), friends: () -> () }
 function Menus.title(go: TitleActs)
-	only(function(page: Page): Frame
-		local p: Frame = Ui.make("Frame", layer, { BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1) })
-		-- the street is dimmed behind the words and left alone behind him
-		local dark = Ui.frame(p, -400, -200, 1060, Ui.size.Y + 400, hex("07060c"), 0)
-		Ui.make("UIGradient", dark, { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.22), NumberSequenceKeypoint.new(0.6, 0.3), NumberSequenceKeypoint.new(1, 1) }) })
-		local y = math.floor(Ui.size.Y / 2 - 262)
-		local big = Ui.text(p, 76, y, 640, 128, "Broad", 138, Ui.CREAM, -1, Ui.HEAD)
-		Ui.outline(big, 5)
-		local two = Ui.text(p, 76, y + 112, 640, 128, "Street", 138, Ui.GOLD, -1, Ui.HEAD)
-		Ui.outline(two, 5)
-		local under = Ui.text(p, 82, y + 244, 560, 30, "Birmingham. One night. One suit.", 26, Ui.SOFT, -1, Ui.BODY)
-		Ui.outline(under, 2)
+	only("title", function(page: Page)
+		local f = root :: Frame
+		local u, sx, sy = Screen.u, Screen.x, Screen.y
+		local size = px(24, 21)
 		local list: { { any } } = {
-			{ if Store.data.finished then "Play again" else "Start", go.start },
-			{ "Choose a street", function()
-				streets(go.stage, "Choose a street", "play it")
+			{ "start", "Start", go.start },
+			{ "stages", "Stages", function()
+				streets(go.stage)
 			end },
-			{ "Play with friends", go.friends },
-			{ "How to play", how },
-			{ "Options", options },
+			{ "friends", "Play with friends", go.friends },
+			{ "how", "How to play", how },
+			{ "options", "Options", optionsPage },
 		}
+		local h = math.max(34 * K, size * 1.34)
+		local tall = (h + u) * #list - u + u * 16
+		-- between the name of the game and the line at the bottom
+		local y = sy + math.min(u * 146, Screen.h - u * 34 - tall)
+		local wide = math.max(u * 170, Letters.width("Play with friends", "j15", size) + size * 1.65)
+		local dark = Ui.box(f, sx + u * 34, y, wide, tall, Color3.new(1, 1, 1))
+		local g = Instance.new("UIGradient")
+		g.Color = ColorSequence.new(INK)
+		g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.26), NumberSequenceKeypoint.new(0.6, 0.5), NumberSequenceKeypoint.new(1, 1) })
+		g.Parent = dark
 		for i, l in list do
-			button(page, p, 78, y + 292 + (i - 1) * 51, 330, 46, l[1], i, 1, l[2], 27)
+			choice(page, f, sx + u * 34, y + u * 8 + (i - 1) * (h + u), wide, l[1], l[2], l[3], size, 0.17)
 		end
-		return p
-	end, nil, true)
+		local hint = if Screen.thumbs() then "Touch controls on" elseif Words.device == "pad" then "D-pad and A" else "Arrow keys and Enter, or click"
+		local look = body(px(15, 13))
+		local hx, hy = sx + u * 44, sy + Screen.h - u * 38
+		look.colour = Color3.new()
+		for _, o in { { 0, 1 }, { 0, 2 }, { 1, 0 }, { -1, 0 } } do
+			Letters.put(f, hx + o[1], hy + o[2], hint, look)
+		end
+		look.colour = CREAM
+		Letters.put(f, hx, hy, hint, look)
+	end)
 end
 
 export type PauseActs = { resume: () -> (), restart: (() -> ())?, quit: () -> () }
 function Menus.pause(go: PauseActs)
-	only(function(page: Page): Frame
-		local p = panel(460, if go.restart then 420 else 360, "Paused")
-		local y, n = 92, 1
-		local function line(label: string, act: () -> ())
-			button(page, p, 34, y, 392, 54, label, n, 1, act)
-			y += 62
-			n += 1
+	only("modal", function(page: Page)
+		local t = textSize()
+		local p = panel(if short then math.min(Screen.vw * 0.94, 620) elseif large then math.min(Screen.vw * 0.94, Screen.u * 480 * K) else math.min(Screen.vw * 0.94, px(330, 330)))
+		local y = p.y + heading(p, "Paused") + p.gap
+		local two = short or large
+		local between = if short then 26 else Screen.u * 20 * K
+		local left = if not two then p.w elseif short then (p.w - between) / 2 else (p.w - between) * 0.75 / 2
+		local a = y
+		local function line(id: string, label: string, act: () -> ())
+			a += choice(page, p.box, p.x, a, left, id, label, act)
 		end
-		line("Carry on", go.resume)
+		line("resume", "Resume", go.resume)
 		if go.restart then
-			line("Restart this street", go.restart)
+			line("restart", "Restart stage", go.restart)
 		end
-		line("How to play", how)
-		line("Options", options)
-		line(if go.restart then "Quit to the title" else "Leave the others to it", go.quit)
-		return p
+		line("how", "How to play", how)
+		line("quit", if go.restart then "Quit to title" else "Leave the others", go.quit)
+		local b = options(page, p.box, if two then p.x + left + between else p.x, if two then y else a + p.gap, if two then p.w - left - between else p.w, p.gap, t)
+		p.done(math.max(a, b))
 	end, go.resume)
 end
 
 function Menus.down(go: { again: () -> (), restart: () -> (), quit: () -> () })
-	only(function(page: Page): Frame
-		local p = panel(560, 380, "Knocked down", Ui.CRIMSON)
-		local say = Ui.text(p, 34, 84, 492, 64, "Get up and the fight carries on from here. It costs some score.", 24, Ui.SOFT, -1, Ui.BODY)
-		say.TextWrapped = true
-		say.TextYAlignment = Enum.TextYAlignment.Top
-		button(page, p, 34, 166, 492, 56, "Get up", 1, 1, go.again)
-		button(page, p, 34, 232, 492, 56, "Restart this street", 2, 1, go.restart)
-		button(page, p, 34, 298, 492, 56, "Quit to the title", 3, 1, go.quit)
-		return p
+	only("thin", function(page: Page)
+		local p = panel(math.min(Screen.vw * 0.92, px(300, 270)))
+		local y = p.y + heading(p, "Knocked down", Ui.RED) + p.gap
+		local look = body(textSize(), DIM)
+		look.w = p.w
+		y += Letters.put(p.box, p.x, y, "Get up and the fight carries on from here. It costs some score.", look).h + p.gap
+		y += choice(page, p.box, p.x, y, p.w, "again", "Get up", go.again)
+		y += choice(page, p.box, p.x, y, p.w, "restart", "Restart stage", go.restart)
+		y += choice(page, p.box, p.x, y, p.w, "quit", "Quit to title", go.quit)
+		p.done(y)
 	end)
-	deaf = os.clock() + 0.7
+	deaf = os.clock() + 0.6
 end
 
 export type Result = { stage: number, grade: string, score: number, seconds: number, combo: number, damage: number, continues: number, best: boolean }
@@ -512,98 +691,117 @@ function Menus.results(r: Result, go: { next: (() -> ())?, replay: (() -> ())?, 
 	local s = Rules.STAGES[r.stage]
 	local last = r.stage == #Rules.STAGES
 	local said = Rules.STORY[s.id].last
-	local first = true
-	only(function(page: Page): Frame
-		local p = panel(980, 560, s.name)
-		Ui.text(p, 34, 76, 500, 28, `Stage {r.stage} clear`, 24, Ui.GOLD, -1, Ui.BOLD)
+	local sure = false
+	only("modal", function(page: Page)
+		local t = textSize()
+		local p = panel(if short then math.min(Screen.vw * 0.94, 560) else math.min(Screen.vw * 0.94, px(330, 330)), if short then 3 else px(5, 4))
+		local y = p.y
+		local over = body(t * 1.05, GOLD)
 		if r.best then
-			local tag = Ui.frame(p, 790, 34, 156, 36, Ui.GOLD)
-			Ui.text(tag, 0, 0, 156, 34, "New best", 24, Ui.INK, 0, Ui.BOLD)
+			local new = body(t * 1.05, MINT)
+			Letters.put(p.box, p.x + p.w - Letters.width("New best score", "j10", new.size), y, "New best score", new)
 		end
-		local disc = Ui.frame(p, 34, 122, 206, 206, hex("1f1a2c"))
-		Ui.border(disc, 4, hex(GRADE[r.grade]))
-		local letter = Ui.text(disc, 0, -6, 206, 170, r.grade, 168, hex(GRADE[r.grade]), 0, Ui.HEAD)
-		Ui.text(disc, 0, 164, 206, 32, "Grade", 23, Ui.SOFT, 0, Ui.BODY)
-		if first then
-			first = false
-			local grow = letter:FindFirstChildOfClass("UIScale") :: UIScale
-			local home = grow.Scale
-			grow.Scale = home * 2.2
-			letter.AnchorPoint = Vector2.new(0.5, 0.5)
-			letter.Position = UDim2.fromOffset(103, 79)
-			TweenService:Create(grow, TweenInfo.new(0.34, Enum.EasingStyle.Back), { Scale = home }):Play()
+		y += Letters.put(p.box, p.x, y, `Stage {r.stage} clear`, over).h + p.gap
+		p.y = y
+		y += heading(p, s.name) + p.gap
+
+		local g = px(92, 84)
+		local facts = {
+			{ "Score", Words.number(r.score) }, { "Time", Words.time(r.seconds) }, { "Best combo", if r.combo == 1 then "1 hit" else `{r.combo} hits` }, { "Damage taken", tostring(r.damage) }, { "Continues", tostring(r.continues) },
+		}
+		local fs = t * 1.12
+		local ft = #facts * (fs * 1.35 + 1)
+		local deep = math.max(g, ft)
+		local fy = y + (deep - ft) / 2
+		for _, l in facts do
+			fy += fact(p.box, p.x + g + 20, fy, p.w - g - 20, l[1], l[2], fs, 0.1, DIM, CREAM)
 		end
-		for i, l in {
-			{ "Score", Words.number(r.score) }, { "Time", Words.time(r.seconds) }, { "Best combo", if r.combo == 1 then "1 hit" else `{r.combo} hits` }, { "Damage taken", tostring(r.damage) }, { "Times knocked down", tostring(r.continues) },
-		} do
-			local y = 122 + (i - 1) * 41
-			Ui.text(p, 272, y, 240, 38, l[1], 24, Ui.SOFT, -1, Ui.BODY)
-			Ui.text(p, 452, y, 160, 38, l[2], 27, Ui.CREAM, 1, Ui.BOLD)
-			Ui.frame(p, 272, y + 39, 340, 1, Ui.EDGE, 0.4)
+		local disc = Ui.rim(p.box, p.x, y + (deep - g) / 2, g, g, 4, if r.grade == "S" or r.grade == "A" then GOLD else LINE, WELL).fill
+		local big = px(60, 56)
+		local mark: Letters.Look = { face = "j25", size = big, line = 0.86, colour = GRADE[r.grade], w = g, side = 0 }
+		local gy = (g - big * 0.86 - t * 1.15) / 2
+		Letters.put(disc, 0, gy, r.grade, mark)
+		local under = body(t, DIM)
+		under.w, under.side = g, 0
+		Letters.put(disc, 0, gy + big * 0.86, "Grade", under)
+		y += deep + p.gap
+
+		if Store.settings.talk then
+			local pic = px(44, 28)
+			local words: Letters.Look = { face = "j15", size = t * 1.12, line = 1.1, colour = CREAM, w = p.w - 4 - 6 - pic - 12 - 10 }
+			local who = body(t * 0.92, DIM)
+			local quote = `“{Words.line(said.say)}”`
+			local qh = Letters.height(quote, words)
+			local inner = math.max(pic, qh + who.size * 1.15)
+			local q = Ui.box(p.box, p.x, y, p.w, inner + 12, WELL)
+			Ui.box(q, 0, 0, 4, q.Size.Y.Offset, GOLD)
+			Ui.pic(q, 10, 6 + (inner - pic) / 2, pic, pic, "p_" .. said.who)
+			local qy = 6 + (inner - qh - who.size * 1.15) / 2
+			Letters.put(q, 10 + pic + 12, qy, quote, words)
+			Letters.put(q, 10 + pic + 12, qy + qh, Rules.PEOPLE[said.who].name, who)
+			y += q.Size.Y.Offset + p.gap
 		end
-		local y, n = 122, 1
-		local function line(label: string, act: () -> ()): TextButton
-			local b = button(page, p, 650, y, 296, 58, label, n, 1, act, 26)
-			y += 68
-			n += 1
-			return b
+
+		local x = p.x
+		local function line(id: string, label: string, act: () -> ())
+			if short then
+				local _, w = choice(page, p.box, x, y, 0, id, label, act)
+				x += w
+			else
+				y += choice(page, p.box, p.x, y, p.w, id, label, act)
+			end
 		end
 		if go.next then
-			line(if last then "To the wedding" else `On to {Rules.STAGES[r.stage + 1].name}`, go.next)
+			line("next", if last then "To the wedding" else `On to {Rules.STAGES[r.stage + 1].name}`, go.next)
 		end
 		if go.replay then
-			line("Play it again", go.replay)
+			line("replay", "Play it again", go.replay)
 		end
-		if not waiting then
-			line("Title", go.quit)
-		else
+		if waiting then
 			-- it is the only thing he can press, so it takes two
-			local sure = false
-			local b: TextButton
-			b = line("Leave", function()
+			line("quit", if sure then "Press again to leave" else "Leave", function()
 				if sure then
 					go.quit()
 				else
 					sure = true
-					(b:FindFirstChildOfClass("TextLabel") :: TextLabel).Text = "Press again to leave"
+					Menus.refresh()
 				end
 			end)
-			local w = Ui.text(p, 650, y + 2, 296, 60, waiting, 21, Ui.SOFT, 0, Ui.BODY)
-			w.TextWrapped = true
+		else
+			line("quit", "Title", go.quit)
 		end
-		if Store.settings.talk then
-			local c = hex(Rules.PEOPLE[said.who].colour)
-			local quote = Ui.frame(p, 34, 360, 912, 166, hex("171325"))
-			Ui.frame(quote, 0, 0, 6, 166, c)
-			local frame = Ui.frame(quote, 26, 18, 130, 130, hex("281f34"))
-			local pic = Portrait.new(frame, 0, 0, 130, 130, "face")
-			pic:show(said.who, nil, 1)
-			table.insert(page.portraits, pic)
-			Ui.text(quote, 184, 24, 600, 32, Rules.PEOPLE[said.who].name, 25, c, -1, Ui.BOLD)
-			local words = Ui.text(quote, 184, 58, 700, 84, `“{Words.line(said.say)}”`, 31, Ui.CREAM, -1, Ui.BODY)
-			words.TextWrapped = true
-			words.TextYAlignment = Enum.TextYAlignment.Top
+		if short then
+			y += math.max(34 * K, px(22, 19) * 1.48)
 		end
-		return p
+		if waiting then
+			local look = body(t, DIM)
+			look.w = p.w
+			y += Letters.put(p.box, p.x, y, waiting, look).h
+		end
+		p.done(y)
 	end)
-	deaf = os.clock() + 0.7
+	deaf = os.clock() + 0.6
 end
 
 function Menus.ending(total: number, quit: () -> ())
-	only(function(page: Page): Frame
-		local p = panel(860, 500, "Tara-a-bit")
-		Ui.text(p, 34, 78, 700, 28, "Handsworth to Broad Street, one night", 23, Ui.GOLD, -1, Ui.BOLD)
-		local say = Ui.text(p, 34, 120, 792, 110, Words.END, 25, Ui.CREAM, -1, Ui.BODY)
-		say.TextWrapped = true
-		say.TextYAlignment = Enum.TextYAlignment.Top
+	only("modal", function(page: Page)
+		local t = textSize()
+		local p = panel(if short then math.min(Screen.vw * 0.94, 560) else math.min(Screen.vw * 0.94, px(330, 330)), if short then 3 else px(5, 4))
+		local y = p.y
+		y += Letters.put(p.box, p.x, y, "Handsworth to Broad Street, one night", body(t * 1.05, GOLD)).h + p.gap
+		p.y = y
+		y += heading(p, "Tara-a-bit") + p.gap
+		local say = body(t, DIM)
+		say.w = p.w
+		y += Letters.put(p.box, p.x, y, Words.END, say).h + p.gap
 		if total > 0 then
-			Ui.text(p, 34, 236, 792, 40, `The night’s total: {Words.number(total)}`, 31, Ui.GOLD, -1, Ui.HEAD)
+			y += Letters.put(p.box, p.x, y, `Night’s total {Words.number(total)}`, body(t * 1.12, GOLD)).h + p.gap
 		end
-		local fine = Ui.text(p, 34, 292, 792, 96, Words.THANKS, 19, DIM, -1, Ui.BODY)
-		fine.TextWrapped = true
-		fine.TextYAlignment = Enum.TextYAlignment.Top
-		button(page, p, 530, 412, 296, 56, "Back to the title", 1, 1, quit, 27, true)
-		return p
+		local fine = body(t * 0.86, DIM)
+		fine.w = p.w
+		y += Letters.put(p.box, p.x, y, Words.THANKS, fine).h + p.gap
+		y += choice(page, p.box, p.x, y, if short then 0 else p.w, "quit", "Back to the title", quit)
+		p.done(y)
 	end, quit)
 end
 
@@ -611,120 +809,125 @@ end
 export type Room = { id: number, host: string, stage: number, difficulty: string, names: { string }, playing: boolean, mine: boolean, leads: boolean }
 export type RoomActs = { open: () -> (), join: (id: number) -> (), leave: () -> (), start: (stage: number) -> (), back: () -> () }
 
+local function middling(): Panel
+	return panel(if short then math.min(Screen.vw * 0.94, 620) else math.min(Screen.vw * 0.94, px(340, 400)))
+end
+
 --- Who is playing in this server, and whether there is room for one more.
 function Menus.rooms(list: { Room }, go: RoomActs)
-	local function build(page: Page): Frame
-		local p = panel(760, 540, "Play with friends")
-		Ui.text(p, 34, 78, 690, 28, "Up to four people on one street. Everybody in this server can see these.", 21, Ui.SOFT, -1, Ui.BODY)
-		local y, n = 122, 1
-		for _, r in list do
-			if n > 5 then
+	local function build(page: Page)
+		local t = textSize()
+		local p = middling()
+		local y = p.y + heading(p, "Play with friends") + p.gap
+		local say = body(t, DIM)
+		say.w = p.w
+		y += Letters.put(p.box, p.x, y, "Up to four people on one street. Everybody in this server can see these.", say).h + p.gap
+		for i, r in list do
+			if i > 5 then
 				break
 			end
-			local full = #r.names >= 4
 			local id = r.id
-			local say = `{r.host}, {#r.names} of 4` .. (if r.playing then `: fighting on {Rules.STAGES[r.stage].name}` else ": getting ready")
-			if full or r.playing then
-				local b = Ui.frame(p, 34, y, 692, 54, Ui.PANEL, 0.3)
-				Ui.text(b, 22, 0, 640, 52, say, 24, DIM, -1, Ui.BODY)
+			local about = `{r.host}, {#r.names} of 4`
+			if #r.names >= 4 or r.playing then
+				local s = px(22, 19)
+				local h = math.max(34 * K, s * 1.48)
+				Letters.put(p.box, p.x + s * 1.1, y + (h - s) / 2, about .. (if r.playing then `: on {Rules.STAGES[r.stage].name}` else ": full"), { face = "j15", size = s, line = 1, colour = hex("7d7390") })
+				y += h
 			else
-				button(page, p, 34, y, 692, 54, `Join {say}`, n, 1, function()
+				y += choice(page, p.box, p.x, y, p.w, `join {id}`, `Join {about}`, function()
 					go.join(id)
-				end, 25)
+				end)
 			end
-			y += 60
-			n += 1
 		end
 		if #list == 0 then
-			Ui.text(p, 34, 130, 690, 60, "Nobody has started a fight yet. Start one, and your friends can join it from this page.", 24, Ui.CREAM, -1, Ui.BODY).TextWrapped = true
+			local look = body(t)
+			look.w = p.w
+			y += Letters.put(p.box, p.x, y, "Nobody has started a fight yet. Start one, and your friends can join it from this page.", look).h
 		end
-		button(page, p, 34, 460, 340, 54, "Start a fight", 8, 1, go.open, 27)
-		button(page, p, 560, 460, 166, 54, "Back", 8, 2, go.back, 27, true)
-		return p
+		y += p.gap
+		y += choice(page, p.box, p.x, y, p.w, "open", "Start a fight", go.open)
+		y += choice(page, p.box, p.x, y, p.w, "back", "Back", go.back)
+		p.done(y)
 	end
-	local page = stack[1] :: any
-	if #stack == 1 and page.list then
+	local page = stack[1]
+	if #stack == 1 and page.kind == "rooms" then
 		-- the same page with different names on it
 		page.build = build
-		draw(true)
+		if page.moved then
+			Menus.refresh()
+		else
+			-- he has not chosen anything yet, and if there is a friend to join that is what he came for
+			deaf = os.clock() + 0.25
+			draw()
+		end
 	else
-		only(build, go.back)
-		page = stack[1]
-		page.list = true
+		only("rooms", build, go.back)
 	end
 end
 
 --- Inside one: who is here, and the host's choice of street.
 function Menus.room(r: Room, go: RoomActs)
-	local again = #stack == 1 and (stack[1] :: any).room == r.id
-	local at = if again then stack[1].at else 1
-	local function build(page: Page): Frame
-		local p = panel(760, 500, if r.leads then "Your fight" else `{r.host}’s fight`)
+	local function build(page: Page)
+		local t = textSize()
+		local p = middling()
+		local y = p.y + heading(p, if r.leads then "Your fight" else `{r.host}’s fight`) + p.gap
+		local w = (p.w - 3 * 8) / 4
+		local h = t * 3.9
 		for i = 1, 4 do
 			local who = r.names[i]
-			local x = 34 + (i - 1) * 176
-			local b = Ui.frame(p, x, 92, 164, 118, if who then hex("2a2338") else Ui.PANEL, if who then 0 else 0.5)
-			Ui.border(b, 2, if who then Ui.GOLD else Ui.EDGE)
-			Ui.text(b, 8, 16, 148, 44, if who then tostring(i) else "", 40, Ui.GOLD, 0, Ui.HEAD)
-			local nameText = Ui.text(b, 8, 66, 148, 38, who or "Empty", 21, if who then Ui.CREAM else DIM, 0, Ui.BODY)
-			nameText.TextTruncate = Enum.TextTruncate.AtEnd
-		end
-		if r.leads then
-			local names = {}
-			for i, s in Rules.STAGES do
-				names[i] = s.name
+			local b = Ui.rim(p.box, p.x + (i - 1) * (w + 8), y, w, h, 3, if who then GOLD else LINE, WELL).fill
+			local mark: Letters.Look = { face = "j25", size = t * 1.6, line = 1, colour = if who then GOLD else hex("5d4d70"), w = w, side = 0 }
+			Letters.put(b, 0, t * 0.5, tostring(i), mark)
+			local s = t
+			local name = who or "Empty"
+			while who and s > 9 and Letters.width(name, "j10", s) > w - 12 do
+				s -= 1
 			end
-			Ui.text(p, 34, 228, 690, 28, "Choose where, then start. More friends means more trouble.", 21, Ui.SOFT, -1, Ui.BODY)
-			button(page, p, 34, 270, 692, 58, "Start from Handsworth Park", 1, 1, function()
-				go.start(1)
-			end, 27)
-			button(page, p, 34, 336, 692, 58, "Choose a street", 2, 1, function()
-				streets(go.start, "Choose a street", "start there")
-			end, 27)
-		else
-			local say = Ui.text(p, 34, 250, 692, 80, `Waiting for {r.host} to choose a street. Leave this page open.`, 27, Ui.CREAM, 0, Ui.BODY)
-			say.TextWrapped = true
+			local look = body(s, if who then CREAM else DIM)
+			look.w, look.side = w, 0
+			Letters.put(b, 0, h - t * 1.15 - s * 0.6, name, look)
 		end
-		button(page, p, 560, 418, 166, 54, "Leave", 3, 1, go.leave, 27, true)
-		return p
+		y += h + p.gap
+		local say = body(t, if r.leads then DIM else CREAM)
+		say.w = p.w
+		if r.leads then
+			y += Letters.put(p.box, p.x, y, "Choose where, then start. More friends means more trouble.", say).h + p.gap
+			y += choice(page, p.box, p.x, y, p.w, "start", `Start from {Rules.STAGES[1].name}`, function()
+				go.start(1)
+			end)
+			y += choice(page, p.box, p.x, y, p.w, "stages", "Choose a stage", function()
+				streets(go.start)
+			end)
+		else
+			y += Letters.put(p.box, p.x, y, `Waiting for {r.host} to choose a stage. Leave this page open.`, say).h + p.gap
+		end
+		y += choice(page, p.box, p.x, y, p.w, "leave", "Leave", go.leave)
+		p.done(y)
 	end
-	if #stack > 1 and (stack[1] :: any).room == r.id then
-		-- he is choosing a street: change the page underneath, and leave him to it
-		stack[1].build = build
+	local page = stack[1]
+	if page and page.room == r.id then
+		page.build = build
+		page.back = go.leave
+		-- if he is choosing a street, change the page underneath and leave him to it
+		if #stack == 1 then
+			Menus.refresh()
+		end
 		return
 	end
-	only(build, go.leave)
-	local page = stack[1] :: any
-	page.room = r.id
-	if again then
-		focus(stack[1], at, true)
-	end
+	only("modal", build, go.leave).room = r.id
 end
 
 --- Something to say, and one thing to press.
 function Menus.notice(title: string, text: string, act: () -> ())
-	only(function(page: Page): Frame
-		local p = panel(620, 280, title)
-		local say = Ui.text(p, 34, 86, 552, 90, text, 25, Ui.CREAM, -1, Ui.BODY)
-		say.TextWrapped = true
-		say.TextYAlignment = Enum.TextYAlignment.Top
-		button(page, p, 370, 200, 216, 54, "OK", 1, 1, act, 27, true)
-		return p
+	only("modal", function(page: Page)
+		local p = panel(math.min(Screen.vw * 0.92, px(300, 270)))
+		local y = p.y + heading(p, title) + p.gap
+		local look = body(textSize(), DIM)
+		look.w = p.w
+		y += Letters.put(p.box, p.x, y, text, look).h + p.gap
+		y += choice(page, p.box, p.x, y, p.w, "ok", "OK", act)
+		p.done(y)
 	end, act)
 end
-
---- He has put one thing down and picked up another, so the names of the buttons are out of date.
-function Menus.device()
-	local page = top()
-	if page then
-		draw(true)
-	end
-end
--- the title measures the screen, so it has to be laid out again when that changes
-Ui.onSize(function()
-	if #stack > 0 then
-		draw(true)
-	end
-end)
 
 return Menus

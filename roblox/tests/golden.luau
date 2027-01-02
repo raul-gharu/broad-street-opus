@@ -1,10 +1,34 @@
 --!nolint
--- The same replays as tools/qa/golden.ts, played by the converted rules. Prints the same lines, or something has changed.
+-- The same 72 fights as tools/qa/golden.ts, played by the converted rules. If the lines are not the same, something has
+-- changed. Say easy, normal or hard to play only a third of them.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
 local process = require("@lune/process")
-local Engine = require("./engine")
-local home = Engine.service("ReplicatedStorage")
-local rules, robots = Engine.mount("roblox/build/Rules", "Rules", home), Engine.mount("roblox/build/Robots", "Robots", home)
-local sim, bot = Engine.require(rules.Main), Engine.require(robots.Robots)
+local roblox = require("@lune/roblox")
+
+-- the scripts ask for each other the way they do in Roblox, so they are given the same places to look
+local game = roblox.Instance.new("DataModel")
+local home = game:GetService("ReplicatedStorage")
+local function mount(path, name)
+	local folder = roblox.Instance.new("Folder")
+	folder.Name, folder.Parent = name, home
+	for _, file in fs.readDir(path) do
+		local s = roblox.Instance.new("ModuleScript")
+		s.Name, s.Source, s.Parent = file:gsub("%.luau$", ""), fs.readFile(path .. "/" .. file), folder
+	end
+	return folder
+end
+local loaded = {}
+local function load(s)
+	local name = s:GetFullName()
+	if loaded[name] == nil then
+		loaded[name] = luau.load(s.Source, { debugName = name, environment = { script = s, game = game, require = load } })()
+	end
+	return loaded[name]
+end
+local rules, robots = mount("roblox/build/Rules", "Rules"), mount("roblox/build/Robots", "Robots")
+local sim, bot = load(rules.Main), load(robots.Robots)
+
 local only = process.args[1]
 for _, difficulty in { "easy", "normal", "hard" } do
 	if only and only ~= difficulty then continue end

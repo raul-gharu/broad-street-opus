@@ -8,6 +8,6 @@
     "typescript-to-lua": "1.37.6"
   },
   "scripts": {
-    "rules": "node tools/truthy.mjs && tstl -p tsconfig.json && node tools/pack.mjs"
+    "rules": "node tools/gather.mjs && node tools/truthy.mjs && rm -rf build/lua && tstl -p tsconfig.json && node tools/pack.mjs"
   }
 }

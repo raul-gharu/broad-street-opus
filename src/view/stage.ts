@@ -12,7 +12,7 @@ import { input } from '../ui/input';
 import { say } from '../ui/labels';
 import { save } from '../ui/save';
 import type { Talk } from '../ui/talk';
-import { Actors } from './actors';
+import { Actors, lensFor, type Lens } from './actors';
 import { Backdrop, dropScenery, makeLights, queueScenery } from './backdrop';
 import { Fx, type WordOptions } from './fx';
 import { LOOKS, addGrade, type GradeController } from './grade';
@@ -30,19 +30,25 @@ const foesOn = (d: StageDef): string[] => ['brawler', 'striker', 'thug', 'gunman
 /** The colour each boss leaves behind when they move too fast to see. */
 const TRAIL: Record<BossKind, number> = { anvil: 0xff8a50, magpie: 0x50a0ff, sable: 0xb060ff, gauntlet: 0x9fd8d0, tempest: 0x40e090, alderman: 0xffd060 };
 
+/** A point in the story: the start of the street, the end of a stretch of it, or one wave of people on it. */
+type Place = 'start' | number | readonly [number, number];
+const placeKey = (at: Place): string => (typeof at === 'object' ? `${at[0]},${at[1]}` : `${at}`);
+
 export class Stage extends Phaser.Scene {
   world!: World;
-  private def!: StageDef;
-  private args!: StageArgs;
+  protected def!: StageDef;
+  protected args!: StageArgs;
   private back!: Backdrop;
-  private fx!: Fx;
-  private actors!: Actors;
+  protected fx!: Fx;
+  protected actors!: Actors;
   private perils!: Perils;
   /** how the last stretch of street was told to him */
   private told = new Set<string>();
+  /** how far the picture is between the last step of the fight and the next, 0 to 1 */
+  private between = 1;
   private grade: GradeController | null = null;
   private shake = new Shake();
-  private hud!: Hud;
+  protected hud!: Hud;
   private acc = 0;
   private last = 0;
   private flash = 0;
@@ -79,10 +85,10 @@ export class Stage extends Phaser.Scene {
     const cam = this.cameras.main;
     useGrid(cam);
     cam.setBackgroundColor('#0b0a14');
-    this.world = new World({ stage: this.def, difficulty: this.args.difficulty, seed: this.args.seed ?? (Date.now() & 0xffff), zone: this.args.zone, talks: save.settings.talk });
+    this.world = this.fight();
     this.back = new Backdrop(this, this.def.id, this.def.length);
     this.fx = new Fx(this);
-    this.actors = new Actors(this, this.world, this.fx, this.back.wet);
+    this.actors = new Actors(this, this.world, this.fx, this.back.wet, this.lens());
     this.perils = new Perils(this, this.world, this.def.trams ? `${this.def.id}:tram` : null);
     this.told.clear();
     this.grade = addGrade(this, LOOKS[this.def.id]);
@@ -107,6 +113,13 @@ export class Stage extends Phaser.Scene {
     if (!this.args.zone) this.tell('start', 2500);
     this.args.onReady();
   }
+  /** The fight to show. The Roblox version can be given one that is being played somewhere else. */
+  protected fight(): World {
+    return new World({ stage: this.def, difficulty: this.args.difficulty, seed: this.args.seed ?? Date.now() % 65536, zone: this.args.zone, talks: save.settings.talk });
+  }
+  protected lens(): Lens {
+    return lensFor(this.world);
+  }
   private tidy(): void {
     this.scene.stop('Hud');
     this.actors.destroy();
@@ -124,14 +137,14 @@ export class Stage extends Phaser.Scene {
   }
 
   /** Whatever the story has to say at this point, once each time through. Nothing waits for it. */
-  private tell(at: 'start' | number | readonly [number, number], hold: number): void {
+  private tell(at: Place, hold: number): void {
     if (!save.settings.talk) return;
-    const key = String(at);
+    const key = placeKey(at);
     if (this.told.has(key)) return;
     this.told.add(key);
     const { talk } = this.args;
     talk.tier = this.world.tier;
-    for (const n of STORY[this.def.id].notes) if (String(n.at) === key) talk.note(n, hold);
+    for (const n of STORY[this.def.id].notes) if (placeKey(n.at) === key) talk.note(n, hold);
   }
 
   // ---------------------------------------------------------------- the loop
@@ -145,9 +158,17 @@ export class Stage extends Phaser.Scene {
     this.stats.worst = Math.max(this.stats.worst, dt);
     this.args.talk.wait = this.hud.carded;
     if (this.frozen) {
-      this.draw(this.acc / TICK, 0, now);
+      this.draw(this.between, 0, now);
       return;
     }
+    this.between = this.play(dt);
+    this.teach();
+    this.args.onMeters(this.world);
+    this.draw(this.between, dt, now);
+  }
+
+  /** Take the fight on by `dt` milliseconds. Returns how far the picture then is between one step and the next. */
+  protected play(dt: number): number {
     this.acc += dt * this.world.timeScale();
     while (this.acc >= TICK) {
       this.acc -= TICK;
@@ -157,18 +178,26 @@ export class Stage extends Phaser.Scene {
       this.stats.ticks++;
       const list = this.world.events;
       this.world.events = [];
-      for (const e of list) {
-        cue(e, this.world);
-        this.show(e);
-      }
+      for (const e of list) this.happen(e);
       if (this.frozen) break;
     }
-    this.teach();
-    this.args.onMeters(this.world);
-    this.draw(this.acc / TICK, dt, now);
+    return this.acc / TICK;
+  }
+  /** Something happened: let it be heard and seen. */
+  protected happen(e: Ev): void {
+    cue(e, this.world);
+    this.show(e);
+  }
+  /** Whether a blow was his to feel, or his to count. */
+  protected his(_hit: Extract<Ev, { e: 'hit' }>): boolean {
+    return true;
+  }
+  /** The talking is over, and the fight can start. */
+  protected talked(): void {
+    this.world.endTalk();
   }
 
-  private draw(a: number, dt: number, now: number): void {
+  protected draw(a: number, dt: number, now: number): void {
     const { world: w, shake } = this;
     const calm = save.settings.reduceFlash;
     const k = (dt / TICK) * (w.slow > 0 ? 0.4 : 1);
@@ -234,6 +263,7 @@ export class Stage extends Phaser.Scene {
         if (heavy || e.ko || Math.random() < 0.35) fx.blood(e.x, e.y, e.z, e.dir, e.ko || e.crit);
         if (e.ko) fx.play('ping', e.x, sy, { depth: depth - 0.5, rate: 2.4, scale: e.boss ? 1.8 : 1.1 });
         if (e.ko && e.boss) this.burn(1, 1, 1, 0.75);
+        if (!this.his(e)) break;
         if (e.onHero) hud.heroHurt();
         else {
           hud.comboUp();
@@ -369,7 +399,7 @@ export class Stage extends Phaser.Scene {
         const { talk } = this.args;
         talk.tier = w.tier;
         hud.uncard();
-        talk.meet(STORY[this.def.id].meet, () => w.endTalk());
+        talk.meet(STORY[this.def.id].meet, () => this.talked());
         break;
       }
       case 'bossphase':

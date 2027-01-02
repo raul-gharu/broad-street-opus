@@ -188,7 +188,7 @@ export class Hud extends Phaser.Scene {
   /** Where the counter's lettering is right now, for the playtest. */
   boxes(): (Box & { s: string })[] {
     if (!this.sys.isActive()) return [];
-    return [this.comboN, this.comboL, this.rankT, this.art, this.tag].filter((t) => t.visible && t.text).map(ink);
+    return [this.comboN, this.comboL, this.rankT, this.art, this.tag].filter((t) => t.visible && t.text).map((t) => ink(t));
   }
   endCine(): void {
     this.cineTo = 0;

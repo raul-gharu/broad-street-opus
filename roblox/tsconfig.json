@@ -1,16 +1,14 @@
 {
   "compilerOptions": {
     "target": "ESNext",
-    "lib": [
-      "ESNext"
-    ],
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
     "types": [],
-    "rootDir": "..",
+    "rootDir": "build/stage",
     "outDir": "build/lua"
   },
   "tstl": {
@@ -18,14 +16,8 @@
     "luaLibImport": "require-minimal",
     "noImplicitSelf": true,
     "noHeader": true,
-    "luaPlugins": [
-      {
-        "name": "./tools/luau.cjs"
-      }
-    ]
+    "noResolvePaths": ["phaser", "../audio/engine", "../audio/cues", "../ui/input", "../ui/save", "../ui/talk", "../ui/labels", "./grade", "./detail"],
+    "luaPlugins": [{ "name": "./tools/luau.cjs" }]
   },
-  "files": [
-    "entry.ts",
-    "robots.ts"
-  ]
+  "files": ["build/stage/roblox/entry.ts", "build/stage/roblox/robots.ts", "build/stage/roblox/show.ts"]
 }

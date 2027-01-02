@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import { SCENERY, type Glow, type Piece } from '../data/scenery';
 import type { StageDef } from '../data/stages';
-import { H, W, Z, clamp, lite } from './screen';
+import { H, HAZED, W, Z, clamp, lite } from './screen';
 import { Wheel } from './wheel';
 
 type Id = StageDef['id'];
@@ -24,7 +24,7 @@ const MIRROR: Partial<Record<Id, number>> = { bullring: 0xb8c8ff, ladypool: 0xff
 const KERB: Partial<Record<Id, number>> = { park: 0x2a2028, erdington: 0x141c20 };
 /** What is left of each colour once the street is dark: mostly the blue. */
 const NIGHT = [0.25, 0.26, 0.44];
-const shade = (c: number, on: number): number => [16, 8, 0].reduce((v, bit, i) => v | (Math.round(((c >> bit) & 255) * (NIGHT[i]! + (1 - NIGHT[i]!) * on)) << bit), 0);
+const shade = (c: number, on: number): number => [65536, 256, 1].reduce((v, place, i) => v + Math.round((Math.floor(c / place) % 256) * (NIGHT[i]! + (1 - NIGHT[i]!) * on)) * place, 0);
 const LIGHTS = [32, 64, 128, 256];
 /** Once a texture has a cut-out frame, Phaser uses that by default, so ask for the full picture by name. */
 const WHOLE = '__BASE';
@@ -104,7 +104,8 @@ export class Backdrop {
       // the whole sky, for a moment
       this.sheet = scene.add.rectangle(0, 0, W, 240, 0xb8a8ff).setOrigin(0).setScrollFactor(0).setDepth(Z.sky + 0.6).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
     }
-    for (const h of s.haze) scene.add.rectangle(0, 0, W, 240, h.color, h.a).setOrigin(0).setScrollFactor(0).setDepth(Z.sky + 7.5).setBlendMode(Phaser.BlendModes.ADD);
+    // in Roblox this is in the pictures already
+    if (!HAZED) for (const h of s.haze) scene.add.rectangle(0, 0, W, 240, h.color, h.a).setOrigin(0).setScrollFactor(0).setDepth(Z.sky + 7.5).setBlendMode(Phaser.BlendModes.ADD);
   }
 
   private put(p: Piece, depth: number, front = false): void {
@@ -148,7 +149,8 @@ export class Backdrop {
     else im = scene.add.image(Math.round(p.x), 240, k, 'foot').setOrigin(0.5, 0);
     im.setFlip(!!p.flip, true).setScrollFactor(p.sf, p.sf).setDepth(Z.wet + p.z * 0.01);
     const a = p.wet!;
-    im.setAlpha(a * 1.5, a * 1.5, 0, 0);
+    // upside down, so the corners it counts as the bottom two are the ones against the kerb
+    im.setAlpha(0, 0, a * 1.5, a * 1.5);
     const tint = MIRROR[id] ?? 0xc8b8ff;
     im.setTint(tint);
     this.placed.push({ im, x0, x1, sf: p.sf, tint, extra: true });

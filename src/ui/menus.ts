@@ -134,10 +134,19 @@ export class Menus {
         break;
     }
   }
-  /** Up and down skip along a row of side-by-side choices. */
+  /** Up and down go to the card above or below, if there is one. Otherwise they step right over a row of side-by-side choices. */
   private near(list: HTMLElement[], i: number, dir: 1 | -1): number {
     if (i < 0) return 0;
     const row = list[i]!.closest('.segs, .cards');
+    if (row?.matches('.cards')) {
+      const at = list[i]!.getBoundingClientRect();
+      const far = (n: number): number => {
+        const r = list[n]!.getBoundingClientRect();
+        return Math.abs(r.top - at.top) * 100 + Math.abs(r.left - at.left);
+      };
+      const ways = [...list.keys()].filter((n) => row.contains(list[n]!) && (list[n]!.getBoundingClientRect().top - at.top) * dir > 1);
+      if (ways.length) return ways.reduce((a, b) => (far(b) < far(a) ? b : a));
+    }
     let n = i + dir;
     while (row && list[(n + list.length) % list.length]?.closest('.segs, .cards') === row && Math.abs(n - i) < list.length) n += dir;
     return n;

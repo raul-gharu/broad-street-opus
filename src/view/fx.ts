@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { CHIPS, EFFECT_FRAMES } from '../data/effects';
 import { readySheet, type SheetData } from './sheet';
 import { light } from './backdrop';
-import { Z, clamp } from './screen';
+import { STAIN, Z, clamp } from './screen';
 import { CAPTION, FIELD, ink, settle, type Box, type Pull } from './settle';
 
 export interface PlayOptions { flip?: boolean; depth?: number; scale?: number; tint?: number; add?: boolean; alpha?: number; angle?: number; rate?: number }
@@ -56,11 +56,13 @@ export class Fx {
   stain(x: number, y: number, big: boolean): void {
     const n = Math.floor(Math.random() * (big ? 6 : 3));
     let im: Phaser.GameObjects.Image;
-    if (this.stains.length >= MAX_STAINS) im = this.stains.shift()!;
+    if (STAIN > 0) im = this.image('stain0').setDepth(Z.stain);
+    else if (this.stains.length >= MAX_STAINS) im = this.stains.shift()!;
     else im = this.scene.add.image(0, 0, 'fx', 'stain0').setDepth(Z.stain);
     this.frame(im, `stain${n}`, Math.random() < 0.5);
     im.setPosition(Math.round(x), Math.round(clamp(y, 243, 352))).setAlpha(0.82).setScale(1);
-    this.stains.push(im);
+    if (STAIN > 0) this.fades.push({ im, t: 0, life: STAIN, a: 0.82 });
+    else this.stains.push(im);
   }
 
   private bit(frames: string[], x: number, y: number, z: number, vx: number, vz: number, life: number, o: { g?: number; vy?: number; add?: boolean; tint?: number; fade?: boolean; depth?: number } = {}): void {

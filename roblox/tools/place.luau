@@ -7,8 +7,8 @@
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
-local Instance, Enum, CFrame, Vector3 = roblox.Instance, roblox.Enum, roblox.CFrame, roblox.Vector3
-local Kit = require("./streets/kit")
+local serde = require("@lune/serde")
+local Instance, Enum = roblox.Instance, roblox.Enum
 local out = process.args[1] or "roblox/Broad Street.rbxl"
 
 local game = Instance.new("DataModel")
@@ -32,6 +32,7 @@ end
 
 -- ---------------------------------------------------------------- scripts
 local KIND = { client = "LocalScript", server = "Script" }
+local scripted = 0
 local function fill(dir, into)
 	for _, file in fs.readDir(dir) do
 		local at = dir .. "/" .. file
@@ -44,6 +45,7 @@ local function fill(dir, into)
 			s.Name = if KIND[kind] then name else base
 			s.Source = fs.readFile(at)
 			s.Parent = into
+			scripted += 1
 		end
 	end
 end
@@ -54,63 +56,57 @@ fill("roblox/build/Rules", make("Folder", "Rules", replicated))
 if process.args[2] == "robots" then fill("roblox/build/Robots", make("Folder", "Robots", replicated)) end
 fill("roblox/src/server", serverside)
 fill("roblox/src/first", service("ReplicatedFirst"))
+fill("roblox/build/First", service("ReplicatedFirst"))
 local scripts = service("StarterPlayer"):FindFirstChild("StarterPlayerScripts") or make("StarterPlayerScripts", "StarterPlayerScripts", service("StarterPlayer"))
 local client = make("Folder", "Client", scripts)
 fill("roblox/src/client", client)
+-- the code that puts the browser version on the screen, and the few pieces that stand between it and Roblox
+local show = make("Folder", "Show", client)
+fill("roblox/build/Show", show)
+fill("roblox/src/show", show)
 -- Roblox would otherwise add its own walking and camera scripts, for a character nobody has
 fill("roblox/src/stub", scripts)
+
+-- for whoever puts it on Roblox
+fill("roblox/src/studio", service("ServerStorage"))
 
 local net = make("Folder", "Net", replicated)
 make("RemoteFunction", "Load", net)
 for _, n in { "Save", "Room", "Pad", "News" } do make("RemoteEvent", n, net) end
 make("UnreliableRemoteEvent", "Snap", net)
 
--- ---------------------------------------------------------------- the six streets, side by side, and the wedding
-local world = service("Workspace")
-local streets = make("Folder", "Streets", world)
-local APART = 700
-local parts, lights = 0, 0
-for i, name in { "park", "bullring", "digbeth", "erdington", "ladypool", "broad", "hall" } do
-	local S = Kit.new(name, streets)
-	require("./streets/" .. name)(S)
-	local depth = (i - 1) * APART
-	S.root:SetAttribute("Depth", depth)
-	for _, d in S.root:GetDescendants() do
-		if d:IsA("BasePart") then
-			parts += 1
-			d.CFrame += Vector3.new(0, 0, depth)
-			d.Locked = true
-		elseif d:IsA("Light") then
-			lights += 1
-		elseif d:IsA("SurfaceGui") then
-			-- signs are read from across the road, which is further than Roblox would bother drawing them
-			set(d, { MaxDistance = 1000 })
-		end
+-- ---------------------------------------------------------------- pictures, as tools/art.py packed them
+-- pictures.json is what UploadPictures says when it has finished: each page's number on Roblox, and what the page was like
+-- then. Those stay out of the file. A page that is new or has changed goes in it, to be uploaded the next time
+local art = make("Folder", "Art", replicated)
+fill("roblox/build/art", art)
+local KEPT = "roblox/pictures.json"
+local kept = if fs.isFile(KEPT) then serde.decode("json", fs.readFile(KEPT)) else {}
+local most, inside = 0, 0
+for _, file in fs.readDir("roblox/build/art/pages") do
+	local text, page = fs.readFile("roblox/build/art/pages/" .. file), file:sub(1, -5)
+	local sum = serde.hash("sha1", text):sub(1, 10)
+	most = math.max(most, #text)
+	if kept[page] and kept[page][2] == sum then
+		art:SetAttribute("id_" .. page:gsub("[^%w]", "_"), kept[page][1])
+	else
+		inside += 1
+		make("StringValue", page, art, { Value = text }):SetAttribute("Sum", sum)
 	end
-	print(string.format("%-10s %5d parts", name, S.count))
 end
-
-local models = make("Folder", "Models", replicated)
-require("./streets/props")(models)
+local empty = art:FindFirstChild("pages")
+if empty then empty:Destroy() end
+-- Roblox cuts a longer one short
+assert(most < 200000, "a picture is too long to keep")
 
 -- ---------------------------------------------------------------- settings
 -- said out loud, because Roblox means to change what it does when nobody says
-set(world, { StreamingEnabled = false, SignalBehavior = Enum.SignalBehavior.Deferred, Gravity = 196.2, FallenPartsDestroyHeight = -2000 })
+set(service("Workspace"), { StreamingEnabled = false, SignalBehavior = Enum.SignalBehavior.Deferred })
 set(service("Players"), { CharacterAutoLoads = false })
 set(service("StarterGui"), { ScreenOrientation = Enum.ScreenOrientation.LandscapeSensor, ShowDevelopmentGui = true })
 set(service("StarterPlayer"), { EnableMouseLockOption = false, LoadCharacterAppearance = false })
-set(service("Lighting"), {
-	Technology = Enum.Technology.Future, ClockTime = 0, Brightness = 2.2, Ambient = roblox.Color3.fromHex("7078b0"), OutdoorAmbient = roblox.Color3.fromHex("7078b0"), GlobalShadows = true,
-	EnvironmentDiffuseScale = 0.2, EnvironmentSpecularScale = 0.35, FogStart = 2000, FogEnd = 4000, GeographicLatitude = 38,
-})
-pcall(function()
-	-- what Technology was renamed to
-	service("Lighting").LightingStyle = Enum.LightingStyle.Realistic
-	service("Lighting").PrioritizeLightingQuality = true
-end)
-local sky = make("Sky", "Sky", service("Lighting"), { CelestialBodiesShown = false, StarCount = 0 })
-for _, face in { "Bk", "Dn", "Ft", "Lf", "Rt", "Up" } do set(sky, { ["Skybox" .. face] = "" }) end
-make("Camera", "Camera", world, { CFrame = CFrame.lookAt(Vector3.new(60, 34, 74), Vector3.new(60, 6, 0)), FieldOfView = 50 })
+-- nothing is ever seen of the world behind the picture, so nothing is spent on lighting it
+set(service("Lighting"), { GlobalShadows = false, Brightness = 0, EnvironmentDiffuseScale = 0, EnvironmentSpecularScale = 0 })
 
 fs.writeFile(out, roblox.serializePlace(game))
-print(string.format("%s: %d parts, %d lights, %.1f MB", out, parts, lights, #fs.readFile(out) / 1e6))
+print(string.format("%s: %d scripts, %d pictures, %.1f MB", out, scripted, inside, #fs.readFile(out) / 1e6))

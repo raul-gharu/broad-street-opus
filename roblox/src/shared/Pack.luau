@@ -5,7 +5,7 @@
 	never played, only overwritten with what arrives, so everything that draws a fight works the same either way.
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Poses = require(script.Parent.Poses)
+local Sheets: any = (require :: any)(ReplicatedStorage:WaitForChild("Art"):WaitForChild("Sheets"))
 local Rules: any = (require :: any)(ReplicatedStorage:WaitForChild("Rules"):WaitForChild("Main"))
 
 local Pack = {}
@@ -47,7 +47,7 @@ local KIND, STATE, PHASE, PATTERN, HAZARD, PICKUP = numbered(KINDS), numbered(ST
 local ANIMS: { [string]: { string } } = {}
 local ANIM: { [string]: { [string]: number } } = {}
 for _, k in KINDS do
-	ANIMS[k] = keys(Poses.of(k))
+	ANIMS[k] = keys(Sheets.sheets[k].anims)
 	ANIM[k] = numbered(ANIMS[k])
 end
 -- what the last move was called
