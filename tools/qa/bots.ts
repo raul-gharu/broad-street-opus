@@ -1,6 +1,7 @@
 /** Headless players. They only press buttons, so what they prove holds for a person too. */
 import { AIM_LOCK, AIM_TRACK } from '../../src/sim/foes';
 import { LINE, TRAM } from '../../src/sim/hazards';
+import { len } from '../../src/sim/num';
 import { Rng } from '../../src/sim/rng';
 import { emptyPad, type Pad } from '../../src/sim/rules';
 import type { Ev, Fighter, Pickup } from '../../src/sim/types';
@@ -11,7 +12,7 @@ export type Bot = (w: World, rng: Rng, mem: Record<string, number>) => Pad;
 const target = (w: World): Fighter | null => {
   let best: Fighter | null = null;
   let bd = 1e9;
-  for (const f of w.foes) {
+  for (const f of w.foes()) {
     if (f.state === 'enter' || f.hp <= 0) continue;
     const d = Math.abs(f.x - w.hero.x) + Math.abs(f.y - w.hero.y) * 1.5 + (f.state === 'down' || f.state === 'getup' ? 60 : 0);
     if (d < bd) {
@@ -34,7 +35,7 @@ function loot(w: World, mem: Record<string, number>, back: number, ahead: number
   const h = w.hero;
   const k = w.pickups.find((q) => q.x > h.x - back && q.x < h.x + ahead && q.id !== mem.leave);
   if (!k) return undefined;
-  const d = Math.hypot(k.x - h.x, k.y - h.y);
+  const d = len(k.x - h.x, k.y - h.y);
   if (mem.lootId !== k.id || d < (mem.lootD ?? 1e9) - 2) Object.assign(mem, { lootId: k.id, lootD: d, lootT: w.tick });
   if (w.tick - (mem.lootT ?? 0) > 60) mem.leave = k.id;
   return k;
@@ -76,7 +77,7 @@ function shelter(w: World, p: Pad, t: number): boolean {
     }
     if (z.kind === 'tile' || z.kind === 'bolt') {
       const dx = h.x - z.x;
-      if ((dx / (z.r + 8)) ** 2 + (dy / (z.r * 0.46 + 6)) ** 2 > 1) continue;
+      if (len(dx / (z.r + 8), dy / (z.r * 0.46 + 6)) > 1) continue;
       p.x = dx >= 0 ? 1 : -1;
       p.y = dy === 0 ? (h.y > mid ? -1 : 1) : Math.sign(dy);
       if (h.y + p.y * 20 > FLOOR1 || h.y + p.y * 20 < FLOOR0) p.y = 0;
@@ -108,7 +109,7 @@ export const skilled: Bot = (w, rng, mem) => {
     return p;
   }
   // one warning in six goes unnoticed, as it would
-  if (w.hazards.length && (w.tick >> 5) % 6 !== 0 && shelter(w, p, mem.t)) return p;
+  if (w.hazards.length > 0 && Math.floor(w.tick / 32) % 6 !== 0 && shelter(w, p, mem.t)) return p;
   if (w.phase === 'advance' || !t) {
     p.x = 1;
     const k = loot(w, mem, 30, 220);
@@ -116,7 +117,7 @@ export const skilled: Bot = (w, rng, mem) => {
     return p;
   }
   // danger first
-  for (const f of w.foes) {
+  for (const f of w.foes()) {
     const dx = Math.abs(f.x - h.x);
     const dy = Math.abs(f.y - h.y);
     const m = f.move;
@@ -154,7 +155,7 @@ export const skilled: Bot = (w, rng, mem) => {
       }
     }
   }
-  if (w.focus >= 100 && !w.focusOn) p.focus = mem.t % 2 === 0;
+  if (w.focus >= 100 && !w.focusOn()) p.focus = mem.t % 2 === 0;
   // only what can be reached: while the street is locked, food past the edge of the screen has to wait
   const hungry = h.hp < h.max * 0.5 ? w.pickups.find((k) => (k.kind === 'pie' || k.kind === 'cob') && Math.abs(k.x - h.x) < 320 && w.onScreen(k.x, -14)) : undefined;
   if (hungry) {

@@ -92,7 +92,7 @@ class Actor {
       this.arc ??= this.scene.add.image(0, 0, key);
       place(this.arc, key, arcName, this.sheet.frames[arcName]!, flip);
       this.arc.setPosition(x, y - z).setDepth(Z.street + y + 0.4).setAlpha(f === w.hero ? 0.92 : 0.7).setVisible(true);
-      this.arc.setTint(f === w.hero ? (w.focusOn ? 0xffcf60 : 0xffffff) : 0xffb0a0);
+      this.arc.setTint(f === w.hero ? (w.focusOn() ? 0xffcf60 : 0xffffff) : 0xffb0a0);
     } else this.arc?.setVisible(false);
 
     this.marks(w, x, y, z, k, now, calm, fx);
@@ -103,7 +103,7 @@ class Actor {
     const beat = calm ? 0.7 : 0.55 + 0.45 * Math.sin(now * 0.016);
     if (this.tell > 0) this.tell -= k;
     this.ghostT -= k;
-    if (f === w.hero && w.focusOn) {
+    if (f === w.hero && w.focusOn()) {
       const out = w.focusT < 70 ? w.focusT / 70 : 1;
       this.outline(GOLD, (0.5 + 0.45 * beat) * out);
       const fast = Math.hypot(f.vx, f.vy) > 1 || f.state === 'attack' || f.state === 'airattack';
@@ -246,7 +246,7 @@ export class Actors {
   /** Aim lines: thin while they follow him, solid and pulsing once they lock. The ground line shows the lane to leave. */
   private beads(calm: boolean, now: number): void {
     const g = this.lines.clear();
-    for (const f of this.w.foes) {
+    for (const f of this.w.foes()) {
       const own = f.boss ? bossBeads(f) : bead(f);
       if (!own) continue;
       const slopes = 'slopes' in own ? own.slopes : [own.slope];

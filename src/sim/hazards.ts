@@ -1,8 +1,10 @@
 /** Everything that hurts without a fist behind it: ground shocks, falling tiles, lightning, rifles on the roofs and the late tram. */
 import type { HitDef } from '../data/moves';
+import { side } from './num';
 import { sameLane } from './rules';
 import type { Hazard } from './types';
-import { FLOOR0, FLOOR1, VIEW_W, type World } from './world';
+import { FLOOR0, FLOOR1, VIEW_W } from './street';
+import type { World } from './world';
 
 const hit = (o: Partial<HitDef>): HitDef => ({ from: 0, to: 0, dmg: 12, weight: 'knock', x0: 0, x1: 0, z0: 0, z1: 40, lane: 0, push: 2.4, up: 3.6, stun: 24, sfx: 'slam', ...o });
 const SHOCK = hit({ z1: 14, up: 4.2 });
@@ -48,16 +50,16 @@ export function tram(w: World, dir: 1 | -1): void {
 export const tramDue = (w: World): boolean => w.hazards.some((h) => h.kind === 'tram');
 
 export function stepHazards(w: World): void {
-  const h = w.hero;
   for (const z of w.hazards) {
     z.px = z.x;
     z.t++;
     if (z.kind === 'shock') {
       if (z.t <= z.at) continue;
       z.x += z.vx;
-      if (z.t % 4 === 0) w.events.push({ e: 'crack', x: z.x, y: z.y, dir: Math.sign(z.vx) });
-      if (!z.struck.has(h.id) && Math.abs(h.x - z.x) < 20 && sameLane(h.y, z.y, LINE) && h.z < 14 && w.strike(null, h, { ...SHOCK, dmg: z.dmg }, 'shock', { byHero: false, dir: Math.sign(z.vx) as 1 | -1 })) z.struck.add(h.id);
-      for (const p of w.props) if (p.state < 2 && Math.abs(p.x - z.x) < p.hw + 8 && sameLane(p.y, z.y, 12)) w.hitProp(p, 30, Math.sign(z.vx));
+      if (z.t % 4 === 0) w.events.push({ e: 'crack', x: z.x, y: z.y, dir: side(z.vx) });
+      for (const h of w.heroes)
+        if (!z.struck.has(h.id) && Math.abs(h.x - z.x) < 20 && sameLane(h.y, z.y, LINE) && h.z < 14 && w.strike(null, h, { ...SHOCK, dmg: z.dmg }, 'shock', { byHero: false, dir: side(z.vx) })) z.struck.add(h.id);
+      for (const p of w.props) if (p.state < 2 && Math.abs(p.x - z.x) < p.hw + 8 && sameLane(p.y, z.y, 12)) w.hitProp(p, 30, side(z.vx));
       if (!w.onScreen(z.x, 20)) z.t = 1e6;
     } else if (z.kind === 'tile' || z.kind === 'bolt') {
       if (z.t !== z.at) continue;
@@ -66,29 +68,33 @@ export function stepHazards(w: World): void {
         if (f.boss || f.z > 40) continue;
         const dx = (f.x - z.x) / z.r;
         const dy = (f.y - z.y) / (z.r * 0.46);
-        if (dx * dx + dy * dy < 1) w.strike(null, f, { ...DROP, dmg: f === h ? z.dmg : z.dmg * 0.7 }, z.kind, { byHero: false, dir: f.x < z.x ? -1 : 1 });
+        if (dx * dx + dy * dy < 1) w.strike(null, f, { ...DROP, dmg: f.kind === 'hero' ? z.dmg : z.dmg * 0.7 }, z.kind, { byHero: false, dir: f.x < z.x ? -1 : 1 });
       }
-      for (const p of w.props) if (p.state < 2 && Math.hypot((p.x - z.x) / z.r, (p.y - z.y) / (z.r * 0.46)) < 1) w.hitProp(p, 40, Math.sign(p.x - z.x) || 1);
+      for (const p of w.props) {
+        const dx = (p.x - z.x) / z.r;
+        const dy = (p.y - z.y) / (z.r * 0.46);
+        if (p.state < 2 && dx * dx + dy * dy < 1) w.hitProp(p, 40, side(p.x - z.x));
+      }
       z.t = 1e6;
     } else if (z.kind === 'volley') {
       if (z.t !== z.at) continue;
       w.events.push({ e: 'shot', x: z.x, y: z.y, z: 62, tx: z.vx > 0 ? w.cam + VIEW_W + 20 : w.cam - 20, hero: false, dir: z.vx });
-      for (const f of w.fighters) if (!f.boss && f.state !== 'enter' && sameLane(f.y, z.y, LINE)) w.strike(null, f, { ...ROUND, dmg: f === h ? z.dmg : z.dmg * 0.6 }, 'rifle', { byHero: false, dir: z.vx as 1 | -1 });
+      for (const f of w.fighters) if (!f.boss && f.state !== 'enter' && sameLane(f.y, z.y, LINE)) w.strike(null, f, { ...ROUND, dmg: f.kind === 'hero' ? z.dmg : z.dmg * 0.6 }, 'rifle', { byHero: false, dir: z.vx as 1 | -1 });
       z.t = 1e6;
     } else {
       if (z.t < z.at) continue;
-      if (z.t === z.at) w.events.push({ e: 'tram', y: z.y, dir: Math.sign(z.vx), stage: 'pass' });
+      if (z.t === z.at) w.events.push({ e: 'tram', y: z.y, dir: side(z.vx), stage: 'pass' });
       z.x += z.vx;
       for (const f of w.fighters) {
         if (f.y >= TRAM.front || z.struck.has(f.id) || Math.abs(f.x - z.x) > TRAM.half || f.state === 'enter') continue;
         // it does not stop for anybody, whoever they work for
-        const dmg = f === h ? z.dmg : f.boss ? 52 : 70;
-        if (!w.strike(null, f, { ...TRAMHIT, dmg }, 'tram', { byHero: false, dir: Math.sign(z.vx) as 1 | -1 })) continue;
+        const dmg = f.kind === 'hero' ? z.dmg : f.boss ? 52 : 70;
+        if (!w.strike(null, f, { ...TRAMHIT, dmg }, 'tram', { byHero: false, dir: side(z.vx) })) continue;
         z.struck.add(f.id);
         f.vy = 2.6;
         if (f.boss && f.hp > 0) w.stagger(f);
       }
-      for (const p of w.props) if (p.state < 2 && p.y < TRAM.front - 6 && Math.abs(p.x - z.x) < TRAM.half) w.hitProp(p, 99, Math.sign(z.vx));
+      for (const p of w.props) if (p.state < 2 && p.y < TRAM.front - 6 && Math.abs(p.x - z.x) < TRAM.half) w.hitProp(p, 99, side(z.vx));
       if (z.vx > 0 ? z.x > w.cam + VIEW_W + TRAM.half + 60 : z.x < w.cam - TRAM.half - 60) z.t = 1e6;
     }
   }

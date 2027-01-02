@@ -55,7 +55,13 @@ export class Menus {
   get open(): boolean {
     return this.stack.length > 0;
   }
+  /** Until then, a press is left over from the fight and does not mean yes. */
+  private deaf = 0;
+  private settle(): void {
+    this.deaf = performance.now() + 600;
+  }
   private run(b: HTMLElement): void {
+    if (performance.now() < this.deaf) return;
     const a = b.dataset.a!;
     audio.unlock();
     audio.play(a === 'back' ? 'menuback' : 'menuok', { gain: 0.6, vary: 0 });
@@ -303,6 +309,7 @@ export class Menus {
         if (a === 'quit') go.quit();
       },
     });
+    this.settle();
   }
   results(r: ResultData, go: { next: () => void; replay: () => void; quit: () => void }): void {
     const s = STAGES[r.stage]!;
@@ -312,7 +319,7 @@ export class Menus {
     this.only({
       html: `<section class="panel results" role="dialog" aria-label="Stage clear"><p class="over">Stage ${s.number} clear${r.best ? '<b class="new">New best score</b>' : ''}</p><h2>${s.name}</h2>
         <div class="tally"><div class="grade g${r.grade}"><b>${r.grade}</b><span>Grade</span></div>
-        <dl>${row('Score', r.score.toLocaleString('en-GB'))}${row('Time', time(r.seconds))}${row('Best combo', `${r.combo} hits`)}${row('Damage taken', r.damage)}${row('Continues', r.continues)}</dl></div>
+        <dl>${row('Score', r.score.toLocaleString('en-GB'))}${row('Time', time(r.seconds))}${row('Best combo', r.combo === 1 ? '1 hit' : `${r.combo} hits`)}${row('Damage taken', r.damage)}${row('Continues', r.continues)}</dl></div>
         ${save.settings.talk ? `<blockquote class="said"><img src="assets/ui/p_${said.who}.png" width="56" height="56" alt=""><p>\u201c${said.say}\u201d</p><cite>${PEOPLE[said.who].name}</cite></blockquote>` : ''}
         <div class="stackb side">${btn('next', last ? 'To the wedding' : `On to ${STAGES[r.stage + 1]!.name}`, 'data-first')}${btn('replay', 'Play it again')}${btn('quit', 'Title')}</div></section>`,
       act: (a) => {
@@ -321,6 +328,7 @@ export class Menus {
         if (a === 'quit') go.quit();
       },
     });
+    this.settle();
   }
   ending(total: number, quit: () => void): void {
     this.only({

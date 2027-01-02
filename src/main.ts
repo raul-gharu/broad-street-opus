@@ -215,7 +215,7 @@ class Game {
       },
       onDown: () => this.down(),
       onClear: (w) => this.clear(w),
-      onMeters: (w) => this.touch.state({ armed: w.armed, ammo: w.ammo, focus: w.focus >= 100 && !w.focusOn }),
+      onMeters: (w) => this.touch.state({ armed: w.armed, ammo: w.ammo, focus: w.focus >= 100 && !w.focusOn() }),
       onCine: (on) => this.cine(on),
       talk: this.talk,
     };

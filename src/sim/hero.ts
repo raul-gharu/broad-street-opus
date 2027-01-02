@@ -1,7 +1,9 @@
 /** The hero's controller: turns buffered presses into moves, chains, clinches and gunplay. */
 import { HERO } from '../data/hero';
 import { HERO_MOVES, type HitDef } from '../data/moves';
+import { cos, len as hypot, sin } from './num';
 import { FOCUS, clampFocus, sameLane } from './rules';
+import { BACK_UP } from './street';
 import type { Fighter, State } from './types';
 import type { World } from './world';
 
@@ -30,7 +32,7 @@ export function onHeroStruck(w: World, how: 'hit' | 'dodged'): void {
 function nearest(w: World, dir: number, reach: number, lane: number): Fighter | null {
   let best: Fighter | null = null;
   let bd = 1e9;
-  for (const f of w.foes) {
+  for (const f of w.foes()) {
     if (f.state === 'down' || f.state === 'getup' || f.state === 'enter') continue;
     const dx = (f.x - w.hero.x) * dir;
     if (dx < -6 || dx > reach + f.hw || !sameLane(f.y, w.hero.y, lane)) continue;
@@ -68,7 +70,7 @@ function go(w: World, id: string): void {
 
 function dash(w: World): void {
   const h = w.hero;
-  const len = Math.hypot(w.pad.x, w.pad.y);
+  const len = hypot(w.pad.x, w.pad.y);
   w.dashX = len > 0.3 ? w.pad.x / len : h.face;
   w.dashY = len > 0.3 ? w.pad.y / len : 0;
   if (Math.abs(w.dashX) > 0.2) h.face = w.dashX > 0 ? 1 : -1;
@@ -91,7 +93,7 @@ function jump(w: World): void {
 }
 
 function surge(w: World): boolean {
-  if (w.focus < FOCUS.max || w.focusOn) return false;
+  if (w.focus < FOCUS.max || w.focusOn()) return false;
   w.set(w.hero, 'focus', 'focus');
   w.hero.vx = 0;
   w.hero.vy = 0;
@@ -165,7 +167,7 @@ function act(w: World): boolean {
 function move(w: World): void {
   const h = w.hero;
   const { x, y } = w.pad;
-  const len = Math.hypot(x, y);
+  const len = hypot(x, y);
   if (len < 0.18) {
     w.runArmed = false;
     h.vx = 0;
@@ -176,7 +178,7 @@ function move(w: World): void {
     }
     return;
   }
-  const boost = w.focusOn ? FOCUS.speed : 1;
+  const boost = w.focusOn() ? FOCUS.speed : 1;
   const k = Math.min(1, len) / len;
   const run = w.runArmed && Math.abs(x) > 0.5;
   h.vx = x * k * (run ? HERO.runX : HERO.walkX) * boost;
@@ -195,7 +197,7 @@ function tryClinch(w: World): void {
     w.pushT = 0;
     return;
   }
-  const t = w.foes.find((f) => !f.boss && f.z === 0 && (f.state === 'idle' || f.state === 'walk' || f.state === 'hurt') && f.invuln === 0 && (f.x - h.x) * h.face > 0 && Math.abs(f.x - h.x) < 24 && sameLane(f.y, h.y, 9));
+  const t = w.foes().find((f) => !f.boss && f.z === 0 && (f.state === 'idle' || f.state === 'walk' || f.state === 'hurt') && f.invuln === 0 && (f.x - h.x) * h.face > 0 && Math.abs(f.x - h.x) < 24 && sameLane(f.y, h.y, 9));
   if (!t || Math.abs(w.pad.x) < 0.5) {
     w.pushT = 0;
     return;
@@ -294,10 +296,10 @@ function throwing(w: World): void {
   if (t && h.t < 20) {
     // he is swung round behind the hero and released
     const a = (h.t / 20) * Math.PI * (h.ai.dir === h.face ? 2 : 1);
-    t.x = h.x + Math.cos(a) * h.face * 28;
-    t.y = h.y + Math.sin(a) * 9;
-    t.z = Math.sin((h.t / 20) * Math.PI) * 10;
-    t.face = (Math.cos(a) * h.face > 0 ? -1 : 1) as 1 | -1;
+    t.x = h.x + cos(a) * h.face * 28;
+    t.y = h.y + sin(a) * 9;
+    t.z = sin((h.t / 20) * Math.PI) * 10;
+    t.face = (cos(a) * h.face > 0 ? -1 : 1) as 1 | -1;
   }
   if (t && h.t === 20) {
     w.held = null;
@@ -305,6 +307,7 @@ function throwing(w: World): void {
     t.y = h.y;
     t.state = 'hurt';
     h.face = h.ai.dir;
+    t.ai.who = h.ai.who;
     w.strike(h, t, THROW, 'throw', { byHero: true, dir: h.ai.dir, force: true });
     t.thrown = 44;
   }
@@ -379,7 +382,7 @@ export function stepHero(w: World): void {
       h.vx *= 0.7;
       if (act(w)) break;
       if (h.t >= 8) w.set(h, 'idle', 'idle');
-      else if (Math.hypot(w.pad.x, w.pad.y) > 0.3 && h.t > 3) move(w);
+      else if (hypot(w.pad.x, w.pad.y) > 0.3 && h.t > 3) move(w);
       break;
     case 'attack': {
       const m = h.move!;
@@ -400,11 +403,11 @@ export function stepHero(w: World): void {
       }
       const at = (m.cancel ?? m.total) + (h.connected ? 0 : 5);
       if (h.t >= at) {
-        if (m.next?.light && w.input.take('light')) {
+        if (m.next?.light !== undefined && w.input.take('light')) {
           go(w, m.next.light);
           break;
         }
-        if (m.next?.heavy && w.input.take('heavy')) {
+        if (m.next?.heavy !== undefined && w.input.take('heavy')) {
           go(w, m.next.heavy);
           break;
         }
@@ -431,7 +434,7 @@ export function stepHero(w: World): void {
       break;
     case 'dash': {
       const k = h.t < 9 ? 1 : Math.max(0.2, 1 - (h.t - 9) / 10);
-      const v = HERO.dashSpeed * k * (w.focusOn ? 1.12 : 1);
+      const v = HERO.dashSpeed * k * (w.focusOn() ? 1.12 : 1);
       h.vx = w.dashX * v;
       h.vy = w.dashY * v * 0.55;
       if (h.t > 5) {
@@ -481,7 +484,7 @@ export function stepHero(w: World): void {
     case 'toss':
       if (h.t === 7) {
         w.armed = false;
-        w.shots.push({ id: w.nextId++, kind: 'toss', x: h.x + h.face * 40, px: h.x + h.face * 40, y: h.y, z: 70, vx: h.face * 8, t: 0 });
+        w.shots.push({ id: w.nextId++, kind: 'toss', who: w.seat, x: h.x + h.face * 40, px: h.x + h.face * 40, y: h.y, z: 70, vx: h.face * 8, t: 0 });
         w.events.push({ e: 'toss', x: h.x, y: h.y });
       }
       if (h.t >= 20) w.set(h, 'idle', 'idle');
@@ -496,12 +499,16 @@ export function stepHero(w: World): void {
         w.focusT = FOCUS.ticks;
         w.events.push({ e: 'focus', on: true, x: h.x, y: h.y }, { e: 'shake', amount: 0.4 });
         // the surge shoves everyone close by off balance
-        for (const f of w.foes) if (!f.boss && Math.abs(f.x - h.x) < 84 && sameLane(f.y, h.y, 44) && f.state !== 'enter') w.fling(f, (f.x < h.x ? -1 : 1) * 3.6, 2.8);
+        for (const f of w.foes()) if (!f.boss && Math.abs(f.x - h.x) < 84 && sameLane(f.y, h.y, 44) && f.state !== 'enter') w.fling(f, (f.x < h.x ? -1 : 1) * 3.6, 2.8);
       }
       if (h.t >= 46 || (h.t > 28 && (w.input.has('light') || w.input.has('heavy') || w.input.has('dash')))) w.set(h, 'idle', 'idle');
       break;
     case 'dead':
-      if (h.t === 70) {
+      if (w.empty[h.ai.who]) break;
+      if (!w.alone(h)) {
+        // somebody is holding them off: he has time to get his breath back
+        if (h.t >= BACK_UP) w.rise(0.6);
+      } else if (h.t >= 70 && w.phase !== 'down') {
         w.phase = 'down';
         w.phaseT = 0;
         w.events.push({ e: 'herodown', x: h.x, y: h.y });

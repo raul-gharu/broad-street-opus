@@ -1,3 +1,5 @@
+import { mul32 } from './num';
+
 /** Small seeded generator (mulberry32). The whole simulation draws from one of these, so a seed replays exactly. */
 export class Rng {
   private s: number;
@@ -5,10 +7,10 @@ export class Rng {
     this.s = seed >>> 0;
   }
   next(): number {
-    this.s = (this.s + 0x6d2b79f5) >>> 0;
+    this.s = (this.s + 0x6d2b79f5) % 4294967296;
     let t = this.s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    t = mul32((t ^ (t >>> 15)) >>> 0, (t | 1) >>> 0);
+    t = (t ^ ((t + mul32((t ^ (t >>> 7)) >>> 0, (t | 61) >>> 0)) % 4294967296)) >>> 0;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
   range(a: number, b: number): number {

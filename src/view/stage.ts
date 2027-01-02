@@ -148,7 +148,7 @@ export class Stage extends Phaser.Scene {
       this.draw(this.acc / TICK, 0, now);
       return;
     }
-    this.acc += dt * this.world.timeScale;
+    this.acc += dt * this.world.timeScale();
     while (this.acc >= TICK) {
       this.acc -= TICK;
       const pad = input.read();
@@ -189,7 +189,7 @@ export class Stage extends Phaser.Scene {
     const h = w.hero;
     const near = (from: number, to: number, rate: number): number => from + (to - from) * Math.min(1, s * rate);
     g.time = calm ? 0 : now / 1000;
-    g.focus = near(g.focus, w.focusOn ? 1 : 0, 6);
+    g.focus = near(g.focus, w.focusOn() ? 1 : 0, 6);
     g.low = near(g.low, clamp((0.32 - h.hp / h.max) / 0.32, 0, 1) * (w.phase === 'won' || w.phase === 'clear' ? 0 : 1), 5);
     g.dark = near(g.dark, w.lit ? 0 : 1, 7);
     g.grey = near(g.grey, h.state === 'dead' || w.phase === 'down' ? 0.9 : 0, 3);
@@ -507,7 +507,7 @@ export class Stage extends Phaser.Scene {
     };
     step(1, w.tick > 170, `Move with ${say('move')}`);
     next(1, w.hero.x > 210);
-    step(2, w.foes.some((f) => w.onScreen(f.x, -60)), `${say('light')} to strike. Keep going and it chains`);
+    step(2, w.foes().some((f) => w.onScreen(f.x, -60)), `${say('light')} to strike. Keep going and it chains`);
     next(2, w.combo >= 3);
     step(3, true, `${say('heavy')} kicks. End a chain with one`);
     next(3, w.recent.some((m) => ['spinkick', 'elbow', 'lowkick', 'roundhouse', 'flyknee', 'airkick'].includes(m)));
@@ -518,7 +518,7 @@ export class Stage extends Phaser.Scene {
     step(6, true, `${say('light')} for knees, ${say('heavy')} to throw`);
     next(6, w.hero.state === 'throw' || w.knees > 0 || w.zone > 1);
     step(7, w.focus >= 100, `Focus is full. ${say('focus')} to let go`);
-    next(7, w.focusOn);
+    next(7, w.focusOn());
     if (this.lesson >= 8 || w.zone >= 3) {
       if (this.lesson < 8) hud.hush();
       this.lesson = 0;
@@ -532,9 +532,9 @@ export class Stage extends Phaser.Scene {
     const w = this.world;
     const h = w.hero;
     return {
-      stage: w.stage.id, phase: w.phase, zone: w.zone, wave: w.wave, cam: Math.round(w.cam), tick: w.tick, focus: Math.round(w.focus), focusOn: w.focusOn, combo: w.combo, best: w.bestCombo, rank: w.rank, tier: w.tier, gore: Math.round(w.gore), score: w.score,
+      stage: w.stage.id, phase: w.phase, zone: w.zone, wave: w.wave, cam: Math.round(w.cam), tick: w.tick, focus: Math.floor(w.focus), focusOn: w.focusOn(), combo: w.combo, best: w.bestCombo, rank: w.rank, tier: w.tier, gore: Math.round(w.gore), score: w.score,
       armed: w.armed, ammo: w.ammo, continues: w.continues, hero: { x: Math.round(h.x), y: Math.round(h.y), z: Math.round(h.z), hp: h.hp, state: h.state, anim: h.anim, face: h.face },
-      foes: w.foes.map((f) => ({ id: f.id, kind: f.kind, x: Math.round(f.x), y: Math.round(f.y), z: Math.round(f.z), hp: f.hp, state: f.state, anim: f.anim, move: f.moveId, t: f.t, pattern: f.ai.pattern, tick: f.ai.tick })),
+      foes: w.foes().map((f) => ({ id: f.id, kind: f.kind, x: Math.round(f.x), y: Math.round(f.y), z: Math.round(f.z), hp: f.hp, state: f.state, anim: f.anim, move: f.moveId, t: f.t, pattern: f.ai.pattern, tick: f.ai.tick })),
       props: w.props.map((p) => p.state).join(''), pickups: w.pickups.map((p) => ({ kind: p.kind, x: Math.round(p.x), y: Math.round(p.y) })), lit: w.lit,
       hazards: w.hazards.map((z) => ({ kind: z.kind, x: Math.round(z.x), y: Math.round(z.y), vx: z.vx, r: z.r, live: z.t >= z.at })), stats: { ...this.stats }, objects: this.children.length, words: this.fx.boxes(), labels: this.hud.boxes(),
     };

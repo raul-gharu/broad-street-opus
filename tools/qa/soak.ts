@@ -20,7 +20,7 @@ for (const difficulty of ['easy', 'normal', 'hard'] as const)
         stuck++;
         const w = r.world;
         const at = (f: { x: number; y: number }): string => `${Math.round(f.x - w.cam)},${Math.round(f.y)}`;
-        console.log('STUCK', difficulty, stage.id, name, seed, w.phase, `zone ${w.zone} wave ${w.wave}`, `hero ${w.hero.state} ${at(w.hero)}`, w.foes.map((f) => `${f.kind}:${f.state}:${at(f)}:${f.hp}`).join(' '));
+        console.log('STUCK', difficulty, stage.id, name, seed, w.phase, `zone ${w.zone} wave ${w.wave}`, `hero ${w.hero.state} ${at(w.hero)}`, w.foes().map((f) => `${f.kind}:${f.state}:${at(f)}:${f.hp}`).join(' '));
       }
 console.log(`${runs} stages played, ${stuck} stuck, ${slow} took over 400 seconds, ${Math.round((Date.now() - began) / 1000)} s of real time`);
 process.exitCode = stuck ? 1 : 0;

@@ -232,7 +232,7 @@ export class Hud extends Phaser.Scene {
       this.badge.setText(TIER_NAME[w.tier]).setTint([CREAM, 0xffb0a0, 0xff7a70, 0xff4a58][w.tier]!);
     }
     this.tierBump = Math.max(0, this.tierBump - s * 1.6);
-    const edge = this.tierBump > 0 ? CRIMSON : w.focusOn ? GOLD : 0x5a4c66;
+    const edge = this.tierBump > 0 ? CRIMSON : w.focusOn() ? GOLD : 0x5a4c66;
     g.fillStyle(INK, 1).fillRect(6 + jolt, 6, 64, 64);
     g.fillStyle(edge, 1).fillRect(8 + jolt, 8, 60, 60);
     this.portrait.setX(10 + jolt);
@@ -243,10 +243,10 @@ export class Hud extends Phaser.Scene {
     const hp = clamp(h.hp / h.max, 0, 1);
     this.lag = this.lag > hp ? Math.max(hp, this.lag - s * 0.5) : hp;
     this.bar(BAR_X, 21, BAR_W, 10, hp, this.lag, hp < 0.3 ? (beat > 0.5 ? 0xff5a5a : CRIMSON) : MINT);
-    const full = w.focus >= FOCUS.max || w.focusOn;
-    this.bar(BAR_X, 36, BAR_W, 6, w.focus / FOCUS.max, w.focus / FOCUS.max, w.focusOn ? 0xff9a20 : full ? (beat > 0.5 ? 0xffe08a : GOLD) : 0xc98a2a);
+    const full = w.focus >= FOCUS.max || w.focusOn();
+    this.bar(BAR_X, 36, BAR_W, 6, w.focus / FOCUS.max, w.focus / FOCUS.max, w.focusOn() ? 0xff9a20 : full ? (beat > 0.5 ? 0xffe08a : GOLD) : 0xc98a2a);
     for (let i = 1; i < 4; i++) g.fillStyle(INK, 0.7).fillRect(BAR_X + Math.round((BAR_W * i) / 4), 36, 1, 6);
-    this.focusText.setText(w.focusOn ? 'In focus' : full ? `Focus ready: ${say('focus')}` : 'Focus').setTint(full ? 0xffe08a : 0xb0a8bc);
+    this.focusText.setText(w.focusOn() ? 'In focus' : full ? `Focus ready: ${say('focus')}` : 'Focus').setTint(full ? 0xffe08a : 0xb0a8bc);
     this.shown = this.shown < w.score ? Math.min(w.score, this.shown + Math.max(7, (w.score - this.shown) * s * 6)) : w.score;
     this.score.setText(String(Math.round(this.shown)).padStart(6, '0'));
 

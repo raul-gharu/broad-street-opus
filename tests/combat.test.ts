@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HERO } from '../src/data/hero';
 import { AIM_LOCK, AIM_TRACK } from '../src/sim/foes';
+import { EDGE, VIEW_W } from '../src/sim/street';
 import { FOCUS, TIER_AT } from '../src/sim/rules';
 import { Arena } from './arena';
 
@@ -227,6 +228,20 @@ describe('gunmen', () => {
     expect(a.log.some((e) => e.e === 'shot' && !e.hero)).toBe(true);
     expect(a.hits('hero')).toHaveLength(0);
   });
+  it.each([49, 56, 64, 73])('come forward and swing when they are pinned to the edge with the hero %i away', (gap) => {
+    for (const seed of [3, 7, 11]) {
+      const a = new Arena({ seed });
+      const { w } = a;
+      // a fight holds the camera still
+      w.camMin = w.camMax = w.cam;
+      const edge = w.cam + VIEW_W - EDGE.foe;
+      w.hero.x = edge - gap;
+      const f = a.put('gunman', gap);
+      f.ai.cool = 0;
+      a.until(() => f.state === 'attack' || f.state === 'act', 200);
+      expect(f.state, `seed ${seed}`).toBe('attack');
+    }
+  });
 });
 
 describe('dodging', () => {
@@ -259,7 +274,7 @@ describe('Focus', () => {
     const a = new Arena();
     a.w.focus = 99;
     a.tap('focus', 40);
-    expect(a.w.focusOn).toBe(false);
+    expect(a.w.focusOn()).toBe(false);
   });
   it('fills from strikes, then buys seven seconds of harder and faster fighting', () => {
     const a = new Arena();
@@ -273,7 +288,7 @@ describe('Focus', () => {
     a.until(() => a.w.hero.state === 'idle', 120);
     const plain = a.hits('foes').find((h) => h.move === 'jab')!.dmg;
     a.tap('focus', 48);
-    expect(a.w.focusOn).toBe(true);
+    expect(a.w.focusOn()).toBe(true);
     const x = a.w.hero.x;
     const dir = f.x > x ? -1 : 1;
     a.run(20, { x: dir });
@@ -283,7 +298,7 @@ describe('Focus', () => {
     a.tap('light', 8);
     expect(a.hits('foes')[0]!.dmg).toBeGreaterThan(plain);
     a.run(FOCUS.ticks);
-    expect(a.w.focusOn).toBe(false);
+    expect(a.w.focusOn()).toBe(false);
     expect(a.w.focus).toBeLessThan(FOCUS.max);
   });
 });

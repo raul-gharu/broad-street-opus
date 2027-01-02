@@ -55,6 +55,8 @@ export interface Fighter {
 }
 
 export interface Ai {
+  /** for a hero, which player he belongs to; for anyone else, which player he is after */
+  who: number;
   think: number;
   goal: 'hold' | 'approach' | 'flank' | 'retreat' | 'circle';
   gx: number;
@@ -113,6 +115,8 @@ export interface Pickup {
 export interface Shot {
   id: number;
   kind: 'toss';
+  /** the player who threw it */
+  who: number;
   x: number;
   y: number;
   z: number;

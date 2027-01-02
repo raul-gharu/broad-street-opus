@@ -17,7 +17,7 @@ const walk = (w: World, ticks: number, pad: Partial<Pad> = {}, each: () => void 
 };
 /** Knock out everybody on the street, so the flow can be watched without the fighting. */
 const sweep = (w: World): void => {
-  for (const f of w.foes) if (f.hp > 0 && f.state !== 'enter') w.fling(Object.assign(f, { hp: 0 }), 2, 3);
+  for (const f of w.foes()) if (f.hp > 0 && f.state !== 'enter') w.fling(Object.assign(f, { hp: 0 }), 2, 3);
   w.hero.hp = w.hero.max;
 };
 
@@ -97,7 +97,7 @@ describe.each(STAGES)('$name', (stage) => {
     run(260);
     expect(w.phase).toBe('clear');
     expect(log.some((e) => e.e === 'clear')).toBe(true);
-    expect(w.foes).toHaveLength(0);
+    expect(w.foes()).toHaveLength(0);
   });
 
   it('puts him back on his feet after a knock-down without losing the stage', () => {
@@ -107,7 +107,7 @@ describe.each(STAGES)('$name', (stage) => {
     w.hero.hp = 1;
     w.hero.invuln = 0;
     w.set(w.hero, 'idle', 'idle');
-    w.strike(w.foes[0]!, w.hero, w.foeMove('brawler.swing').hits[0]!, 'brawler.swing', { byHero: false, force: true });
+    w.strike(w.foes()[0]!, w.hero, w.foeMove('brawler.swing').hits[0]!, 'brawler.swing', { byHero: false, force: true });
     const down = walk(w, 300);
     expect(down.some((e) => e.e === 'herodown')).toBe(true);
     expect(w.phase).toBe('down');
@@ -155,7 +155,7 @@ describe('crowds', () => {
     let peak = 0;
     walk(w, 1800, {}, () => {
       w.hero.hp = w.hero.max;
-      peak = Math.max(peak, w.foes.filter((f) => f.ai.token).length);
+      peak = Math.max(peak, w.foes().filter((f) => f.ai.token).length);
     });
     expect(peak).toBe(most);
   });

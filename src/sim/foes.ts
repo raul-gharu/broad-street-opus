@@ -5,27 +5,51 @@
 import { FOES, type FoeDef } from '../data/foes';
 import type { FoeKind, Fighter } from './types';
 import { TRAM, tramDue } from './hazards';
+import { len, ordered, sin } from './num';
 import { sameLane } from './rules';
-import { EDGE, FLOOR0, FLOOR1, VIEW_W, type World } from './world';
+import { EDGE, FLOOR0, FLOOR1, VIEW_W } from './street';
+import type { World } from './world';
 
 const busy = (f: Fighter): boolean => f.state !== 'idle' && f.state !== 'walk';
 const targetable = (h: Fighter): boolean => h.state !== 'dead' && h.state !== 'down' && h.state !== 'getup' && h.state !== 'fall' && h.state !== 'win';
+/** Nearer than this a gunman cannot bring the gun up. */
+const CLOSE = 74;
+/** What each of them can decide to do, in the order a tie goes. */
+const GOALS = ['approach', 'flank', 'circle', 'hold', 'retreat'] as const;
+
+/** Pick somebody to go for. With one player there is nothing to pick. He sticks with the same man unless another is a good deal nearer. */
+export function choose(w: World, f: Fighter): void {
+  if (w.seats.length === 1) return;
+  let best = 1e9;
+  let who = f.ai.who;
+  for (const h of w.heroes) {
+    const d = Math.abs(h.x - f.x) + Math.abs(h.y - f.y) * 2 + (h.ai.who === f.ai.who ? 0 : 70) + (targetable(h) ? 0 : h.state === 'dead' ? 1e6 : 400);
+    if (d >= best) continue;
+    best = d;
+    who = h.ai.who;
+  }
+  f.ai.who = who;
+}
 
 export function stepFoes(w: World): void {
-  const crowd = w.foes.filter((f) => !f.boss);
-  if (!crowd.length) return;
+  const crowd = w.foes().filter((f) => !f.boss);
+  if (crowd.length === 0) return;
   direct(w, crowd);
-  for (const f of crowd) stepFoe(w, f, crowd);
+  for (const f of crowd) {
+    w.as(f.ai.who);
+    stepFoe(w, f, crowd);
+  }
 }
 
 /** Who gets to attack next. Closest and best rested goes first; gunmen have their own allowance, and the erratic ones wait for nobody else's turn. */
 function direct(w: World, crowd: Fighter[]): void {
-  const h = w.hero;
-  if (!targetable(h) || w.phase === 'bossintro' || w.phase === 'won') {
+  if (!w.heroes.some((h) => targetable(h)) || w.phase === 'bossintro' || w.phase === 'won') {
     for (const f of crowd) f.ai.token = false;
     return;
   }
-  let melee = w.diff.tokens + (w.stage.number >= 3 ? 1 : 0) - (w.boss ? 1 : 0);
+  const friends = w.seats.length - 1;
+  const gap = (f: Fighter): number => Math.abs(f.x - w.heroes[f.ai.who]!.x);
+  let melee = w.diff.tokens + (w.stage.number >= 3 ? 1 : 0) - (w.boss ? 1 : 0) + friends;
   let guns = Math.max(1, w.diff.tokens - (w.stage.number === 1 ? 1 : 0));
   let wild = w.diff.tokens;
   for (const f of crowd) {
@@ -34,7 +58,7 @@ function direct(w: World, crowd: Fighter[]): void {
     else if (f.kind === 'fiend') wild--;
     else melee--;
   }
-  const waiting = crowd.filter((f) => !f.ai.token && f.ai.cool <= 0 && !busy(f)).sort((a, b) => Math.abs(a.x - h.x) - Math.abs(b.x - h.x) + (a.ai.n - b.ai.n) * 26);
+  const waiting = ordered(crowd.filter((f) => !f.ai.token && f.ai.cool <= 0 && !busy(f) && targetable(w.heroes[f.ai.who]!)), (f) => gap(f) + f.ai.n * 26);
   for (const f of waiting) {
     if (f.kind === 'gunman') {
       if (guns-- <= 0) continue;
@@ -81,7 +105,13 @@ function stepFoe(w: World, f: Fighter, crowd: Fighter[]): void {
   if (busy(f)) return;
 
   f.face = h.x >= f.x ? 1 : -1;
-  if (--f.ai.think <= 0) think(w, f, d, crowd);
+  if (--f.ai.think <= 0) {
+    if (!f.ai.token) {
+      choose(w, f);
+      w.as(f.ai.who);
+    }
+    think(w, f, d, crowd);
+  }
   if (f.ai.token && ++f.ai.tick > 200) {
     f.ai.token = false;
     f.ai.cool = 30;
@@ -124,7 +154,7 @@ function think(w: World, f: Fighter, d: FoeDef, crowd: Fighter[]): void {
   };
   if (!targetable(h)) score.retreat += 0.4;
   let best: typeof a.goal = 'hold';
-  for (const k of Object.keys(score) as (typeof a.goal)[]) if (score[k] > score[best]) best = k;
+  for (const k of GOALS) if (score[k] > score[best]) best = k;
   a.goal = best;
   a.side = best === 'flank' ? (-side as 1 | -1) : (side as 1 | -1);
   const wait = gun ? w.rng.range(170, 250) : w.rng.range(84, 136);
@@ -152,6 +182,12 @@ function think(w: World, f: Fighter, d: FoeDef, crowd: Fighter[]): void {
   if (gun && a.token) {
     a.gx = a.side * w.rng.range(150, 230);
     a.gy = w.rng.range(-14, 14);
+    // backed up against the edge of the screen there is no room to aim, so he comes forward and swings the gun instead
+    const room = a.side < 0 ? h.x - w.cam - EDGE.foe : w.cam + VIEW_W - EDGE.foe - h.x;
+    if (room < CLOSE + 4) {
+      a.gx = a.side * 38;
+      a.gy = w.rng.range(-6, 6);
+    }
   }
 }
 
@@ -167,8 +203,8 @@ function steer(w: World, f: Fighter, d: FoeDef, crowd: Fighter[]): void {
   const wild = f.kind === 'fiend';
   if (wild) {
     // never walks in a straight line
-    tx += Math.sin(w.tick * 0.13 + f.id * 1.7) * 44;
-    ty += Math.sin(w.tick * 0.19 + f.id * 2.9) * 30;
+    tx += sin(w.tick * 0.13 + f.id * 1.7) * 44;
+    ty += sin(w.tick * 0.19 + f.id * 2.9) * 30;
   }
   tx = Math.max(w.cam + EDGE.foe, Math.min(w.cam + VIEW_W - EDGE.foe, tx));
   ty = Math.max(FLOOR0 + 4, Math.min(FLOOR1 - 2, ty));
@@ -187,7 +223,7 @@ function steer(w: World, f: Fighter, d: FoeDef, crowd: Fighter[]): void {
     if (o === f || o.state === 'dead') continue;
     const ox = f.x - o.x;
     const oy = f.y - o.y;
-    const q = Math.hypot(ox, oy * 1.8);
+    const q = len(ox, oy * 1.8);
     if (q < 44 && q > 0.01) {
       vx += (ox / q) * (44 - q) * 0.8;
       vy += (oy / q) * (44 - q) * 0.9;
@@ -198,7 +234,7 @@ function steer(w: World, f: Fighter, d: FoeDef, crowd: Fighter[]): void {
   const sy = Math.abs(vy) < 3 ? 0 : Math.max(-1, Math.min(1, vy / 12)) * d.speedY * hurry;
   f.vx = sx;
   f.vy = sy;
-  const sp = Math.hypot(sx, sy * 1.3);
+  const sp = len(sx, sy * 1.3);
   if (sp < 0.12) {
     f.vx = f.vy = 0;
     if (f.state !== 'idle') w.set(f, 'idle');
@@ -214,7 +250,7 @@ function tryAttack(w: World, f: Fighter, d: FoeDef): boolean {
   const h = w.hero;
   const dist = Math.abs(h.x - f.x);
   const dy = Math.abs(h.y - f.y);
-  if (f.kind === 'gunman' && dist > 74 && dy < 46 && w.onScreen(f.x, -20)) {
+  if (f.kind === 'gunman' && dist > CLOSE && dy < 46 && w.onScreen(f.x, -20)) {
     w.set(f, 'act', 'aim');
     f.ai.pattern = 'aim';
     f.ai.aim = 0;
@@ -241,7 +277,7 @@ function tryAttack(w: World, f: Fighter, d: FoeDef): boolean {
       best = o.move;
     }
   }
-  if (!best) return false;
+  if (best === '') return false;
   f.ai.last = best;
   f.vx = f.vy = 0;
   w.begin(f, best, w.foeMove(best));

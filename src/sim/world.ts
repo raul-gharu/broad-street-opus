@@ -1,4 +1,9 @@
-/** The game itself: fighters, props, pickups and the camera lock, advanced 60 times a second. No Phaser in here. */
+/**
+ * The game itself: fighters, props, pickups and the camera lock, advanced 60 times a second. No Phaser in here.
+ *
+ * Up to four people can share a street. Everything that belongs to one player rather than to the street (MINE, below)
+ * sits on the world for whoever's turn it is, and `as` changes the turn. With one player it never does anything.
+ */
 import { BOSSES, DIFFICULTY, FOES, type Difficulty, type DifficultyId } from '../data/foes';
 import { HERO } from '../data/hero';
 import type { HitDef, MoveDef } from '../data/moves';
@@ -9,23 +14,20 @@ import { startFlow, stepFlow } from './flow';
 import { stepFoes } from './foes';
 import { stepHazards } from './hazards';
 import { onHeroStruck, stepHero } from './hero';
+import { side } from './num';
 import { Rng } from './rng';
 import {
   COMBO_WINDOW, FOCUS, InputBuffer, clampFocus, connects, critChance, damage, emptyPad, focusGain, goreDealt, goreTaken, hitStop, juggleScale, sameLane, scoreMult, styleGain, styleRank, suitTier, trauma,
   type Pad, type Tier, type Weight,
 } from './rules';
+import { EDGE, FLOOR0, FLOOR1, VIEW_W, laneY } from './street';
 import type { Ai, Ev, Fighter, Hazard, Kind, Pickup, PickupKind, Prop, Shot, State } from './types';
 
-export const VIEW_W = 640;
-/** How near the side of the screen a fighter may stand. Wide enough that nobody is ever cut in half by it. */
-export const EDGE = { hero: 32, foe: 40 };
-export const FLOOR0 = 240;
-export const FLOOR1 = 338;
-export const laneY = (l: number): number => FLOOR0 + 4 + l * (FLOOR1 - FLOOR0 - 6);
+export { BACK_UP, EDGE, FLOOR0, FLOOR1, VIEW_W, laneY } from './street';
 
 export type Phase = 'advance' | 'fight' | 'bossintro' | 'boss' | 'won' | 'clear' | 'down';
 
-const newAi = (): Ai => ({ think: 0, goal: 'approach', gx: 0, gy: 0, side: 1, cool: 0, token: false, aim: 0, aimY: 0, phase: 0, step: 0, tick: 0, pattern: '', last: '', posture: 0, n: 0, due: 240, tx: 0, ty: 0, dir: 1, way: 0 });
+const newAi = (): Ai => ({ who: 0, think: 0, goal: 'approach', gx: 0, gy: 0, side: 1, cool: 0, token: false, aim: 0, aimY: 0, phase: 0, step: 0, tick: 0, pattern: '', last: '', posture: 0, n: 0, due: 240, tx: 0, ty: 0, dir: 1, way: 0 });
 
 export interface WorldOptions {
   stage: StageDef;
@@ -35,7 +37,52 @@ export interface WorldOptions {
   zone?: number;
   /** hold each boss at the door until somebody calls `endTalk`. Off for tests and bots, who have nothing to say. */
   talks?: boolean;
+  /** one to four */
+  players?: number;
 }
+
+/** One player's own things. */
+export interface Seat {
+  hero: Fighter;
+  input: InputBuffer;
+  pad: Pad;
+  focus: number;
+  focusT: number;
+  combo: number;
+  comboT: number;
+  bestCombo: number;
+  style: number;
+  rank: number;
+  recent: string[];
+  gore: number;
+  tier: Tier;
+  armed: boolean;
+  ammo: number;
+  score: number;
+  damageTaken: number;
+  continues: number;
+  kos: number;
+  primed: number;
+  perfect: boolean;
+  dashCool: number;
+  dashX: number;
+  dashY: number;
+  held: Fighter | null;
+  knees: number;
+  pushT: number;
+  runArmed: boolean;
+  mash: number;
+  tag: string;
+  tagArt: string;
+}
+const MINE: readonly (keyof Seat)[] = [
+  'hero', 'input', 'pad', 'focus', 'focusT', 'combo', 'comboT', 'bestCombo', 'style', 'rank', 'recent', 'gore', 'tier', 'armed', 'ammo', 'score', 'damageTaken',
+  'continues', 'kos', 'primed', 'perfect', 'dashCool', 'dashX', 'dashY', 'held', 'knees', 'pushT', 'runArmed', 'mash', 'tag', 'tagArt',
+];
+const newSeat = (hero: Fighter): Seat => ({
+  hero, input: new InputBuffer(), pad: emptyPad(), focus: 0, focusT: 0, combo: 0, comboT: 0, bestCombo: 0, style: 0, rank: 0, recent: [], gore: 0, tier: 0, armed: false, ammo: 0, score: 0,
+  damageTaken: 0, continues: 0, kos: 0, primed: 0, perfect: false, dashCool: 0, dashX: 0, dashY: 0, held: null, knees: 0, pushT: 0, runArmed: false, mash: 0, tag: '', tagArt: '',
+});
 
 /** How little of a throw each heavy body takes: along the street, and off the ground. */
 const HEFT: Partial<Record<Kind, [number, number]>> = { anvil: [0.45, 0.7], gauntlet: [0.62, 0.85], thug: [0.8, 1], fiend: [1.15, 1.05] };
@@ -44,7 +91,13 @@ export class World {
   readonly rng: Rng;
   readonly stage: StageDef;
   readonly diff: Difficulty;
-  readonly hero: Fighter;
+  /** everybody's hero, in the order they joined */
+  readonly heroes: Fighter[] = [];
+  /** everybody's own things. The one at `seat` is out of date: his are on the world itself. */
+  readonly seats: Seat[] = [];
+  seat = 0;
+  /** seats whose player has gone home */
+  readonly empty: boolean[] = [];
   tick = 0;
   nextId = 1;
   fighters: Fighter[] = [];
@@ -53,8 +106,6 @@ export class World {
   shots: Shot[] = [];
   hazards: Hazard[] = [];
   events: Ev[] = [];
-  input = new InputBuffer();
-  pad: Pad = emptyPad();
 
   // camera and progress
   cam = 0;
@@ -80,7 +131,10 @@ export class World {
   hitstop = 0;
   slow = 0;
 
-  // the hero's meters
+  // whoever's turn it is
+  hero: Fighter;
+  input: InputBuffer;
+  pad: Pad;
   focus = 0;
   focusT = 0;
   combo = 0;
@@ -118,8 +172,18 @@ export class World {
     this.stage = o.stage;
     this.talks = !!o.talks;
     this.diff = DIFFICULTY[o.difficulty ?? 'normal'];
-    this.hero = this.make('hero', 70, laneY(0.5));
-    this.fighters.push(this.hero);
+    for (let i = 0; i < Math.max(1, Math.min(4, o.players ?? 1)); i++) {
+      const h = this.make('hero', 70, laneY(0.5));
+      h.ai.who = i;
+      this.heroes.push(h);
+      this.seats.push(newSeat(h));
+      this.empty.push(false);
+      this.fighters.push(h);
+    }
+    const first = this.seats[0]!;
+    this.hero = first.hero;
+    this.input = first.input;
+    this.pad = first.pad;
     for (const p of o.stage.props) {
       const d = PROPS[p.kind];
       this.props.push({ id: this.nextId++, kind: p.kind, x: p.x, y: laneY(p.lane), hp: d.hp, max: d.hp, state: 0, hw: d.hw, drop: p.drop ?? null, shake: 0 });
@@ -132,7 +196,8 @@ export class World {
   make(kind: Kind, x: number, y: number): Fighter {
     const d = kind === 'hero' ? { hp: HERO.hp, hw: HERO.hw, h: HERO.h } : FOES[kind];
     const boss = (BOSSES as readonly Kind[]).includes(kind);
-    const hp = kind === 'hero' ? d.hp : Math.round(d.hp * this.diff.hp);
+    // a boss has more of himself to go round when there is a crowd to see it
+    const hp = kind === 'hero' ? d.hp : Math.round(d.hp * this.diff.hp * (boss ? 1 + 0.65 * (this.seats.length - 1) : 1));
     return {
       id: this.nextId++, kind, boss, x, y, z: 0, vx: 0, vy: 0, vz: 0, px: x, py: y, pz: 0, face: kind === 'hero' ? 1 : -1, hw: d.hw, h: d.h, hp, max: hp,
       state: 'idle', t: 0, anim: 'idle', animT: 0, animRate: 1, move: null, moveId: '', struck: new Set(), connected: false, stun: 0, invuln: 0, juggle: 0, hurtFlip: false,
@@ -157,17 +222,30 @@ export class World {
   }
 
   // ---------------------------------------------------------------- queries
-  get foes(): Fighter[] {
-    return this.fighters.filter((f) => f !== this.hero && f.state !== 'dead');
+  foes(): Fighter[] {
+    return this.fighters.filter((f) => f.kind !== 'hero' && f.state !== 'dead');
   }
-  get focusOn(): boolean {
+  /** Make it player `i`'s turn. */
+  as(i: number): void {
+    if (i === this.seat) return;
+    const world = this as unknown as Record<string, unknown>;
+    const from = this.seats[this.seat]! as unknown as Record<string, unknown>;
+    const to = this.seats[i]! as unknown as Record<string, unknown>;
+    for (const k of MINE) {
+      from[k] = world[k];
+      world[k] = to[k];
+    }
+    this.seat = i;
+  }
+  /** Nobody else is still on his feet. */
+  alone(h: Fighter): boolean {
+    return this.heroes.every((o) => o === h || o.state === 'dead');
+  }
+  focusOn(): boolean {
     return this.focusT > 0;
   }
-  get timeScale(): number {
+  timeScale(): number {
     return this.slow > 0 ? 0.32 : 1;
-  }
-  get camLeft(): number {
-    return this.cam;
   }
   onScreen(x: number, m = 0): boolean {
     return x > this.cam - m && x < this.cam + VIEW_W + m;
@@ -182,7 +260,7 @@ export class World {
     if (anim !== undefined) this.play(f, anim, rate, true);
   }
   play(f: Fighter, anim: string, rate = 1, restart = false): void {
-    if (f.stance && (anim === 'idle' || anim === 'walk' || anim === 'dazed')) anim += f.stance;
+    if (f.stance !== '' && (anim === 'idle' || anim === 'walk' || anim === 'dazed')) anim += f.stance;
     if (f.anim !== anim || restart) {
       f.anim = anim;
       f.animT = 0;
@@ -197,8 +275,8 @@ export class World {
     f.struck.clear();
     f.connected = false;
     this.play(f, move.anim, 1, true);
-    this.events.push({ e: 'swing', id: f.id, move: id, heavy: !!move.heavy, hero: f === this.hero, kind: f.kind });
-    if (move.label) {
+    this.events.push({ e: 'swing', id: f.id, move: id, heavy: !!move.heavy, hero: f.kind === 'hero', kind: f.kind });
+    if (move.label !== undefined) {
       this.tag = move.label;
       this.tagArt = move.art ?? '';
       this.events.push({ e: 'move', label: move.label, art: move.art ?? '' });
@@ -207,7 +285,10 @@ export class World {
 
   // ---------------------------------------------------------------- one tick
   step(pad: Pad): void {
-    this.pad = pad;
+    this.stepAll([pad]);
+  }
+  /** One pad for each player. */
+  stepAll(pads: readonly Pad[]): void {
     for (const f of this.fighters) {
       f.px = f.x;
       f.py = f.y;
@@ -221,19 +302,29 @@ export class World {
     for (const s of this.shots) s.px = s.x;
     this.camPrev = this.cam;
     const frozen = this.hitstop > 0;
-    this.input.feed(pad, frozen);
+    for (let i = 0; i < this.seats.length; i++) {
+      this.as(i);
+      this.pad = pads[i] ?? emptyPad();
+      this.input.feed(this.pad, frozen);
+    }
     if (frozen) {
       this.hitstop--;
       return;
     }
     this.tick++;
     if (this.slow > 0) this.slow--;
-    this.meters();
+    for (let i = 0; i < this.seats.length; i++) {
+      this.as(i);
+      this.meters();
+    }
     stepFlow(this);
-    stepHero(this);
+    for (let i = 0; i < this.seats.length; i++) {
+      this.as(i);
+      stepHero(this);
+    }
     stepFoes(this);
     if (this.boss && this.boss.state !== 'dead') stepBoss(this, this.boss);
-    if (this.hazards.length) stepHazards(this);
+    if (this.hazards.length > 0) stepHazards(this);
     for (const f of this.fighters) this.body(f);
     this.swings();
     this.separate();
@@ -270,7 +361,7 @@ export class World {
     }
   }
   addFocus(v: number): void {
-    if (this.focusOn) return;
+    if (this.focusOn()) return;
     const was = this.focus;
     this.focus = clampFocus(this.focus + v);
     if (was < FOCUS.max && this.focus >= FOCUS.max) this.events.push({ e: 'focusready' });
@@ -286,8 +377,10 @@ export class World {
 
   // ---------------------------------------------------------------- bodies
   private body(f: Fighter): void {
+    const hero = f.kind === 'hero';
+    if (hero) this.as(f.ai.who);
     f.t++;
-    f.animT += f.animRate * (f === this.hero && this.focusOn && f.state !== 'attack' ? 1.1 : 1);
+    f.animT += f.animRate * (hero && this.focusOn() && f.state !== 'attack' ? 1.1 : 1);
     if (f.invuln > 0) f.invuln--;
     if (f.thrown > 0) f.thrown--;
     f.x += f.vx;
@@ -300,7 +393,7 @@ export class World {
     } else if (f.state !== 'held') f.z = 0;
     this.reactions(f);
     f.y = Math.max(FLOOR0 + 2, Math.min(FLOOR1, f.y));
-    if (f === this.hero) f.x = Math.max(this.cam + EDGE.hero, Math.min(this.cam + VIEW_W - EDGE.hero, f.x));
+    if (hero) f.x = Math.max(this.cam + EDGE.hero, Math.min(this.cam + VIEW_W - EDGE.hero, f.x));
     else if (f.state !== 'enter') {
       const lo = this.cam + EDGE.foe;
       const hi = this.cam + VIEW_W - EDGE.foe;
@@ -330,10 +423,10 @@ export class World {
         return;
       }
       this.set(f, 'down', 'down');
-      f.invuln = f === this.hero ? 40 : 26;
+      f.invuln = f.kind === 'hero' ? 40 : 26;
       return;
     }
-    if (f === this.hero && (f.state === 'air' || f.state === 'airattack')) {
+    if (f.kind === 'hero' && (f.state === 'air' || f.state === 'airattack')) {
       f.vz = 0;
       f.vx *= 0.3;
       f.vy = 0;
@@ -351,63 +444,64 @@ export class World {
       if (f.t >= f.stun) {
         f.vx = 0;
         f.vy = 0;
-        if (f === this.hero) f.invuln = Math.max(f.invuln, 16);
+        if (f.kind === 'hero') f.invuln = Math.max(f.invuln, 16);
         this.set(f, 'idle', 'idle');
       }
     } else if (f.state === 'down') {
       f.vx = 0;
       f.vy = 0;
-      if (f.t >= (f === this.hero ? 22 : f.boss ? 24 : 34)) {
+      if (f.t >= (f.kind === 'hero' ? 22 : f.boss ? 24 : 34)) {
         this.set(f, 'getup', 'getup');
         f.invuln = Math.max(f.invuln, 34);
       }
     } else if (f.state === 'getup') {
       if (f.t >= 32) {
-        f.invuln = f === this.hero ? 50 : f.boss ? 10 : 0;
+        f.invuln = f.kind === 'hero' ? 50 : f.boss ? 10 : 0;
         this.set(f, 'idle', 'idle');
       }
     } else if (f.state === 'dead') {
       f.vx = 0;
       f.vy = 0;
-      if (f !== this.hero && f.t > (f.boss ? 100000 : 74)) f.remove = true;
+      if (f.kind !== 'hero' && f.t > (f.boss ? 100000 : 74)) f.remove = true;
     } else if (f.state === 'fall') {
       f.vy *= 0.9;
-      // someone thrown takes the others with them
-      if (f.thrown > 0 && f !== this.hero && Math.abs(f.vx) > 1.6) {
-        for (const o of this.foes) {
+      // someone thrown takes the others with them, and whoever threw him gets the credit
+      if (f.thrown > 0 && f.kind !== 'hero' && Math.abs(f.vx) > 1.6) {
+        this.as(f.ai.who);
+        for (const o of this.foes()) {
           if (o === f || o.state === 'fall' || o.state === 'down' || o.invuln > 0 || o.boss) continue;
-          if (Math.abs(o.x - f.x) < 22 && sameLane(o.y, f.y, 18)) this.strike(f, o, THROWN, 'throw', { byHero: true, dir: Math.sign(f.vx) as 1 | -1 });
+          if (Math.abs(o.x - f.x) < 22 && sameLane(o.y, f.y, 18)) this.strike(f, o, THROWN, 'throw', { byHero: true, dir: side(f.vx) });
         }
-        for (const p of this.props) if (p.state < 2 && Math.abs(p.x - f.x) < p.hw + 12 && sameLane(p.y, f.y, 16)) this.hitProp(p, 30, Math.sign(f.vx) || 1);
+        for (const p of this.props) if (p.state < 2 && Math.abs(p.x - f.x) < p.hw + 12 && sameLane(p.y, f.y, 16)) this.hitProp(p, 30, side(f.vx));
       }
     }
+  }
+
+  /** Two people in the same spot shuffle apart. */
+  private part(a: Fighter, b: Fighter): void {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const rx = (a.hw + b.hw) * 0.8;
+    const ry = 9;
+    const q = (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry);
+    if (q >= 1) return;
+    const hero = a.kind === 'hero' ? a : b.kind === 'hero' ? b : null;
+    if (hero && (hero.state === 'dash' || hero.state === 'gunfu' || a.kind === b.kind)) return;
+    const push = (1 - Math.sqrt(q)) * 1.4;
+    const sx = dx === 0 ? (a.id < b.id ? 1 : -1) : Math.sign(dx);
+    const sy = dy === 0 ? (a.id < b.id ? 1 : -1) : Math.sign(dy);
+    const wa = a.kind === 'hero' ? 0.25 : a.boss ? 0.1 : 0.75;
+    const wb = b.kind === 'hero' ? 0.25 : b.boss ? 0.1 : 0.75;
+    a.x -= sx * push * wa;
+    b.x += sx * push * wb;
+    a.y -= sy * push * 0.8 * wa;
+    b.y += sy * push * 0.8 * wb;
   }
 
   /** Fighters do not stand inside each other or inside street furniture. */
   private separate(): void {
     const list = this.fighters.filter((f) => f.z === 0 && f.state !== 'dead' && f.state !== 'down' && f.state !== 'held' && f.state !== 'clinch' && f.state !== 'throw' && f.state !== 'fall');
-    for (let i = 0; i < list.length; i++)
-      for (let j = i + 1; j < list.length; j++) {
-        const a = list[i]!;
-        const b = list[j]!;
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const rx = (a.hw + b.hw) * 0.8;
-        const ry = 9;
-        const q = (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry);
-        if (q >= 1) continue;
-        const hero = a === this.hero ? a : b === this.hero ? b : null;
-        if (hero && (hero.state === 'dash' || hero.state === 'gunfu')) continue;
-        const push = (1 - Math.sqrt(q)) * 1.4;
-        const sx = dx === 0 ? (a.id < b.id ? 1 : -1) : Math.sign(dx);
-        const sy = dy === 0 ? (a.id < b.id ? 1 : -1) : Math.sign(dy);
-        const wa = a === this.hero ? 0.25 : a.boss ? 0.1 : 0.75;
-        const wb = b === this.hero ? 0.25 : b.boss ? 0.1 : 0.75;
-        a.x -= sx * push * wa;
-        b.x += sx * push * wb;
-        a.y -= sy * push * 0.8 * wa;
-        b.y += sy * push * 0.8 * wb;
-      }
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) this.part(list[i]!, list[j]!);
     for (const f of list) {
       if (f.state === 'dash' || f.boss) continue;
       for (const p of this.props) {
@@ -431,9 +525,10 @@ export class World {
       if (!a.move || a.state === 'hurt' || a.state === 'fall') continue;
       a.move.hits.forEach((h, i) => {
         if (a.t < h.from || a.t > h.to) return;
-        const heroSide = a === this.hero;
+        const heroSide = a.kind === 'hero';
+        if (heroSide) this.as(a.ai.who);
         for (const t of this.fighters) {
-          if (t === a || (heroSide ? t === this.hero : t !== this.hero)) continue;
+          if (t === a || heroSide === (t.kind === 'hero')) continue;
           const key = `${i}:${t.id}`;
           if (a.struck.has(key)) continue;
           if (!connects(a, h, t)) continue;
@@ -457,7 +552,8 @@ export class World {
 
   /** One blow landing on one target. Returns false when it could not land. */
   strike(att: Fighter | null, t: Fighter, h: HitDef, move: string, o: { byHero: boolean; dir?: 1 | -1; scale?: number; force?: boolean }): boolean {
-    const hero = t === this.hero;
+    const hero = t.kind === 'hero';
+    this.as(hero ? t.ai.who : att ? att.ai.who : this.seat);
     if (hero && t.state === 'dash' && t.invuln > 0 && !this.perfect) {
       onHeroStruck(this, 'dodged');
       return false;
@@ -473,7 +569,7 @@ export class World {
       this.events.push({ e: 'block', x: t.x + (att && att.x < t.x ? -14 : 14), y: t.y, z: 62, dir, id: t.id });
       t.ai.pattern = 'riposte';
       t.ai.tick = 0;
-      if (att && att === this.hero) {
+      if (att && att.kind === 'hero') {
         t.face = att.x < t.x ? -1 : 1;
         this.hitstop = Math.max(this.hitstop, 6);
       }
@@ -492,14 +588,14 @@ export class World {
       this.stagger(t, 62);
     }
 
-    const crit = o.byHero && this.rng.chance(critChance(this.focusOn, this.primed > 0 && !!att));
+    const crit = o.byHero && this.rng.chance(critChance(this.focusOn(), this.primed > 0 && !!att));
     if (crit) this.primed = 0;
     const heavy = h.weight !== 'light';
     let scale = o.scale ?? 1;
     if (t.state === 'fall') scale *= juggleScale(t.juggle);
     if (!o.byHero && hero) scale *= this.diff.hurt;
     if (t.boss && t.state === 'dazed') scale *= 1.3;
-    const dmg = damage(h.dmg, { focus: o.byHero && this.focusOn, crit, scale });
+    const dmg = damage(h.dmg, { focus: o.byHero && this.focusOn(), crit, scale });
     t.hp -= dmg;
     t.flash = 5;
     const ko = t.hp <= 0;
@@ -517,7 +613,7 @@ export class World {
       this.addFocus(2.5);
       onHeroStruck(this, 'hit');
     }
-    if (t === this.held) this.release();
+    this.loosen(t);
     if (ko) return this.knockOut(t, h, dir);
     if (armoured) return true;
     this.react(t, h, dir, crit);
@@ -555,7 +651,7 @@ export class World {
   private react(t: Fighter, h: HitDef, dir: 1 | -1, crit: boolean): void {
     t.move = null;
     t.ai.token = false;
-    if (t !== this.hero) t.ai.cool = Math.max(t.ai.cool, 30);
+    if (t.kind !== 'hero') t.ai.cool = Math.max(t.ai.cool, 30);
     if (t.state === 'fall') {
       t.juggle++;
       if (t.juggle >= 5) t.invuln = 60;
@@ -573,7 +669,7 @@ export class World {
     t.face = -dir as 1 | -1;
     this.set(t, 'hurt', t.hurtFlip || h.z1 < 60 ? 'hurt2' : 'hurt1');
     t.hurtFlip = !t.hurtFlip;
-    t.stun = t === this.hero ? Math.min(h.stun, 24) : h.stun;
+    t.stun = t.kind === 'hero' ? Math.min(h.stun, 24) : h.stun;
     t.vx = dir * h.push * (t.boss ? 0.5 : 1);
     t.vy = 0;
     t.vz = 0;
@@ -581,7 +677,7 @@ export class World {
 
   /** Knock someone off their feet. */
   fling(t: Fighter, vx: number, vz: number): void {
-    if (vx !== 0) t.face = -Math.sign(vx) as 1 | -1;
+    if (vx !== 0) t.face = -side(vx) as 1 | -1;
     this.set(t, 'fall', 'fall');
     const [along, up] = HEFT[t.kind] ?? [1, 1];
     t.vx = vx * along;
@@ -597,9 +693,9 @@ export class World {
     t.ai.token = false;
     this.fling(t, dir * Math.max(3.6, h.push), Math.max(3.4, h.up ?? 0));
     this.events.push({ e: 'ko', id: t.id, x: t.x, y: t.y, kind: t.kind, boss: t.boss });
-    if (t !== this.hero) {
+    if (t.kind !== 'hero') {
       this.kos++;
-      const last = this.foes.every((f) => f.hp <= 0) && this.pending.length === 0;
+      const last = this.foes().every((f) => f.hp <= 0) && this.pending.length === 0;
       if (t.boss) this.slow = 46;
       else if (last && this.phase === 'fight') this.slow = 16;
       this.loot(t);
@@ -654,12 +750,14 @@ export class World {
     let bestD = range;
     for (const t of this.fighters) {
       if (t === from || t.state === 'dead' || t.state === 'down' || t.state === 'getup' || t.state === 'enter') continue;
+      if (o.byHero && t.kind === 'hero') continue;
       const d = (t.x - from.x) * dir;
       if (d < 4 || d > bestD || !this.onScreen(t.x, 10)) continue;
       if (!sameLane(from.y + o.slope * d * 1, t.y, o.lane + t.hw * 0.25)) continue;
       if (o.z < t.z || o.z > t.z + t.h) continue;
       // the hero rolls through a bullet; it carries on to whoever is behind him
-      if (t === this.hero && t.invuln > 0) {
+      if (t.kind === 'hero' && t.invuln > 0) {
+        this.as(t.ai.who);
         if (t.state === 'dash' && !this.perfect) onHeroStruck(this, 'dodged');
         continue;
       }
@@ -674,11 +772,12 @@ export class World {
       bestD = d;
       best = null;
     }
+    this.as(from.ai.who);
     const tx = from.x + dir * (best || prop ? bestD : range);
     this.events.push({ e: 'shot', x: x0, y: from.y, z: o.z, tx, hero: o.byHero, dir });
     if (prop) this.hitProp(prop, 14, dir, o.byHero);
     if (best) {
-      const friendly = !o.byHero && best !== this.hero;
+      const friendly = !o.byHero && best.kind !== 'hero';
       const h: HitDef = { from: 0, to: 0, dmg: o.dmg * (friendly ? 0.6 : 1) * (best.boss ? 0.55 : 1), weight: 'heavy', x0: 0, x1: 0, z0: o.z - 8, z1: o.z + 8, lane: 0, push: 3.2, stun: 30, sfx: 'whip' };
       this.strike(from, best, h, o.byHero ? 'shoot' : 'bullet', { byHero: o.byHero, dir });
     }
@@ -688,9 +787,10 @@ export class World {
     for (const s of this.shots) {
       s.x += s.vx;
       s.t++;
-      for (const t of this.foes) {
+      this.as(s.who);
+      for (const t of this.foes()) {
         if (t.state === 'down' || t.state === 'enter' || !sameLane(t.y, s.y, 14) || Math.abs(t.x - s.x) > t.hw + 6) continue;
-        if (this.strike(this.hero, t, TOSSED, 'toss', { byHero: true, dir: Math.sign(s.vx) as 1 | -1 })) s.t = 999;
+        if (this.strike(this.hero, t, TOSSED, 'toss', { byHero: true, dir: side(s.vx) })) s.t = 999;
         break;
       }
       if (!this.onScreen(s.x, 30)) s.t = 999;
@@ -700,7 +800,6 @@ export class World {
 
   // ---------------------------------------------------------------- pickups
   private stepPickups(): void {
-    const h = this.hero;
     for (const p of this.pickups) {
       p.t++;
       if (p.z > 0 || p.vz > 0) {
@@ -713,24 +812,33 @@ export class World {
           p.vx *= 0.4;
         }
       }
-      if (p.t < 12 || h.state === 'dead' || h.state === 'fall' || h.z > 26) continue;
-      if (Math.abs(p.x - h.x) > 20 || !sameLane(p.y, h.y, 13)) continue;
-      const d = PICKUPS[p.kind];
-      if (p.kind === 'ammo' && !this.armed && this.ammo === 0) {
-        // a spare magazine is no use without the pistol: count it as takings
-        this.score += 300;
+      if (p.t < 12) continue;
+      for (let i = 0; i < this.seats.length && p.t >= 0; i++) {
+        this.as(i);
+        this.collect(p);
       }
-      if (d.heal) h.hp = Math.min(h.max, h.hp + d.heal);
-      if (d.score) this.score += d.score;
-      if (p.kind === 'gun') {
-        this.armed = true;
-        this.ammo = Math.min(24, this.ammo + HERO.clip);
-      }
-      if (p.kind === 'ammo' && this.armed) this.ammo = Math.min(24, this.ammo + 8);
-      this.events.push({ e: 'pickup', id: p.id, x: p.x, y: p.y, kind: p.kind, value: d.heal ?? d.score ?? 0 });
-      p.t = -1;
     }
     this.pickups = this.pickups.filter((p) => p.t >= 0);
+  }
+  /** The hero whose turn it is takes it, if he is standing on it. */
+  private collect(p: Pickup): void {
+    const h = this.hero;
+    if (h.state === 'dead' || h.state === 'fall' || h.z > 26) return;
+    if (Math.abs(p.x - h.x) > 20 || !sameLane(p.y, h.y, 13)) return;
+    const d = PICKUPS[p.kind];
+    if (p.kind === 'ammo' && !this.armed && this.ammo === 0) {
+      // a spare magazine is no use without the pistol: count it as takings
+      this.score += 300;
+    }
+    h.hp = Math.min(h.max, h.hp + (d.heal ?? 0));
+    this.score += d.score ?? 0;
+    if (p.kind === 'gun') {
+      this.armed = true;
+      this.ammo = Math.min(24, this.ammo + HERO.clip);
+    }
+    if (p.kind === 'ammo' && this.armed) this.ammo = Math.min(24, this.ammo + 8);
+    this.events.push({ e: 'pickup', id: p.id, x: p.x, y: p.y, kind: p.kind, value: d.heal ?? d.score ?? 0 });
+    p.t = -1;
   }
 
   // ---------------------------------------------------------------- clinch and continue
@@ -739,25 +847,32 @@ export class World {
     this.held = null;
     if (t && t.state === 'held') this.set(t, 'idle', 'idle');
   }
+  /** Somebody has just been hit: whoever had hold of him has lost him. */
+  private loosen(t: Fighter): void {
+    if (t === this.held) this.release();
+    for (let i = 0; i < this.seats.length; i++) if (i !== this.seat && this.seats[i]!.held === t) this.seats[i]!.held = null;
+  }
   /** The conversation is over. */
   endTalk(): void {
     this.talking = false;
+    this.calm();
+  }
+  /** Forget any buttons pressed early. */
+  calm(): void {
     this.input.clear();
+    for (const s of this.seats) s.input.clear();
   }
   /** Back on his feet, with some breathing room. */
   revive(): void {
-    const h = this.hero;
     this.hazards = [];
-    this.continues++;
-    this.score = Math.floor(this.score * 0.7);
-    h.hp = h.max;
-    this.set(h, 'getup', 'getup');
-    h.invuln = 150;
-    this.focus = 60;
-    this.combo = 0;
-    this.comboT = 0;
-    this.phase = this.boss && this.boss.hp > 0 ? 'boss' : this.pending.length || this.foes.length || this.zone >= 0 && this.wave >= 0 && this.waveT > 0 ? 'fight' : 'advance';
-    for (const f of this.foes) {
+    for (let i = 0; i < this.seats.length; i++)
+      if (!this.empty[i]) {
+        this.as(i);
+        this.rise(1);
+      }
+    const h = this.hero;
+    this.phase = this.boss && this.boss.hp > 0 ? 'boss' : this.pending.length > 0 || this.foes().length > 0 || (this.zone >= 0 && this.wave >= 0 && this.waveT > 0) ? 'fight' : 'advance';
+    for (const f of this.foes()) {
       f.ai.token = false;
       f.ai.cool = 90;
       if (f.boss) {
@@ -767,6 +882,30 @@ export class World {
       } else if (f.state !== 'enter') this.fling(f, (f.x < h.x ? -1 : 1) * 4, 3);
     }
     this.events.push({ e: 'revive' });
+  }
+  /** Player `i` has gone home. His hero lets go of anybody he was holding, and does not get up again. */
+  leave(i: number): void {
+    const h = this.heroes[i];
+    if (!h || this.empty[i]) return;
+    this.empty[i] = true;
+    this.as(i);
+    if (this.held) this.release();
+    h.hp = 0;
+    h.x = h.px = Math.max(this.cam, Math.min(this.cam + VIEW_W, h.x));
+    h.z = h.pz = 0;
+    this.set(h, 'dead', 'down');
+  }
+  /** One player gets back on his feet, with this much of his health. */
+  rise(share: number): void {
+    const h = this.hero;
+    this.continues++;
+    this.score = Math.floor(this.score * 0.7);
+    h.hp = Math.round(h.max * share);
+    this.set(h, 'getup', 'getup');
+    h.invuln = 150;
+    this.focus = 60;
+    this.combo = 0;
+    this.comboT = 0;
   }
 
   foeMove(id: string): MoveDef {
