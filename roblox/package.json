@@ -1,0 +1,13 @@
+{
+  "name": "broad-street-roblox",
+  "private": true,
+  "type": "module",
+  "description": "Turns the game's own rules into Roblox's language and builds the place file.",
+  "dependencies": {
+    "typescript": "6.0.2",
+    "typescript-to-lua": "1.37.6"
+  },
+  "scripts": {
+    "rules": "node tools/truthy.mjs && tstl -p tsconfig.json && node tools/pack.mjs"
+  }
+}

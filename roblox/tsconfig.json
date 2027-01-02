@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": [
+      "ESNext"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "types": [],
+    "rootDir": "..",
+    "outDir": "build/lua"
+  },
+  "tstl": {
+    "luaTarget": "Luau",
+    "luaLibImport": "require-minimal",
+    "noImplicitSelf": true,
+    "noHeader": true,
+    "luaPlugins": [
+      {
+        "name": "./tools/luau.cjs"
+      }
+    ]
+  },
+  "files": [
+    "entry.ts",
+    "robots.ts"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Broad Street",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Shared": { "$path": "src/shared" },
+      "Rules": { "$path": "build/Rules" }
+    },
+    "ReplicatedFirst": { "$className": "ReplicatedFirst", "$path": "src/first" },
+    "ServerScriptService": { "$className": "ServerScriptService", "$path": "src/server" },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": { "$className": "StarterPlayerScripts", "Client": { "$path": "src/client" } }
+    }
+  }
+}
