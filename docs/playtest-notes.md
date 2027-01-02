@@ -6,12 +6,13 @@ How the game was tested before release, what that found, and what it could not t
 
 | Kind of test | What it does |
 |---|---|
-| **Rules** (`npm run check`) | 331 checks on combat, bosses, waves, the script, saves, screen layout, floating words and assets |
+| **Rules** (`npm run check`) | 353 checks on combat, bosses, waves, shared fights, the script, saves, screen layout, floating words and assets |
 | **Robots without a screen** (`npm run soak`, `npm run balance`) | Two bots with very different habits play whole stages at top speed. The masher walks in swinging. The skilled one dodges, grabs and mixes arts |
 | **Real browser, real input** (`tools/qa/playthrough.mjs`) | Presses real keys or thumbs from the title to the ending, taking a picture every few seconds and measuring whether any lettering lands on other lettering. The pictures were then looked at |
 | **Screen shapes** (`tools/qa/layout.mjs`) | Starts a fight on eight phone and tablet shapes, turns the phone and back, and measures that nothing overlaps |
 | **The script** (`tools/qa/lines.mjs`) | Lays out every line anybody says at seven screen sizes, and measures that it fits, stays readable and covers nobody's face |
 | **Menus** (`tools/qa/menus.mjs`) | Opens every menu by keyboard and by touch at four sizes |
+| **The Roblox version** | See [below](#the-roblox-version) |
 
 ## Start to finish
 
@@ -32,14 +33,25 @@ On Normal, 12 runs of each stage. Both bots always finish; the difference is how
 
 | Stage | Masher: time, times knocked down | Skilled: time, times knocked down |
 |---|---|---|
-| Handsworth Park | 135 s, 1.9 | 93 s, 0 |
-| The Bullring | 193 s, 3.3 | 117 s, 0.3 |
-| Digbeth | 179 s, 4.1 | 116 s, 0.5 |
-| Erdington | 167 s, 2.1 | 120 s, 0 |
-| Ladypool Road | 177 s, 2.7 | 130 s, 0.5 |
-| Broad Street | 288 s, 5.0 | 192 s, 0.3 |
+| Handsworth Park | 136 s, 2.0 | 89 s, 0 |
+| The Bullring | 193 s, 3.3 | 119 s, 0.3 |
+| Digbeth | 185 s, 4.3 | 117 s, 0.6 |
+| Erdington | 162 s, 1.8 | 119 s, 0 |
+| Ladypool Road | 179 s, 2.8 | 136 s, 0.6 |
+| Broad Street | 284 s, 4.5 | 185 s, 0 |
 
 Across Easy, Normal and Hard, 864 full stages ended with none stuck.
+
+## The Roblox version
+
+**It has not been opened in Roblox Studio, or played on Roblox.** Studio does not run where this was made. It was played in [rustudio](https://github.com/rustudio-org/rustudio), an independent program that opens Roblox places. That program could not download Roblox's sounds, so this version has not been heard at all.
+
+| Question | How it was asked | Answer |
+|---|---|---|
+| Are the rules the same? | 72 whole fights played in both languages: six streets, two bots, two starting points, three difficulties | The same length, and everybody in the same place with the same health and pose at every step, in all 72 |
+| Can it be finished? | A bot played all six streets in two sittings, with the talking on | Yes, no errors. It was knocked down once, by Tempest |
+| Do shared fights work? | Two, three and four bots, with up to 120 ms of pretend delay | Yes. Also tried: somebody leaving mid-fight, the host leaving, a friend joining between streets, and the ending for each of them |
+| Does it fit a phone? | Copies of an iPhone 14, an iPhone 7 and an iPad | Every menu, the boss conversations and the controls fit. Presses on the glass moved him and threw punches |
 
 ## Faults found by playing, and fixed
 
@@ -59,7 +71,7 @@ Across Easy, Normal and Hard, 864 full stages ended with none stuck.
 
 An earlier version of these notes said the game ran at "about 50 ticks a second", so a normal device should hold 60. That was wrong. It measured the game's clock, which keeps its own time, and not the pictures being drawn. Counted properly, on a test machine with no graphics card at 1280x720, it drew 6 to 9 pictures a second.
 
-An empty screen on the same machine draws only about 40, so most of that is the machine. The rest was the size of the picture. The game now measures itself: if it cannot draw about 44 pictures a second it draws a smaller picture and lets the browser enlarge it, which looks almost the same because the art is pixels to begin with. If that does not help, because a phone is saving its battery and caps every page at 30, it puts the detail back. On the same machine that gives 27 to 32.
+An empty screen on the same machine draws only about 40, so most of that is the machine. The rest was the size of the picture. The game now measures itself: if it cannot draw about 44 pictures a second it draws a smaller picture and lets the browser enlarge it, which looks almost the same because the art is pixels to begin with. If that does not help, because a phone is saving its battery and caps every page at 30, it puts the detail back. On the same machine that gives 27 to 32 in the first three stages. The last three are busier and gave 13 to 23.
 
 ## Phones zooming in
 
@@ -71,3 +83,4 @@ Players said phones zoomed in by mistake. `node tools/qa/zoom.mjs` uses real tou
 - **No physical phone.** Touch was tested with an emulated screen and real touch events.
 - **Speed on real graphics hardware.** See "Speed" above. Nothing here was measured on a real graphics card or phone.
 - **Real players.** Two bots cannot say whether it is fun.
+- **Roblox itself.** See [above](#the-roblox-version). Studio, a live Roblox server, a real phone and the sound all still need a person.
