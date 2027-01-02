@@ -4,7 +4,7 @@ A beat 'em up set in Birmingham. One man in a cream suit walks from Handsworth P
 
 **[Play it in your browser](https://raul-gharu.github.io/broad-street-opus/)** on a computer or a phone. Nothing to install.
 
-![The title screen: Ellis in a cream suit on a wet Birmingham street at dusk](docs/images/title.png)
+![The title screen: Ellis on Broad Street at night, his cream suit torn and a tram coming up behind him](docs/images/title.png)
 
 | Handsworth Park | The Bullring | Digbeth |
 |---|---|---|

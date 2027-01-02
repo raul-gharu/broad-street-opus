@@ -123,6 +123,8 @@ while (Date.now() < limit) {
     if (STAGES.indexOf(stage) >= to && !last) break;
     await pad.ok();
     await page.waitForTimeout(last ? 700 : 300);
+    // the next street takes a moment to load, and the card is still up until it has
+    for (let i = 0; i < 100 && (await probe()).mode === 'results'; i++) await page.waitForTimeout(100);
     stage = '';
     continue;
   }

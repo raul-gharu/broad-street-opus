@@ -6,34 +6,40 @@ How the game was tested before release, what that found, and what it could not t
 
 | Kind of test | What it does |
 |---|---|
-| **Rules** (`npm run check`) | 194 checks on combat, bosses, waves, saves, screen layout, floating words and assets |
+| **Rules** (`npm run check`) | 331 checks on combat, bosses, waves, the script, saves, screen layout, floating words and assets |
 | **Robots without a screen** (`npm run soak`, `npm run balance`) | Two bots with very different habits play whole stages at top speed. The masher walks in swinging. The skilled one dodges, grabs and mixes arts |
-| **Real browser, real input** (`tools/qa/playthrough.mjs`) | Presses real keys or thumbs from the title to the ending, taking a picture every few seconds and measuring whether any lettering lands on other lettering. Every picture was looked at |
+| **Real browser, real input** (`tools/qa/playthrough.mjs`) | Presses real keys or thumbs from the title to the ending, taking a picture every few seconds and measuring whether any lettering lands on other lettering. The pictures were then looked at |
 | **Screen shapes** (`tools/qa/layout.mjs`) | Starts a fight on eight phone and tablet shapes, turns the phone and back, and measures that nothing overlaps |
-| **Menus** (`tools/qa/menus.mjs`) | Opens every menu by keyboard and by touch at three sizes |
+| **The script** (`tools/qa/lines.mjs`) | Lays out every line anybody says at seven screen sizes, and measures that it fits, stays readable and covers nobody's face |
+| **Menus** (`tools/qa/menus.mjs`) | Opens every menu by keyboard and by touch at four sizes |
 
-## The published site, start to finish
+## Start to finish
 
-Both runs went from the title screen to the ending at the public address, with no errors and no missing files. The player was a simple script, so a careful person should need fewer continues.
+From the title screen to the ending, all six stages in one sitting, with no errors and no missing files. The player was a simple script, so a careful person should need fewer continues.
 
-| How | Handsworth Park | The Bullring | Digbeth |
-|---|---|---|---|
-| Keyboard, 1280 x 720 | 113 s, 1 continue | 160 s, 1 continue | 143 s, 1 continue |
-| Touch only, 844 x 390 | 130 s, 2 continues | 237 s, 3 continues | 228 s, 5 continues |
+| How | Handsworth Park | The Bullring | Digbeth | Erdington | Ladypool Road | Broad Street |
+|---|---|---|---|---|---|---|
+| Keyboard, 1280 x 720 | 124 s, 0 continues | 138 s, 0 | 142 s, 2 | 171 s, 2 | 171 s, 2 | 255 s, 2 |
+| Touch only, 844 x 390 | 175 s, 2 | 267 s, 3 | 250 s, 7 | 197 s, 2 | 284 s, 4 | 552 s, 12 |
 
-The keyboard run is what exposed the overlapping words described below. After the fix, all three stages were replayed by keyboard on a local build. The touch run is on the fixed, published version: 117 floating words, none on top of other lettering.
+The keyboard run showed 39 lines of dialogue and 332 floating words, none of them on top of other lettering.
+
+The touch run took far more knocks, above all on Broad Street. Its script was slow to react, partly because the test machine was busy with other work at the time, so read it as proof that the game can be finished with thumbs alone, not as a measure of how hard that is. Continuing is free and keeps your place.
 
 ## What the robots say about difficulty
 
-On Normal, 12 runs of each stage. Both bots always finish; the difference is how battered they get.
+On Normal, 12 runs of each stage. Both bots always finish; the difference is how battered they get. Broad Street is meant to be the longest and the hardest, and it is.
 
 | Stage | Masher: time, times knocked down | Skilled: time, times knocked down |
 |---|---|---|
-| Handsworth Park | 131 s, 1.7 | 90 s, 0 |
-| The Bullring | 180 s, 2.8 | 115 s, 0.3 |
-| Digbeth | 170 s, 3.1 | 119 s, 0.6 |
+| Handsworth Park | 135 s, 1.9 | 93 s, 0 |
+| The Bullring | 193 s, 3.3 | 117 s, 0.3 |
+| Digbeth | 179 s, 4.1 | 116 s, 0.5 |
+| Erdington | 167 s, 2.1 | 120 s, 0 |
+| Ladypool Road | 177 s, 2.7 | 130 s, 0.5 |
+| Broad Street | 288 s, 5.0 | 192 s, 0.3 |
 
-Across Easy, Normal and Hard, 810 full stages ended with none stuck.
+Across Easy, Normal and Hard, 864 full stages ended with none stuck.
 
 ## Faults found by playing, and fixed
 
@@ -44,6 +50,9 @@ Across Easy, Normal and Hard, 810 full stages ended with none stuck.
 - **Focus and low health drowned the picture.** Both tints covered most of the Bullring's blue. They now stay at the rim.
 - **Words landed on words.** "Perfect dodge", "Open", GO and damage numbers could cover the move name or each other. A first fix only handled short names, which playing the published site showed. The counter now takes two short lines instead of one long one, and every floating word looks for clear space before it appears.
 - **Bosses:** Magpie's dash and counter hit too hard for a first meeting, and were eased.
+- **Story text:** a boss's shout was cut short by the end of its strip, and the first message of a stage arrived on top of the stage's name. Shouts now stretch to fit, and messages wait their turn.
+- **Messages covered the fight on upright phones.** The picture is small when a phone is held upright, so they now sit above or below it.
+- **The results card was taller than a phone.** It is now compact enough to fit every size tried.
 - **Sound:** gunshots were thin, drums were buried, and one boss roar was funny when it should not have been.
 
 ## Speed: a correction
@@ -60,5 +69,5 @@ Players said phones zoomed in by mistake. `node tools/qa/zoom.mjs` uses real tou
 
 - **Nobody has heard it.** Levels and loops were measured and an automated listener reviewed it. That is encouraging, not proof.
 - **No physical phone.** Touch was tested with an emulated screen and real touch events.
-- **Speed on real graphics hardware.** See "Speed" below. Nothing here was measured on a real graphics card or phone.
+- **Speed on real graphics hardware.** See "Speed" above. Nothing here was measured on a real graphics card or phone.
 - **Real players.** Two bots cannot say whether it is fun.
