@@ -220,7 +220,7 @@ def pallet():
     return k
 
 
-def brew():
+def pop():
     """Crates of pop. They stand outside the balti houses too, and Roblox keeps anything that looks like beer for over-18s."""
     k = Kit()
     for j, m in enumerate(("red", "yellow")):
@@ -341,19 +341,20 @@ def board():
     return k
 
 
-def keg():
+def gear():
+    """Road cases from whoever played tonight: dark panels, metal edges and a ball on every corner."""
     k = Kit()
-    for j, (x, z) in enumerate(((-0.20, 0.02), (0.22, -0.03))):
-        k.cyl((x, 0.28, z), 0.26, 0.170, 0.170, "steel", rnd=0.03)
-        for y in (0.05, 0.20, 0.38, 0.53):
-            k.cyl((x, y, z), 0.016, 0.186, 0.186, "steel")
-        k.cyl((x, 0.575, z), 0.012, 0.115, 0.115, "iron").ball((x, 0.60, z), 0.040, "gold")
-    k.cyl((0.01, 0.84, 0.0), 0.25, 0.168, 0.168, "steel", rnd=0.03)
-    for y in (0.63, 0.77, 0.93, 1.07):
-        k.cyl((0.01, y, 0.0), 0.015, 0.184, 0.184, "steel")
-    k.cyl((0.01, 0.85, 0.0), 0.050, 0.187, 0.187, "red").cyl((0.01, 1.10, 0.0), 0.012, 0.110, 0.110, "iron")
+    for x in (-0.28, 0.28):
+        k.cyl((x, 0.045, 0.13), 0.022, 0.045, 0.045, "rubber", (0, 90, 90), 0.006)
+    for x, y, w, h, d, m in ((0.0, 0.335, 0.385, 0.235, 0.20, "iron"), (-0.165, 0.745, 0.215, 0.155, 0.17, "violet"), (0.225, 0.705, 0.150, 0.115, 0.16, "red")):
+        k.box((x, y, 0), (w, h, d), m, rnd=0.01)
+        for s in (-1, 1):
+            k.box((x, y + s * h, d), (w, 0.020, 0.016), "steel").box((x + s * w, y, d), (0.020, h, 0.016), "steel")
+            for t in (-1, 1):
+                k.ball((x + s * w, y + t * h, d + 0.01), 0.036, "steel")
+        k.box((x, y + h * 0.30, d + 0.004), (w, 0.010, 0.010), "steel").box((x, y + h * 0.30, d + 0.016), (0.045, 0.036, 0.008), "gold")
+    k.box((-0.20, 0.205, 0.206), (0.105, 0.055, 0.006), "paper", (0, 3, 0)).box((0.19, 0.20, 0.206), (0.06, 0.04, 0.006), "pink", (0, -6, 0))
     return k
-
 
 
 # seed, loose, throw, turn, spread for each prop's two damage states
@@ -362,12 +363,12 @@ PROPS = dict(
     crate=(crate, 7, dict(loose=0.5, throw=0.05, turn=18), dict(spread=1.8, lose=0.05)), table=(table, 11, dict(loose=0.4, throw=0.05, turn=22), dict(spread=1.1, lose=0.1)),
     bollard=(bollard, 13, dict(loose=0.0), dict(spread=2.6, lose=0.0)), citybin=(citybin, 17, dict(loose=0.4, throw=0.035, turn=12), dict(spread=2.2, lose=0.0)),
     market=(market, 19, dict(loose=0.4, throw=0.06, turn=16), dict(spread=1.7, lose=0.1)), drum=(drum, 23, dict(loose=0.0), dict(spread=1.0, lose=0.0)),
-    pallet=(pallet, 29, dict(loose=0.4, throw=0.05, turn=14), dict(spread=1.1, lose=0.2)), brew=(brew, 31, dict(loose=0.4, throw=0.05, turn=20), dict(spread=1.8, lose=0.1)),
+    pallet=(pallet, 29, dict(loose=0.4, throw=0.05, turn=14), dict(spread=1.1, lose=0.2)), pop=(pop, 31, dict(loose=0.4, throw=0.05, turn=20), dict(spread=1.8, lose=0.1)),
     alleybin=(alleybin, 37, dict(loose=0.4, throw=0.04, turn=12), dict(spread=1.9, lose=0.0)),
     trolley=(trolley, 41, dict(loose=0.22, throw=0.03, turn=14), dict(spread=1.2, lose=0.0)), wheelie=(wheelie, 43, dict(loose=0.4, throw=0.04, turn=12), dict(spread=1.9, lose=0.0)),
     barrier=(barrier, 47, dict(loose=0.4, throw=0.04, turn=16), dict(spread=1.0, lose=0.06)), fruit=(fruit, 53, dict(loose=0.34, throw=0.05, turn=14), dict(spread=1.5, lose=0.12)),
     rail=(rail, 59, dict(loose=0.4, throw=0.04, turn=14), dict(spread=1.1, lose=0.0)), rope=(rope, 61, dict(loose=0.0), dict(spread=1.1, lose=0.0)),
-    board=(board, 67, dict(loose=0.0), dict(spread=1.6, lose=0.0)), keg=(keg, 71, dict(loose=0.3, throw=0.03, turn=8), dict(spread=1.7, lose=0.0)),
+    board=(board, 67, dict(loose=0.0), dict(spread=1.6, lose=0.0)), gear=(gear, 71, dict(loose=0.3, throw=0.03, turn=8), dict(spread=1.7, lose=0.3)),
 )
 
 

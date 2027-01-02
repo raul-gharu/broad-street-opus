@@ -82,8 +82,8 @@ export interface Ai {
 }
 
 export type PropKind =
-  | 'bench' | 'bin' | 'crate' | 'table' | 'bollard' | 'citybin' | 'market' | 'drum' | 'pallet' | 'brew' | 'alleybin'
-  | 'trolley' | 'wheelie' | 'barrier' | 'fruit' | 'rail' | 'rope' | 'board' | 'keg';
+  | 'bench' | 'bin' | 'crate' | 'table' | 'bollard' | 'citybin' | 'market' | 'drum' | 'pallet' | 'pop' | 'alleybin'
+  | 'trolley' | 'wheelie' | 'barrier' | 'fruit' | 'rail' | 'rope' | 'board' | 'gear';
 export interface Prop {
   id: number;
   kind: PropKind;

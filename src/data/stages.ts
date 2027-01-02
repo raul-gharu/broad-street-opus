@@ -90,8 +90,8 @@ export const STAGES: StageDef[] = [
     ],
     props: [
       { kind: 'drum', x: 330, lane: 0.05 }, { kind: 'alleybin', x: 600, lane: 0.05, drop: 'cash' }, { kind: 'pallet', x: 880, lane: 0.06, drop: 'cob' }, { kind: 'drum', x: 1300, lane: 0.08, drop: 'cash' },
-      { kind: 'brew', x: 1540, lane: 0.05, drop: 'pie' }, { kind: 'alleybin', x: 1850, lane: 0.05, drop: 'cash' }, { kind: 'brew', x: 2190, lane: 0.08, drop: 'ammo' }, { kind: 'pallet', x: 2280, lane: 0.05 },
-      { kind: 'drum', x: 2640, lane: 0.1, drop: 'ammo' }, { kind: 'alleybin', x: 2770, lane: 0.4, drop: 'pie' }, { kind: 'brew', x: 2910, lane: 0.05, drop: 'cob' }, { kind: 'drum', x: 3400, lane: 0.05, drop: 'pie' },
+      { kind: 'pop', x: 1540, lane: 0.05, drop: 'pie' }, { kind: 'alleybin', x: 1850, lane: 0.05, drop: 'cash' }, { kind: 'pop', x: 2190, lane: 0.08, drop: 'ammo' }, { kind: 'pallet', x: 2280, lane: 0.05 },
+      { kind: 'drum', x: 2640, lane: 0.1, drop: 'ammo' }, { kind: 'alleybin', x: 2770, lane: 0.4, drop: 'pie' }, { kind: 'pop', x: 2910, lane: 0.05, drop: 'cob' }, { kind: 'drum', x: 3400, lane: 0.05, drop: 'pie' },
     ],
     pickups: [{ kind: 'gun', x: 2196, lane: 0.55 }],
   },
@@ -123,8 +123,8 @@ export const STAGES: StageDef[] = [
     ],
     props: [
       { kind: 'rail', x: 250, lane: 0.08, drop: 'cash' }, { kind: 'rail', x: 420, lane: 0.05 }, { kind: 'board', x: 640, lane: 0.06, drop: 'cob' }, { kind: 'fruit', x: 950, lane: 0.06, drop: 'cob' },
-      { kind: 'fruit', x: 1330, lane: 0.08, drop: 'cash' }, { kind: 'brew', x: 1480, lane: 0.05, drop: 'pie' }, { kind: 'board', x: 1690, lane: 0.05 }, { kind: 'rail', x: 1990, lane: 0.06, drop: 'cash' },
-      { kind: 'brew', x: 2260, lane: 0.08, drop: 'ammo' }, { kind: 'board', x: 2330, lane: 0.05 }, { kind: 'fruit', x: 2640, lane: 0.1, drop: 'ammo' }, { kind: 'fruit', x: 2790, lane: 0.44, drop: 'pie' },
+      { kind: 'fruit', x: 1330, lane: 0.08, drop: 'cash' }, { kind: 'pop', x: 1480, lane: 0.05, drop: 'pie' }, { kind: 'board', x: 1690, lane: 0.05 }, { kind: 'rail', x: 1990, lane: 0.06, drop: 'cash' },
+      { kind: 'pop', x: 2260, lane: 0.08, drop: 'ammo' }, { kind: 'board', x: 2330, lane: 0.05 }, { kind: 'fruit', x: 2640, lane: 0.1, drop: 'ammo' }, { kind: 'fruit', x: 2790, lane: 0.44, drop: 'pie' },
       { kind: 'wheelie', x: 2910, lane: 0.04, drop: 'cob' }, { kind: 'wheelie', x: 3410, lane: 0.05, drop: 'pie' },
     ],
     pickups: [{ kind: 'gun', x: 2196, lane: 0.55 }],
@@ -140,10 +140,10 @@ export const STAGES: StageDef[] = [
       { cam: 3540, name: 'Centenary Square', boss: 'alderman', waves: [] },
     ],
     props: [
-      { kind: 'board', x: 250, lane: 0.3, drop: 'cash' }, { kind: 'keg', x: 560, lane: 0.3, drop: 'cob' }, { kind: 'rope', x: 812, lane: 0.28 }, { kind: 'rope', x: 1128, lane: 0.28, drop: 'cash' }, { kind: 'citybin', x: 1330, lane: 0.28, drop: 'pie' },
-      { kind: 'keg', x: 1480, lane: 0.3, drop: 'cob' }, { kind: 'rope', x: 1800, lane: 0.28, drop: 'cash' }, { kind: 'board', x: 2010, lane: 0.3 }, { kind: 'citybin', x: 2260, lane: 0.3, drop: 'ammo' }, { kind: 'citybin', x: 2420, lane: 0.28, drop: 'cob' },
-      { kind: 'keg', x: 2660, lane: 0.3, drop: 'ammo' }, { kind: 'bollard', x: 2900, lane: 0.27 }, { kind: 'citybin', x: 3050, lane: 0.28, drop: 'pie' }, { kind: 'bollard', x: 3340, lane: 0.27, drop: 'cash' },
-      { kind: 'keg', x: 3490, lane: 0.5, drop: 'pie' }, { kind: 'citybin', x: 3640, lane: 0.3, drop: 'cob' }, { kind: 'citybin', x: 4110, lane: 0.3, drop: 'pie' },
+      { kind: 'board', x: 250, lane: 0.3, drop: 'cash' }, { kind: 'gear', x: 560, lane: 0.3, drop: 'cob' }, { kind: 'rope', x: 812, lane: 0.28 }, { kind: 'rope', x: 1128, lane: 0.28, drop: 'cash' }, { kind: 'citybin', x: 1330, lane: 0.28, drop: 'pie' },
+      { kind: 'gear', x: 1480, lane: 0.3, drop: 'cob' }, { kind: 'rope', x: 1800, lane: 0.28, drop: 'cash' }, { kind: 'board', x: 2010, lane: 0.3 }, { kind: 'citybin', x: 2260, lane: 0.3, drop: 'ammo' }, { kind: 'citybin', x: 2420, lane: 0.28, drop: 'cob' },
+      { kind: 'gear', x: 2660, lane: 0.3, drop: 'ammo' }, { kind: 'bollard', x: 2900, lane: 0.27 }, { kind: 'citybin', x: 3050, lane: 0.28, drop: 'pie' }, { kind: 'bollard', x: 3340, lane: 0.27, drop: 'cash' },
+      { kind: 'gear', x: 3490, lane: 0.5, drop: 'pie' }, { kind: 'citybin', x: 3640, lane: 0.3, drop: 'cob' }, { kind: 'citybin', x: 4110, lane: 0.3, drop: 'pie' },
     ],
     pickups: [{ kind: 'gun', x: 2196, lane: 0.55 }],
   },
@@ -159,7 +159,7 @@ export const PROPS: Record<PropKind, { hp: number; hw: number; score: number; st
   market: { hp: 18, hw: 14, score: 50, stuff: 'wood' },
   drum: { hp: 28, hw: 11, score: 60, stuff: 'metal' },
   pallet: { hp: 16, hw: 20, score: 40, stuff: 'wood' },
-  brew: { hp: 16, hw: 14, score: 50, stuff: 'plastic' },
+  pop: { hp: 16, hw: 14, score: 50, stuff: 'plastic' },
   alleybin: { hp: 28, hw: 13, score: 60, stuff: 'plastic' },
   trolley: { hp: 26, hw: 20, score: 60, stuff: 'metal' },
   wheelie: { hp: 26, hw: 12, score: 50, stuff: 'plastic' },
@@ -168,7 +168,7 @@ export const PROPS: Record<PropKind, { hp: number; hw: number; score: number; st
   rail: { hp: 18, hw: 26, score: 60, stuff: 'metal' },
   rope: { hp: 16, hw: 24, score: 60, stuff: 'metal' },
   board: { hp: 14, hw: 12, score: 40, stuff: 'wood' },
-  keg: { hp: 32, hw: 22, score: 80, stuff: 'metal' },
+  gear: { hp: 32, hw: 22, score: 80, stuff: 'metal' },
 };
 
 export const PICKUPS: Record<PickupKind, { heal?: number; score?: number; label: string }> = {

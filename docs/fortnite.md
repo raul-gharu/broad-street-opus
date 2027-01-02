@@ -84,7 +84,7 @@ From Epic's [island creator rules](https://www.fortnite.com/news/fortnite-island
 
 | Rule | What it means here |
 |---|---|
-| No reference to alcohol, tobacco or drugs "in any form" | No crackheads, drunks, pub signs or kegs. Use the Roblox version's "Live wire", and put equipment cases where the kegs are |
+| No reference to alcohol, tobacco or drugs "in any form" | No crackheads, drunks or pub signs. Use the Roblox version's "Live wire" and its mocktail bar |
 | No blood, real or fake, and violence "must never be realistic" | The suit gets dirty and torn, never bloodied. Keep the hits cartoonish |
 | Nothing that plays on negative stereotypes about a group | On Ladypool Road, keep what the other versions do: no religious clothing or symbols among the enemies, and local people who are clearly on Ellis's side |
 | No real people's photographs, and no links | Nothing from Google Street View. No web address on a poster |

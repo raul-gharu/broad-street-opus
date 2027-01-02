@@ -38,7 +38,7 @@ Studio will print *Results are not being saved here*. That is expected until you
 
 **5. Let some friends try it.** **File > Invite early testers** lets you choose [up to ten people](https://create.roblox.com/docs/production/publishing/publish-games-and-places). Roblox will ask you to check your age.
 
-**6. Open it to everybody.** Choose **File > Publish** again and press **Continue**. Roblox asks whether the game has age-restricted content. **The answer should be No.** That question is about graphic violence, heavy realistic blood, alcohol, gambling and strong language. This game has fist fights and a little blood, which Roblox's [own table](https://create.roblox.com/docs/production/promotion/content-maturity) puts one step below. The answer goes in under your name, so play it through first and change it if you disagree.
+**6. Open it to everybody.** Choose **File > Publish** again and press **Continue**. Roblox asks whether the game has age-restricted content. **The answer should be No.** That question is about graphic violence, heavy realistic blood, alcohol, gambling and strong language. This game has fist fights and a little blood, which Roblox's [own table](https://create.roblox.com/docs/production/promotion/content-maturity) puts one step below. The answer goes in under your name, so play it through first and change it if you disagree. Roblox has the last word, and the two things it is likeliest to ask about are the blood and the row of clubs on Broad Street, where nothing to drink is shown or named.
 
 That reaches players [aged 16 and over](https://create.roblox.com/docs/production/publishing/publish-games-and-places). For players from 9 to 15, Roblox [also wants](https://create.roblox.com/docs/production/publishing/kids-and-select):
 
