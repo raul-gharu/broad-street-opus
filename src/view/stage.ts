@@ -369,7 +369,7 @@ export class Stage extends Phaser.Scene {
         hud.goOn = false;
         if (e.wave === 0) {
           const z = this.def.zones[e.zone]!;
-          hud.card('', z.name, '', 1500);
+          hud.card('', z.name, '', 1500, undefined, this.args.talk.rooms());
         }
         this.tell([e.zone, e.wave], 900);
         break;

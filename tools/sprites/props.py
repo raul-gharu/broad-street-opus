@@ -221,6 +221,7 @@ def pallet():
 
 
 def brew():
+    """Crates of pop. They stand outside the balti houses too, and Roblox keeps anything that looks like beer for over-18s."""
     k = Kit()
     for j, m in enumerate(("red", "yellow")):
         y = 0.16 + j * 0.34
@@ -229,8 +230,8 @@ def brew():
         for bx in (-0.18, -0.06, 0.06, 0.18):
             for bz in (-0.09, 0.09):
                 if j == 1 or bz > 0:
-                    k.tube((x + bx, y + 0.12, bz), (x + bx, y + 0.235, bz), 0.030, 0.018, "glass")
-                    k.ball((x + bx, y + 0.245, bz), 0.020, "gold")
+                    k.tube((x + bx, y + 0.12, bz), (x + bx, y + 0.235, bz), 0.030, 0.018, "pink")
+                    k.ball((x + bx, y + 0.245, bz), 0.020, "paper")
     return k
 
 

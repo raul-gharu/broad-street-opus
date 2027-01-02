@@ -20,12 +20,12 @@ From the title screen to the ending, all six stages in one sitting, with no erro
 
 | How | Handsworth Park | The Bullring | Digbeth | Erdington | Ladypool Road | Broad Street |
 |---|---|---|---|---|---|---|
-| Keyboard, 1280 x 720 | 124 s, 0 continues | 138 s, 0 | 142 s, 2 | 171 s, 2 | 171 s, 2 | 255 s, 2 |
+| Keyboard, 1280 x 720 | 124 s, 1 continue | 142 s, 0 | 133 s, 1 | 144 s, 0 | 171 s, 3 | 223 s, 1 |
 | Touch only, 844 x 390 | 175 s, 2 | 267 s, 3 | 250 s, 7 | 197 s, 2 | 284 s, 4 | 552 s, 12 |
 
-The keyboard run showed 39 lines of dialogue and 332 floating words, none of them on top of other lettering.
+The keyboard run showed 38 lines of dialogue and 314 floating words, none of them on top of other lettering.
 
-The touch run took far more knocks, above all on Broad Street. Its script was slow to react, partly because the test machine was busy with other work at the time, so read it as proof that the game can be finished with thumbs alone, not as a measure of how hard that is. Continuing is free and keeps your place.
+The touch run is an older one, from before the last round of changes to how hard the enemies hit. It took far more knocks, above all on Broad Street. Its script was slow to react, partly because the test machine was busy with other work at the time, so read it as proof that the game can be finished with thumbs alone, not as a measure of how hard that is. Continuing is free and keeps your place.
 
 ## What the robots say about difficulty
 

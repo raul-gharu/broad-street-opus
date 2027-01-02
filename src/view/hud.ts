@@ -143,8 +143,8 @@ export class Hud extends Phaser.Scene {
     this.hintT = Math.min(this.hintT, 250);
   }
 
-  /** Centred card: small line, big line, small line. A new card always takes the place of the one before. */
-  card(top: string, big: string, low: string, life = 2600, tint = CREAM): void {
+  /** Centred card: small line, big line, small line. A new card always takes the place of the one before, and goes beneath a message that is already `up`. */
+  card(top: string, big: string, low: string, life = 2600, tint = CREAM, up: Box[] = []): void {
     for (const n of this.banners) n.life = Math.min(n.life, n.t + 160);
     const parts: Phaser.GameObjects.GameObject[] = [];
     const main = !!(top || low);
@@ -154,9 +154,11 @@ export class Hud extends Phaser.Scene {
     parts.push(this.add.rectangle(0, 2, w, h, INK, 0.66), this.add.rectangle(0, 1 - h / 2, w, 2, tint, 0.9), this.add.rectangle(0, 3 + h / 2, w, 2, tint, 0.9), b);
     if (top) parts.push(this.add.bitmapText(0, -38, 'f18', top).setOrigin(0.5, 0.5).setTint(GOLD));
     if (low) parts.push(this.add.bitmapText(0, 42, 'f18', low).setOrigin(0.5, 0.5).setTint(CREAM));
-    const cy = main ? 132 : 104;
-    const up = main ? 52 : 18;
-    this.banners.push({ box: this.add.container(W / 2, cy, parts).setDepth(10), t: main || !this.banners.length ? 0 : -180, life, room: { x: (W - w) / 2, y: cy - up, w, h: up * 2 + 4 } });
+    const x = (W - w) / 2;
+    const half = main ? 52 : 18;
+    let cy = main ? 132 : 104;
+    for (const r of up) if (r.x < x + w && x < r.x + r.w && r.y < cy + half && cy - half < r.y + r.h + 4) cy = Math.round(r.y + r.h + 4 + half);
+    this.banners.push({ box: this.add.container(W / 2, cy, parts).setDepth(10), t: main || !this.banners.length ? 0 : -180, life, room: { x, y: cy - half, w, h: half * 2 + 4 } });
   }
   /** Letterbox, a big portrait and a name. */
   bossCard(kind: BossKind, name: string, tag: string, life: number): void {
