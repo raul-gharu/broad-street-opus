@@ -90,7 +90,8 @@ while (Date.now() < limit) {
   if (s.mode === 'tale' || s.tale) {
     await page.waitForTimeout(900);
     await once(stage || n ? `epilogue-${seen.size}` : 'prologue');
-    if (thumbs) await page.locator('.tale').tap();
+    // the last line moves on by itself, perhaps just before the thumb lands
+    if (thumbs) await page.locator('.tale').tap({ timeout: 1000 }).catch(() => say('the dark screen went before the tap'));
     else await page.keyboard.press('Enter');
     await page.waitForTimeout(250);
     continue;
